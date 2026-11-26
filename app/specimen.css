@@ -328,7 +328,6 @@
 .specimen .sf.sp-slider-track { position: relative; flex-grow: 1; height: 0.5em; padding: 0; overflow: hidden; border-radius: 999px; }
 .sp-slider-range { position: absolute; height: 100%; background: var(--primary); }
 .specimen .sf.sp-slider-thumb { display: block; width: 1.25em; height: 1.25em; border-radius: 999px; --fx-bg: var(--background); border-color: var(--primary); border-width: max(2px, var(--sp-border-width)); cursor: grab; }
-.specimen .sf.sp-slider-track.fx-pixel-border { overflow: visible; }
 
 /* ---- Shape overrides (keep last: square presets beat component shapes) ---- */
 .specimen .sf[class*="fx-pixel"],
@@ -337,3 +336,60 @@
 .specimen .sf.fx-bevel-3d .sp-radio-dot,
 .specimen .sf[class*="fx-pixel"] .sp-switch-thumb,
 .specimen .sf.fx-bevel-3d .sp-switch-thumb { border-radius: 0; }
+
+/* ---- Tabs --------------------------------------------------------------- */
+.sp-tabs { display: flex; flex-direction: column; gap: 0.6em; }
+.specimen .sp-tabs-list { display: flex; gap: 0.25em; padding: 0.25em; }
+.specimen .sp-tabs[data-variant="underline"] .sp-tabs-list { padding: 0; gap: 1.1em; border-bottom: var(--sp-border-width) solid var(--border); border-radius: 0; }
+.sp-tab { all: unset; cursor: pointer; flex: 1; text-align: center; padding: 0.45em 0.8em; font-size: 0.8125em; font-weight: 600; color: var(--muted-foreground); border-radius: calc(var(--radius) * 0.7); }
+.sp-tabs[data-variant="underline"] .sp-tab { flex: 0 0 auto; padding: 0.5em 0.1em; border-radius: 0; margin-bottom: calc(var(--sp-border-width) * -1); border-bottom: 2px solid transparent; }
+.sp-tab[data-state="active"] { color: var(--foreground); background: var(--background); }
+.sp-tabs[data-variant="pill"] .sp-tab[data-state="active"] { background: var(--primary); color: var(--primary-foreground); }
+.sp-tabs[data-variant="underline"] .sp-tab[data-state="active"] { background: transparent; border-bottom-color: var(--primary); }
+.sp-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.specimen .sp-tab-panel { padding: 0.9em 1em; font-size: 0.8125em; line-height: 1.55; color: var(--muted-foreground); }
+.specimen .sf.fx-pixel-border .sp-tab, .specimen .sf.fx-bevel-3d .sp-tab { border-radius: 0; }
+
+/* ---- Accordion ---------------------------------------------------------- */
+.specimen .sp-accordion { padding: 0 1em; }
+.sp-acc-item + .sp-acc-item { border-top: var(--sp-border-width) solid var(--border); }
+.sp-acc-trigger { all: unset; cursor: pointer; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.85em 0; font-size: 0.875em; font-weight: 600; }
+.sp-acc-chevron { transition: transform 160ms ease; opacity: 0.7; }
+.sp-acc-trigger[data-state="open"] .sp-acc-chevron { transform: rotate(180deg); }
+.sp-acc-content { overflow: hidden; font-size: 0.8125em; line-height: 1.55; color: var(--muted-foreground); }
+.sp-acc-content[data-state="open"] { padding-bottom: 0.9em; }
+
+/* ---- Progress ----------------------------------------------------------- */
+.specimen .sf.sp-progress { position: relative; overflow: hidden; height: 0.65em; padding: 0; border-radius: 999px; }
+.sp-progress-bar { width: 100%; height: 100%; background: var(--primary); transition: transform 300ms ease; }
+.specimen .sf.sp-progress[class*="fx-pixel"] .sp-progress-bar { background: repeating-linear-gradient(90deg, var(--primary) 0 8px, transparent 8px 11px); }
+
+/* ---- Tooltip ------------------------------------------------------------ */
+.specimen .sf.sp-tooltip { position: relative; padding: 0.4em 0.7em; font-size: 0.75em; font-weight: 600; max-width: 220px; text-align: center; border-color: transparent; border-radius: calc(var(--radius) * 0.7); }
+.sp-tooltip::after { content: ""; position: absolute; left: 50%; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.sp-tooltip[data-side="top"]::after { bottom: -4px; }
+.sp-tooltip[data-side="bottom"]::after { top: -4px; }
+.specimen .sf.sp-tooltip[class*="fx-pixel"]::after { border-radius: 0; }
+
+/* ---- Stepper ------------------------------------------------------------ */
+.sp-stepper { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: 0; width: 100%; max-width: 520px; }
+.sp-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.45em; position: relative; }
+.sp-step + .sp-step::before { content: ""; position: absolute; top: 0.95em; right: calc(50% + 1.3em); left: calc(-50% + 1.3em); height: max(2px, var(--sp-border-width)); background: var(--border); }
+.sp-step[data-state="done"] + .sp-step::before, .sp-step[data-state="current"]::before { background: var(--primary); }
+.specimen .sf.sp-step-dot { display: inline-flex; align-items: center; justify-content: center; width: 1.9em; height: 1.9em; border-radius: 999px; font-size: 0.8125em; font-weight: 700; --fx-bg: var(--card); --fx-fg: var(--muted-foreground); }
+.specimen .sf.sp-step-dot[data-state="current"] { border-color: var(--primary); --fx-fg: var(--primary); }
+.specimen .sf.sp-step-dot[data-state="done"] { --fx-bg: var(--primary); --fx-fg: var(--primary-foreground); border-color: var(--primary); }
+.sp-step-label { font-size: 0.75em; font-weight: 600; color: var(--muted-foreground); text-align: center; }
+.sp-step[data-state="current"] .sp-step-label { color: var(--foreground); }
+
+/* ---- Shape overrides for batch 3 (kept after component rules) ---------- */
+.specimen .sf[class*="fx-pixel"].sp-step-dot,
+.specimen .sf.fx-bevel-3d.sp-step-dot,
+.specimen .sf[class*="fx-pixel"].sp-tooltip { border-radius: 0; }
+.specimen .sf[class*="fx-pixel"].sp-progress,
+.specimen .sf.fx-bevel-3d.sp-progress,
+.specimen .sf[class*="fx-pixel"].sp-slider-track,
+.specimen .sf[class*="fx-pixel"].sp-slider-thumb,
+.specimen .sf.fx-bevel-3d.sp-slider-track,
+.specimen .sf.fx-bevel-3d.sp-slider-thumb { border-radius: 0; }
+/* Keep this block last in the file. */

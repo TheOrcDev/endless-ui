@@ -157,6 +157,59 @@ export const defs = {
     props: z.object({ label: label.nullish(), value: z.number().min(0).max(100).nullish(), showValue: z.boolean().nullish(), skin }),
     description: "A 0–100 slider. Viewers can drag it.",
   },
+
+  // ---- Display ------------------------------------------------------------
+  Tabs: {
+    props: z.object({
+      tabs: z.array(z.object({ label, content: longText })).min(2).max(5),
+      value: label.nullish(),
+      variant: z.enum(["underline", "pill", "boxed"]).nullish(),
+      skin,
+    }),
+    description: "Tabs with a short text panel each. Viewers can switch tabs. `value` is the initially active tab label.",
+  },
+  Accordion: {
+    props: z.object({
+      items: z.array(z.object({ title: text, content: longText })).min(2).max(5),
+      open: z.number().int().min(0).max(4).nullish(),
+      skin,
+    }),
+    description: "Collapsible sections; `open` is the 0-based index expanded initially. Viewers can expand/collapse.",
+  },
+  Progress: {
+    props: z.object({ value: z.number().min(0).max(100), label: label.nullish(), showValue: z.boolean().nullish(), skin }),
+    description: "A horizontal progress bar (0–100).",
+  },
+  Tooltip: {
+    props: z.object({ trigger: label, content: text, side: z.enum(["top", "bottom"]).nullish(), skin }),
+    description: "A tooltip shown OPEN next to a small trigger button (static preview).",
+  },
+  ToastPreview: {
+    props: z.object({
+      title: text,
+      description: longText.nullish(),
+      action: label.nullish(),
+      icon: icon.nullish(),
+      tone: z.enum(["default", "success", "danger"]).nullish(),
+      skin,
+    }),
+    description: "A toast/notification card (static preview, rendered in place).",
+  },
+  ModalPreview: {
+    props: z.object({
+      title: text,
+      description: longText.nullish(),
+      confirmLabel: label,
+      cancelLabel: label.nullish(),
+      destructive: z.boolean().nullish(),
+      skin,
+    }),
+    description: "A dialog box (static preview, rendered in place — not a real overlay).",
+  },
+  Stepper: {
+    props: z.object({ steps: z.array(label).min(2).max(6), current: z.number().int().min(0).max(5), skin }),
+    description: "A horizontal multi-step progress indicator; `current` is the 0-based active step.",
+  },
 } as const;
 
 export type Defs = typeof defs;

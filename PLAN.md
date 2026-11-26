@@ -337,7 +337,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* they're added to `/dev/skins`, and they still look right when combined (2–3 presets at once).
 - [x] **S2.5 Components batch 1.** `Stack`, `Row`, `Heading`, `Text`, `Label`, `Divider`, `Button`, `ButtonGroup`, `Badge` (catalog + registry + `skin` prop).
 - [x] **S2.6 Components batch 2.** `Dropdown`, `Toggle`, `Checkbox`, `RadioGroup`, `Slider`. They must be interactive in each viewer's own browser.
-- [ ] **S2.7 Components batch 3.** `Input`, `Card`, `Tabs`, `Accordion`, `Progress`, `Tooltip`, `ToastPreview`, `ModalPreview`, `Stepper`.
+- [x] **S2.7 Components batch 3.** `Input`, `Card`, `Tabs`, `Accordion`, `Progress`, `Tooltip`, `ToastPreview`, `ModalPreview`, `Stepper`.
   (`ModalPreview` and `ToastPreview` render inside the frame, never as real portals or overlays.)
 - [ ] **S2.7b Components batch 4 (pickers).** `Calendar`, `ColorPicker`, `OtpInput`, `Rating`, `SegmentedControl`.
   *Done when:* each one works inside a specimen frame and picks up tokens and presets (e.g. an 8-bit calendar or a glass colour picker).

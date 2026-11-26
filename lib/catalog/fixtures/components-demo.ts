@@ -88,9 +88,34 @@ const batch2: Node = h(
   ),
 );
 
+const batch3: Node = h(
+  "Stack",
+  { gap: "lg", align: "center" },
+  h("Stepper", { steps: ["Cart", "Shipping", "Payment", "Done"], current: 2 }),
+  h(
+    "Row",
+    { gap: "lg", justify: "center", align: "start" },
+    h(
+      "Stack",
+      { gap: "md" },
+      h("Tabs", { tabs: [{ label: "Account", content: "Change your display name and avatar." }, { label: "Security", content: "Passkeys and two-factor auth." }, { label: "Billing", content: "Invoices and plans." }], value: "Account" }),
+      h("Tabs", { variant: "underline", tabs: [{ label: "Overview", content: "Underline variant." }, { label: "Activity", content: "Recent events." }] }),
+      h("Accordion", { open: 0, items: [{ title: "Is it free?", content: "Yes — it's a demo." }, { title: "Can I copy it?", content: "Copy the prompt from any card." }, { title: "Does it end?", content: "Never." }] }),
+    ),
+    h(
+      "Stack",
+      { gap: "md", align: "center" },
+      h("Progress", { value: 72, label: "Uploading", showValue: true }),
+      h("Tooltip", { trigger: "Hover me", content: "Tooltips render in place" }),
+      h("ToastPreview", { title: "Saved", description: "Your changes are live.", action: "Undo", tone: "success" }),
+      h("ModalPreview", { title: "Delete project?", description: "This cannot be undone.", confirmLabel: "Delete", cancelLabel: "Cancel", destructive: true }),
+    ),
+  ),
+);
+
 function themed(tree: Node): Spec[] {
   return Object.values(THEMES).map((t) => toSpec(h("Specimen", { tokens: t.tokens, font: t.font, presets: t.presets }, tree)));
 }
 
-export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2) };
+export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2), batch3: themed(batch3) };
 export { THEMES as COMPONENT_DEMO_THEMES, themed };
