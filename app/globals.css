@@ -138,3 +138,7 @@
     @apply font-sans;
   }
 }
+/* ---- Feed chrome -------------------------------------------------------- */
+.feed-card { display: flex; flex-direction: column; gap: 0.6rem; }
+.feed-card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 0.25rem; }
+.feed-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--muted-foreground); }
