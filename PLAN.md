@@ -385,7 +385,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 - [x] **U4 Pickers on UI SDK.** Calendar, Color Picker, OTP Input, Rating, Segmented Control.
 - [x] **U5 New UI SDK-only components.** Combobox, Command, Number Input, Token Input, Tree, Toolbar, Date Picker,
   Time Input, Pagination, Resizable — added to the catalog, deck and prompt.
-- [ ] **U6 Remove Radix.** No `radix-ui` imports left in specimen code; quality-gate fixtures re-shot and passing.
+- [x] **U6 Remove Radix.** No `radix-ui` imports left in specimen code; quality-gate fixtures re-shot and passing.
 - [ ] **U7 "Built with UI SDK" surfacing.** Each card names the UI SDK components it uses (from the spec), and the
   copy-prompt says "with ui-sdk" so the prompt rebuilds it with the same library.
 
