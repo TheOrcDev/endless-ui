@@ -362,7 +362,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* generation keeps going past one function's `maxDuration` with no gap longer than about 2× the cadence.
 - [x] **S3.8 Heartbeat endpoint.** Upsert the viewer, return the viewer count, claim the lease and start `runLoop` with `after()` when it's free.
   *Done when:* opening the page starts generation; closing every tab stops it within about 90 s.
-- [ ] **S3.9 Housekeeping.** Retention rules from §7.4.
+- [x] **S3.9 Housekeeping.** Retention rules from §7.4.
   *Done when:* the row counts stay bounded during a 1-hour soak.
 
 ### M4: Feed

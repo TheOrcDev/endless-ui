@@ -1,5 +1,6 @@
 import { checkBudget } from "./budget";
 import { BLOCK_TIMEOUT_MS, generateBlock, type GenerateResult } from "./generate-block";
+import { housekeeping } from "./housekeeping";
 import { type Lease, releaseLease, renewLease } from "./lease";
 import { viewerCount } from "./viewers";
 
@@ -74,6 +75,7 @@ export async function runLoop(lease: Lease, opts: LoopOptions = {}): Promise<Loo
       const r = await generateBlock({ signal: opts.signal, onProgress: () => void renewLease(lease) });
       blocks.push(r);
       log(`#${r.blockId} ${r.status} ${r.component}/${r.style} in ${r.buildMs} ms${r.error ? ` — ${r.error}` : ""}`);
+      await housekeeping().catch((err) => log(`housekeeping failed: ${String(err)}`));
 
       const wait = Math.max(MIN_GAP_MS, cadenceMs() - (Date.now() - started));
       await sleep(Math.min(wait, Math.max(0, deadline - Date.now())), opts.signal);
