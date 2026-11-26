@@ -1,6 +1,6 @@
 import type { Spec } from "@json-render/core";
 
-import { h, toSpec } from "./build";
+import { h, toSpec, withScript } from "./build";
 
 export interface FixtureSpecimen {
   component: string;
@@ -22,7 +22,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
     style: "shadcn-minimal",
     styleLabel: "shadcn minimal",
     prompt: "A dropdown/select specimen built with ui-sdk in a clean shadcn-like style: neutral greys, 10px radius, Geist sans. Show a default select, one with icon, a disabled one, an always-open listbox and an account menu with shortcuts.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#09090b", foreground: "#fafafa", primary: "#fafafa", primaryForeground: "#09090b", radius: 10 }, font: "sans", backdrop: "dots", backdropColors: ["#27272a"] },
@@ -68,13 +69,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Select a framework", action: "setOpen", args: [true] }, { ref: "Select a framework", action: "setValue", args: ["Astro"] }, { ref: "Theme", action: "setValue", args: ["Dark"] }, { ref: "Account actions", action: "setValue", args: ["Notifications"] }],
+    ),
   },
   {
     component: "toggle",
     style: "glassmorphism",
     styleLabel: "Glassmorphism",
     prompt: "Toggle switches in glassmorphism: frosted translucent cards over a vivid violet/pink/cyan mesh gradient, soft white hairlines, rounded geometric type. Show on, off and disabled inside a settings card.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#1e1b4b", foreground: "#f5f3ff", primary: "#c4b5fd", primaryForeground: "#1e1b4b", radius: 18 }, font: "geometric", backdrop: "mesh", backdropColors: ["#7c3aed", "#db2777", "#06b6d4"], presets: ["glass"] },
@@ -92,6 +96,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
           ),
         ),
       ),
+    ),
+      [{ ref: "Wi-Fi", action: "setChecked", args: [false] }, { ref: "AirDrop", action: "setChecked", args: [true] }, { ref: "Bluetooth", action: "setChecked", args: [false] }],
     ),
   },
   {
@@ -137,7 +143,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
     style: "retro-70s",
     styleLabel: "Retro 70s",
     prompt: "A date-range calendar in a groovy 1970s style: burnt orange, mustard and brown on cream, chunky rounded corners, a Shrikhand-style display font. Show a selected range and a 'Book it' action.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         {
@@ -155,13 +162,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Calendar", action: "next" }, { ref: "Calendar", action: "previous" }, { ref: "Calendar", action: "setValue", args: [["1976-07-04", "1976-07-10"]] }],
+    ),
   },
   {
     component: "input",
     style: "neo-brutalism",
     styleLabel: "Neo-brutalism",
     prompt: "Text inputs in neo-brutalism: loud yellow background, thick black outlines, hard offset black shadows, geometric bold type. Show default, filled, with icon, and disabled, plus a submit button.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#fde047", foreground: "#000000", primary: "#f472b6", primaryForeground: "#000000", surface: "#ffffff", radius: 4, borderWidth: 3, spacing: "airy" }, font: "geometric", presets: ["hard-offset-shadow"] },
@@ -179,13 +189,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Name", action: "setValue", args: ["Grace Hopper"] }, { ref: "Email", action: "setValue", args: ["grace@compiler.navy"] }],
+    ),
   },
   {
     component: "tabs",
     style: "terminal-crt",
     styleLabel: "Terminal CRT",
     prompt: "Tabs in a green-phosphor terminal style: black screen, scanlines, glowing VT323 text, square corners. Show a tab bar with system panels and a progress readout.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         {
@@ -212,13 +225,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "MEM", action: "setValue", args: ["MEM"] }, { ref: "NET", action: "setValue", args: ["NET"] }, { ref: "CPU", action: "setValue", args: ["CPU"] }],
+    ),
   },
   {
     component: "slider",
     style: "neumorphism",
     styleLabel: "Neumorphism",
     prompt: "Sliders and toggles in soft neumorphism: one pale grey-blue surface, extruded light/dark shadows, rounded Nunito type, a single indigo accent. Show volume, brightness and a toggle.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#e0e5ec", foreground: "#4a5568", primary: "#6366f1", primaryForeground: "#ffffff", radius: 20, spacing: "airy" }, font: "rounded", presets: ["neumorphic"] },
@@ -235,13 +251,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Volume", action: "setValue", args: [85] }, { ref: "Brightness", action: "setValue", args: [70] }, { ref: "Night mode", action: "setChecked", args: [false] }],
+    ),
   },
   {
     component: "button-group",
     style: "win95-bevel",
     styleLabel: "Windows 95 bevel",
     prompt: "A classic desktop dialog in a mid-90s bevelled style: teal desktop, silver raised surfaces, black/white bevel edges, square corners. Show a dialog with checkboxes, a segmented toolbar and OK/Cancel.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#008080", foreground: "#000000", primary: "#c0c0c0", primaryForeground: "#000000", surface: "#c0c0c0", muted: "#c0c0c0", border: "#000000", radius: 0, spacing: "tight" }, font: "sans", presets: ["bevel-3d"] },
@@ -258,13 +277,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Show icons", action: "setChecked", args: [false] }, { ref: "Screen saver", action: "setChecked", args: [true] }],
+    ),
   },
   {
     component: "color-picker",
     style: "y2k-chrome",
     styleLabel: "Y2K chrome",
     prompt: "A colour picker in Y2K chrome: iridescent lavender-to-pink gradient, metallic chrome surfaces, pill shapes, bubbly rounded type. Include swatches, a hue slider and a chrome 'Apply' button.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#c7d2fe", foreground: "#1e1b4b", primary: "#e5e7eb", primaryForeground: "#111827", radius: 28 }, font: "rounded", backdrop: "gradient", backdropColors: ["#a5b4fc", "#f0abfc"], presets: ["chrome-gradient"] },
@@ -275,6 +297,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
           h("Row", { gap: "sm", justify: "center" }, h("Button", { label: "Apply", icon: "sparkles" }), h("Button", { label: "Reset", variant: "ghost" })),
         ),
       ),
+    ),
+      [{ ref: "Pick your vibe", action: "setValue", args: ["#67e8f9"] }, { ref: "Pick your vibe", action: "setValue", args: ["#f0abfc"] }],
     ),
   },
   {
@@ -301,7 +325,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
     style: "paper-sketch",
     styleLabel: "Paper sketch",
     prompt: "An FAQ accordion that looks hand-drawn on paper: warm cream paper texture, ink-brown text, slightly uneven edges, handwritten font, one rust accent.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#efe6d2", foreground: "#3b2f20", primary: "#b45309", primaryForeground: "#fff7ed", surface: "#fbf6ea", border: "#3b2f2055", radius: 8 }, font: "handwritten", backdrop: "noise", backdropColors: ["#d6c7a1"], presets: ["paper"] },
@@ -320,13 +345,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Questions", action: "open", args: ["Who draws these?"] }, { ref: "Questions", action: "open", args: ["Can I keep one?"] }],
+    ),
   },
   {
     component: "rating",
     style: "claymorphism",
     styleLabel: "Claymorphism",
     prompt: "A review card in claymorphism: puffy pastel pink surfaces with soft inner highlights, very round corners, friendly rounded type. Show a heart rating, a segmented filter and a submit button.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#fde2e4", foreground: "#5b2333", primary: "#ff8fab", primaryForeground: "#5b2333", surface: "#fff0f3", radius: 26, spacing: "airy" }, font: "rounded", presets: ["clay"] },
@@ -343,13 +371,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Rating", action: "setValue", args: [5] }, { ref: "Options", action: "setValue", args: ["Delivery"] }],
+    ),
   },
   {
     component: "command",
     style: "cyberpunk-neon",
     styleLabel: "Cyberpunk neon",
     prompt: "An inline command palette built with ui-sdk in a cyberpunk-neon style: black, acid-yellow and cyan neon outlines with glow, mono type. Two groups of commands with icons and shortcuts, and a toolbar above it.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#05050a", foreground: "#e7faff", primary: "#f5ff00", primaryForeground: "#05050a", accent: "#22d3ee", radius: 4, borderWidth: 1 }, font: "mono", backdrop: "grid", backdropColors: ["#22d3ee"], presets: ["neon-glow"] },
@@ -370,13 +401,16 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
         ),
       ),
     ),
+      [{ ref: "Search commands", action: "setQuery", args: ["spoof"] }, { ref: "lock", action: "setPressed", args: [true] }],
+    ),
   },
   {
     component: "combobox",
     style: "swiss",
     styleLabel: "Swiss / International",
     prompt: "A tag-picking combobox built with ui-sdk in a Swiss International style: white, black and Swiss red, strict grid, outlined surfaces, bold sans. A multi-select with chips, a single searchable select and a numeric stepper.",
-    spec: toSpec(
+    spec: withScript(
+      toSpec(
       h(
         "Specimen",
         { tokens: { background: "#ffffff", foreground: "#111111", primary: "#e30613", primaryForeground: "#ffffff", surface: "#ffffff", border: "#111111", radius: 0, borderWidth: 2, spacing: "airy" }, font: "geometric", backdrop: "grid", backdropColors: ["#e5e5e5"], presets: ["outline-only"] },
@@ -388,6 +422,8 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
           h("Row", { gap: "lg", align: "end" }, h("Combobox", { label: "Foundry", options: ["Linotype", "Haas", "Berthold", "Stempel"], placeholder: "Search foundries…" }), h("NumberInput", { label: "Point size", value: 48, min: 6, max: 144, step: 2, unit: "pt" })),
         ),
       ),
+    ),
+      [{ ref: "Families", action: "setValue", args: [["Helvetica", "Akzidenz", "Frutiger"]] }, { ref: "Point size", action: "increment" }, { ref: "Foundry", action: "setValue", args: ["Haas"] }],
     ),
   },
 ];

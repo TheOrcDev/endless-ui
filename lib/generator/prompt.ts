@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { SCRIPT_GUIDE } from "@/lib/agent/script";
 import { specToJsonl } from "@/lib/ai/spec-stream";
 import { defs } from "@/lib/catalog/defs";
 import { FIXTURE_SPECIMENS } from "@/lib/catalog/fixtures/specimens";
@@ -126,6 +127,10 @@ OUTPUT RULES (strict)
 6. Colours are hex only. Ensure strong contrast between foreground and background, and between primary and primaryForeground.
 7. At most 40 elements, nesting depth at most 6. Exactly one Specimen, always the root.
 8. Copy is short, witty and on-theme (English). No real brands, trademarks, people or URLs.
+9. LAST LINE: an interaction script — the UI SDK agent bridge plays it in every viewer's browser right after you finish, so the audience watches you use what you built:
+   {"op":"add","path":"/script","value":[{"ref":"<exact visible label, title, tab or option text>","action":"<action>","args":[...]}, ...]}
+   2–5 steps that show off the specimen's behaviour (change a value, flip a switch, pick an option, move a slider). Labels must be unique within this specimen. Never press buttons or open dialogs.
+   Actions: ${SCRIPT_GUIDE}
 
 DESIGN RULES
 - Commit fully to the requested style through tokens, font, backdrop and presets; every surface inherits them.

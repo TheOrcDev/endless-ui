@@ -14,6 +14,8 @@ export function specToJsonl(spec: Spec): string {
   };
   visit(spec.root);
   for (const key of Object.keys(spec.elements)) visit(key);
+  const script = (spec as Spec & { script?: unknown }).script;
+  if (Array.isArray(script) && script.length) lines.push(JSON.stringify({ op: "add", path: "/script", value: script }));
   return lines.join("\n") + "\n";
 }
 

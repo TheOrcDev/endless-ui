@@ -35,6 +35,7 @@ describe("interaction scripts", () => {
 
   it("travels through validateSpec into the sanitized spec", () => {
     const r = validateSpec({ ...glass, script: [{ ref: "AirDrop", action: "setChecked", args: [true] }] });
+    // replaces the fixture's own script
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.script).toHaveLength(1);
@@ -43,8 +44,21 @@ describe("interaction scripts", () => {
   });
 
   it("a spec without a script is unchanged", () => {
-    const r = validateSpec(glass);
+    const plain = FIXTURE_SPECIMENS.find((f) => f.style === "8-bit")!.spec;
+    const r = validateSpec(plain);
     expect(r.ok && r.script).toEqual([]);
     expect(r.ok && "script" in r.spec).toBe(false);
+  });
+});
+
+describe("fixture scripts", () => {
+  it("every fixture script survives validation intact", () => {
+    for (const f of FIXTURE_SPECIMENS) {
+      const raw = (f.spec as unknown as { script?: unknown[] }).script;
+      if (!raw) continue;
+      const r = validateSpec(f.spec);
+      expect(r.ok, f.style).toBe(true);
+      if (r.ok) expect({ style: f.style, dropped: r.scriptDropped, kept: r.script.length }).toEqual({ style: f.style, dropped: 0, kept: raw.length });
+    }
   });
 });

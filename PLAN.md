@@ -425,7 +425,7 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 
 - [x] **A1 Script format + validation.** `/script` patch: ≤ 6 steps `{ ref: <label in this spec>, action, args }`;
   validator checks every ref names a labelled UI SDK component in the spec and the action is allowed for its kind.
-- [ ] **A2 Prompt + fixtures.** The model appends the `/script` line last; every hand-written fixture gets a script.
+- [x] **A2 Prompt + fixtures.** The model appends the `/script` line last; every hand-written fixture gets a script.
 - [ ] **A3 Player.** One bridge per page; while a script plays, every other specimen is wrapped in `data-agent-hidden`
   so labels resolve inside the playing specimen only. Steps run one at a time (~0.9 s apart) via `agent.act`.
 - [ ] **A4 Visible agent.** `onValueChange` / `subscribe` with `source === "agent"` drives an "✦ AI is trying it" badge

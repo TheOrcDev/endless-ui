@@ -45,6 +45,10 @@ const DEFAULT_NAMES: Record<string, string[]> = {
   OtpInput: ["Verification code"],
   Slider: ["Value"],
   Toggle: ["Toggle"],
+  Command: ["Search commands"],
+  NumberInput: ["Number"],
+  Tree: ["Files"],
+  Pagination: ["Pagination"],
 };
 
 /** Every name a script step may use as `ref` for this spec (lower-cased). */
@@ -63,6 +67,9 @@ export function addressableNames(spec: Spec): Set<string> {
   return names;
 }
 
+const URL_RE = /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|dev|app|ai)\b)/i;
+const hasUrl = (args: unknown) => JSON.stringify(args ?? []).match(URL_RE) !== null;
+
 /** Keep only well-formed steps whose ref names something in this spec. */
 export function sanitizeScript(raw: unknown, spec: Spec): { steps: ScriptStep[]; dropped: number } {
   if (!Array.isArray(raw)) return { steps: [], dropped: raw === undefined ? 0 : 1 };
@@ -71,8 +78,11 @@ export function sanitizeScript(raw: unknown, spec: Spec): { steps: ScriptStep[];
   let dropped = 0;
   for (const s of raw.slice(0, MAX_SCRIPT_STEPS)) {
     const parsed = scriptStep.safeParse(s);
-    if (parsed.success && names.has(parsed.data.ref.trim().toLowerCase())) steps.push(parsed.data);
+    if (parsed.success && names.has(parsed.data.ref.trim().toLowerCase()) && !hasUrl(parsed.data.args)) steps.push(parsed.data);
     else dropped++;
   }
   return { steps, dropped: dropped + Math.max(0, raw.length - MAX_SCRIPT_STEPS) };
 }
+
+/** How the model should drive each component (used in the system prompt). */
+export const SCRIPT_GUIDE = `Dropdown: setOpen [true] then setValue ["<option>"] · Listbox/RadioGroup/SegmentedControl/Tabs: setValue ["<option or tab label>"] · Toggle/Checkbox: setChecked [true|false] · Toolbar toggle: setPressed [true|false] (ref = its label or icon name) · Slider/NumberInput/Rating: setValue [<number>] · NumberInput: increment / decrement · Input: setValue ["<text>"] · Combobox: setValue ["<option>"] (multiple: [["a","b"]]) · Command: setQuery ["<text>"] · Calendar: next / previous, setValue ["YYYY-MM-DD"] (range: [["start","end"]]) · ColorPicker: setValue ["#RRGGBB"] · Accordion: open / toggle ["<item title>"] (ref "Questions")`;

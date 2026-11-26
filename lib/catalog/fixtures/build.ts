@@ -24,3 +24,8 @@ export function toSpec(root: Node): Spec {
   };
   return { root: walk(root), elements };
 }
+
+/** Attach an interaction script (played through UI SDK's agent bridge). */
+export function withScript(spec: Spec, script: { ref: string; action: string; args?: unknown[] }[]): Spec {
+  return { ...spec, script } as Spec;
+}
