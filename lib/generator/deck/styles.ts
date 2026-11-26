@@ -1,0 +1,59 @@
+import type { BackdropId, FontId, PresetId } from "@/lib/catalog/schema-parts";
+
+export interface StyleEntry {
+  id: string;
+  name: string;
+  /** Art direction handed to the model. */
+  brief: string;
+  fonts: FontId[];
+  presets: PresetId[];
+  backdrops: BackdropId[];
+  /** Palette hint — the model picks exact hex values. */
+  palette: string;
+}
+
+/** The style deck. Variety comes from crossing these with component types. */
+export const STYLES: StyleEntry[] = [
+  { id: "shadcn-minimal", name: "shadcn minimal", brief: "Quiet, precise product UI. Neutral greys, hairline borders, generous whitespace, nothing decorative.", fonts: ["sans"], presets: [], backdrops: ["solid", "dots"], palette: "zinc/neutral greys, near-black or white, one restrained accent" },
+  { id: "glassmorphism", name: "Glassmorphism", brief: "Frosted translucent panels floating over a vivid, blurred gradient. Soft white hairlines, subtle highlights.", fonts: ["geometric", "sans"], presets: ["glass"], backdrops: ["mesh", "gradient"], palette: "deep indigo base with violet, pink and cyan light blobs" },
+  { id: "neumorphism", name: "Neumorphism", brief: "Soft UI: one pale surface colour, controls extruded with paired light/dark shadows, very round.", fonts: ["rounded", "sans"], presets: ["neumorphic"], backdrops: ["solid"], palette: "pale grey-blue or warm beige, one saturated accent" },
+  { id: "8-bit", name: "8-bit arcade", brief: "NES/PICO-8 era: chunky pixel font, notched pixel borders, stepped hard shadows, limited palette.", fonts: ["pixel-bold", "pixel"], presets: ["pixel-border", "pixel-shadow"], backdrops: ["solid", "starfield", "grid"], palette: "PICO-8: navy #1d2b53, red #ff004d, yellow #ffec27, cream #fff1e8" },
+  { id: "16-bit-rpg", name: "16-bit RPG menu", brief: "SNES-era RPG dialog boxes: deep blue gradient windows with white pixel borders, cursor-style selection.", fonts: ["pixel"], presets: ["pixel-border"], backdrops: ["gradient", "solid"], palette: "royal blue to navy windows, white text, gold highlights" },
+  { id: "win95-bevel", name: "Windows 95", brief: "Mid-90s desktop: silver raised bevels, black/white edges, square corners, teal desktop.", fonts: ["sans"], presets: ["bevel-3d"], backdrops: ["solid"], palette: "silver #c0c0c0, teal #008080, navy title bars, black text" },
+  { id: "terminal-crt", name: "Terminal CRT", brief: "Phosphor terminal: black screen, scanlines, glowing monospace text, square corners, prompt-style copy.", fonts: ["terminal", "mono"], presets: ["crt-scanlines"], backdrops: ["scanlines"], palette: "green #33ff66 or amber #ffb000 on near-black" },
+  { id: "neo-brutalism", name: "Neo-brutalism", brief: "Loud and blunt: flat saturated colours, thick black outlines, hard offset black shadows, bold geometric type.", fonts: ["geometric", "sans"], presets: ["hard-offset-shadow"], backdrops: ["solid", "grid"], palette: "yellow, pink, lime or cyan backgrounds with pure black" },
+  { id: "y2k-chrome", name: "Y2K chrome", brief: "Millennium optimism: iridescent gradients, metallic chrome pills, bubbly rounded type.", fonts: ["rounded"], presets: ["chrome-gradient"], backdrops: ["gradient", "mesh"], palette: "lavender, baby pink, ice blue, silver" },
+  { id: "vaporwave", name: "Vaporwave", brief: "Retro-futurist dusk: purple night, hot pink and cyan neon, sunset gradients, a little ironic.", fonts: ["geometric", "terminal"], presets: ["neon-glow"], backdrops: ["starfield", "gradient", "grid"], palette: "deep purple, hot pink #ff2bd6, cyan #22d3ee" },
+  { id: "cyberpunk-neon", name: "Cyberpunk neon", brief: "Rain-slick megacity HUD: black, electric yellow and cyan neon outlines, angular, glowing.", fonts: ["mono", "geometric"], presets: ["neon-glow", "outline-only"], backdrops: ["grid", "scanlines"], palette: "black, acid yellow #f5ff00, cyan, magenta" },
+  { id: "memphis", name: "Memphis", brief: "80s Memphis design: playful clashing colours, confetti dots, chunky outlines, fun rounded type.", fonts: ["rounded", "geometric"], presets: ["hard-offset-shadow"], backdrops: ["dots"], palette: "teal, coral, yellow, lilac on off-white with black outlines" },
+  { id: "swiss", name: "Swiss / International", brief: "Grid-driven, rigorous, flat. Big sans headings, red accent, black and white, zero ornament.", fonts: ["sans", "geometric"], presets: ["outline-only"], backdrops: ["solid", "grid"], palette: "white, black, Swiss red #e30613" },
+  { id: "art-deco", name: "Art Deco", brief: "1920s glamour: black and gold, elegant serif, fine double lines, symmetrical compositions.", fonts: ["serif"], presets: ["outline-only"], backdrops: ["solid", "gradient"], palette: "jet black, champagne gold #d4af37, ivory" },
+  { id: "paper-sketch", name: "Paper sketch", brief: "Hand-drawn on paper: cream paper texture, ink-brown text, uneven edges, handwritten font.", fonts: ["handwritten"], presets: ["paper"], backdrops: ["noise"], palette: "cream #efe6d2, ink brown, one rust or blue ink accent" },
+  { id: "claymorphism", name: "Claymorphism", brief: "Puffy clay: pastel surfaces with soft inner highlights and deep soft shadows, very round, friendly.", fonts: ["rounded"], presets: ["clay"], backdrops: ["solid"], palette: "pastel pink, mint, lilac or peach" },
+  { id: "retro-70s", name: "Retro 70s", brief: "Groovy 1970s: burnt orange, mustard and brown on cream, chunky rounded corners, a groovy display face.", fonts: ["groovy", "rounded"], presets: [], backdrops: ["gradient", "solid"], palette: "burnt orange #d9480f, mustard #e8a317, brown #4a2511, cream" },
+  { id: "material", name: "Material", brief: "Material-design clarity: tonal surfaces, pill buttons, clear elevation, systematic spacing.", fonts: ["sans", "rounded"], presets: [], backdrops: ["solid"], palette: "tonal purple or teal with light surfaces" },
+  { id: "skeuomorphic", name: "Skeuomorphic", brief: "Early-iOS realism: glossy gradients, inner shadows, stitched-leather or brushed-metal feel.", fonts: ["sans", "serif"], presets: ["chrome-gradient", "inset"], backdrops: ["noise", "gradient"], palette: "warm leather browns or brushed silver, glossy blue buttons" },
+  { id: "pastel-kawaii", name: "Pastel kawaii", brief: "Cute and soft: candy pastels, sparkles, rounded everything, cheerful copy.", fonts: ["rounded"], presets: ["clay"], backdrops: ["dots", "solid"], palette: "baby pink, lavender, mint, butter yellow" },
+  { id: "dark-luxury", name: "Dark luxury", brief: "Premium and hushed: near-black, warm gold hairlines, refined serif, lots of negative space.", fonts: ["serif"], presets: ["outline-only"], backdrops: ["solid", "noise"], palette: "near-black, warm gold, soft ivory" },
+  { id: "bauhaus", name: "Bauhaus", brief: "Primary shapes and colours: red, yellow, blue and black, geometric type, strict composition.", fonts: ["geometric"], presets: ["hard-offset-shadow"], backdrops: ["solid"], palette: "primary red, yellow, blue, black on off-white" },
+  { id: "blueprint", name: "Blueprint", brief: "Technical drawing: cyan lines on Prussian blue grid, monospace annotations, outlined surfaces.", fonts: ["mono"], presets: ["outline-only"], backdrops: ["grid"], palette: "Prussian blue #0b3d91, white/cyan lines" },
+  { id: "aqua-2001", name: "Aqua 2001", brief: "Early-2000s Mac Aqua: glossy gel buttons, pinstripes, translucent blue lozenges.", fonts: ["sans", "rounded"], presets: ["glass", "chrome-gradient"], backdrops: ["scanlines", "solid"], palette: "aqua blue, white, light grey pinstripes" },
+  { id: "synthwave", name: "Synthwave", brief: "Neon 80s drive: magenta-to-orange sunset, grid horizon, chrome and neon type.", fonts: ["geometric", "pixel"], presets: ["neon-glow"], backdrops: ["grid", "gradient"], palette: "magenta, orange sunset, deep purple, cyan" },
+  { id: "solarpunk", name: "Solarpunk", brief: "Hopeful eco-future: leafy greens, warm sunlight, organic rounded shapes, airy layouts.", fonts: ["rounded", "serif"], presets: ["clay"], backdrops: ["mesh", "gradient"], palette: "leaf green, sunflower yellow, sky blue, cream" },
+  { id: "editorial", name: "Editorial magazine", brief: "Print magazine: large elegant serif, thin rules, black and off-white with one accent, refined.", fonts: ["serif"], presets: [], backdrops: ["solid", "noise"], palette: "off-white, ink black, one editorial red or green" },
+  { id: "gameboy", name: "Game Boy", brief: "DMG Game Boy: four shades of green, pixel font, pixel borders, nothing else.", fonts: ["pixel"], presets: ["pixel-border"], backdrops: ["solid"], palette: "#0f380f, #306230, #8bac0f, #9bbc0f" },
+  { id: "amber-mainframe", name: "Amber mainframe", brief: "1980s amber monochrome mainframe: glowing amber text, scanlines, bevelled terminals.", fonts: ["terminal"], presets: ["crt-scanlines", "bevel-3d"], backdrops: ["scanlines"], palette: "amber #ffb000 on dark brown-black" },
+  { id: "hologram", name: "Hologram", brief: "Sci-fi hologram: translucent cyan glass, glow, thin outlines, floating over darkness.", fonts: ["geometric", "mono"], presets: ["glass", "neon-glow"], backdrops: ["starfield", "mesh"], palette: "black, cyan #22d3ee, ice white" },
+  { id: "candy-gloss", name: "Candy gloss", brief: "Sweet and shiny: saturated candy colours, glossy highlights, pill shapes.", fonts: ["rounded"], presets: ["clay", "chrome-gradient"], backdrops: ["gradient"], palette: "bubblegum pink, grape, tangerine" },
+  { id: "industrial", name: "Industrial", brief: "Factory control panel: steel grey, hazard yellow stripes, inset panels, stencil-ish mono type.", fonts: ["mono", "geometric"], presets: ["inset", "bevel-3d"], backdrops: ["noise", "solid"], palette: "steel grey, hazard yellow #facc15, black" },
+  { id: "nordic", name: "Nordic calm", brief: "Scandinavian calm: muted earthy neutrals, soft sage, light wood warmth, simple rounded forms.", fonts: ["sans", "rounded"], presets: [], backdrops: ["solid", "noise"], palette: "oat, sage, slate, warm white" },
+  { id: "riso-print", name: "Risograph", brief: "Riso print: two-colour overprint, grainy noise, slightly off-register vibe, bold type.", fonts: ["geometric", "sans"], presets: ["noise"], backdrops: ["noise"], palette: "fluorescent pink + blue, or teal + orange, on paper white" },
+  { id: "high-contrast", name: "High contrast", brief: "Accessibility-first: pure black and white, thick outlines, huge focus rings, bold type.", fonts: ["sans"], presets: ["outline-only"], backdrops: ["solid"], palette: "#000000 and #ffffff with one vivid yellow focus colour" },
+  { id: "space-hud", name: "Space HUD", brief: "Starship console: dark space, thin cyan/orange outlines, telemetry readouts, glowing indicators.", fonts: ["mono", "terminal"], presets: ["outline-only", "neon-glow"], backdrops: ["starfield", "grid"], palette: "deep space navy, cyan, warning orange" },
+  { id: "sticker-pop", name: "Sticker pop", brief: "Die-cut sticker sheet: bold outlines, offset shadows, bright fills, playful copy.", fonts: ["rounded", "groovy"], presets: ["hard-offset-shadow"], backdrops: ["dots"], palette: "white sticker borders, primary brights" },
+  { id: "noir", name: "Film noir", brief: "1940s noir: black, smoke grey, dramatic contrast, film grain, elegant serif.", fonts: ["serif"], presets: ["noise"], backdrops: ["noise", "gradient"], palette: "black, charcoal, silver, a single blood red" },
+  { id: "ice-glass", name: "Ice glass", brief: "Arctic glass: pale icy blues, frosted panels, crisp white highlights, cool and calm.", fonts: ["geometric", "sans"], presets: ["glass"], backdrops: ["mesh"], palette: "ice blue, white, pale cyan, slate" },
+  { id: "terracotta", name: "Terracotta", brief: "Warm Mediterranean clay: terracotta, sand and olive, soft rounded shapes, sun-baked texture.", fonts: ["serif", "rounded"], presets: ["paper"], backdrops: ["noise", "solid"], palette: "terracotta #c2663c, sand, olive, cream" },
+];
+
+export const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
