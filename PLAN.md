@@ -333,7 +333,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* each font renders in the gallery with no layout shift.
 - [x] **S2.3 Presets batch 1.** `glass`, `pixel-border`, `pixel-shadow`, `hard-offset-shadow`, `neumorphic`.
   *Done when:* `/dev/skins` shows each preset on a button, input, and card.
-- [ ] **S2.4 Presets batch 2.** `crt-scanlines`, `neon-glow`, `bevel-3d`, `paper`, `chrome-gradient`, `clay`, `noise`, `outline-only`, `inset`.
+- [x] **S2.4 Presets batch 2.** `crt-scanlines`, `neon-glow`, `bevel-3d`, `paper`, `chrome-gradient`, `clay`, `noise`, `outline-only`, `inset`.
   *Done when:* they're added to `/dev/skins`, and they still look right when combined (2–3 presets at once).
 - [ ] **S2.5 Components batch 1.** `Stack`, `Row`, `Heading`, `Text`, `Label`, `Divider`, `Button`, `ButtonGroup`, `Badge` (catalog + registry + `skin` prop).
 - [ ] **S2.6 Components batch 2.** `Dropdown`, `Toggle`, `Checkbox`, `RadioGroup`, `Slider`. They must be interactive in each viewer's own browser.
