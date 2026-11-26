@@ -2,7 +2,7 @@
 
 import type { SealedLiveQuery } from "@neon/realtime/client";
 import { useLiveQuery } from "@neon/realtime-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Spec } from "@json-render/core";
 
@@ -44,6 +44,7 @@ export function Feed(props: FeedProps) {
   const last = shown.at(-1);
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
   const viewers = useHeartbeat();
+  const idle = useIdle(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`, last?.status === "building");
   return (
     <div className="flex flex-col gap-6 pb-24">
       <LiveHeader status={blocks.status} viewers={viewers} count={shown.filter((b) => b.status === "done").length} />
@@ -69,6 +70,17 @@ export function Feed(props: FeedProps) {
           />
         );
       })}
+      {shown.length === 0 && blocks.status === "live" && (
+        <div className="feed-empty">
+          <p className="text-sm font-semibold">The wall is empty.</p>
+          <p className="text-xs text-muted-foreground">The first specimen is on its way — the generator wakes up when someone is watching.</p>
+        </div>
+      )}
+      {shown.length > 0 && idle && (
+        <p className="feed-idle" role="status">
+          <span className="live-dot" aria-hidden="true" /> Waking up the generator…
+        </p>
+      )}
       {!following && (
         <button type="button" onClick={jumpToLive} className="jump-to-live">
           ↓ Jump to live
@@ -76,4 +88,16 @@ export function Feed(props: FeedProps) {
       )}
     </div>
   );
+}
+
+/** True when nothing is building and nothing has changed for `afterMs`. */
+function useIdle(signal: string, building: boolean, afterMs = 20_000) {
+  // Remember which signal went quiet; idle only while that is still the current one.
+  const [quietSignal, setQuietSignal] = useState<string | null>(null);
+  useEffect(() => {
+    if (building) return;
+    const t = window.setTimeout(() => setQuietSignal(signal), afterMs);
+    return () => window.clearTimeout(t);
+  }, [signal, building, afterMs]);
+  return !building && quietSignal === signal;
 }
