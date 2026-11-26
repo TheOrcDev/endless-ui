@@ -116,14 +116,13 @@ create table heartbeats (
 ### Live queries (sealed on the server)
 
 ```sql
--- Q1: finished specimens (rolling window)
-select id, component, style, style_label, spec, model, build_ms
-from blocks where status = 'done' order by id desc limit 40;
+-- Q1: specimens in the rolling window, including the one being built
+select id, status, component, style, style_label, spec, prompt, model, build_ms
+from blocks where status in ('building', 'done') order by id desc limit 40;
 
--- Q2: the block currently being built, plus its patch lines
-select b.id, b.component, b.style, b.style_label, p.seq, p.line
-from blocks b join block_patches p on p.block_id = b.id
-where b.status = 'building' order by p.seq;
+-- Q2: in-flight patch lines. NO ORDER BY — ordered append-only live queries
+-- cost ~8x more bandwidth (see docs/spike-results.md); the client sorts by seq.
+select block_id, seq, line from block_patches;
 ```
 
 > Realtime limitation: live queries can't use `now()` or other non-deterministic
@@ -223,7 +222,7 @@ before exit → fire-and-forget POST /api/generator/continue (x-generator-secret
    - **system**: `catalog.prompt({ customRules })` plus fixed art-direction rules. This part stays the same so it can be cached.
    - **user**: the specimen brief (component, style brief, required states, element budget).
 3. `streamText({ model, system, prompt })` → feed the text into `createSpecStreamCompiler`.
-4. Buffer complete JSONL lines and **batch-insert** them into `block_patches` every ~250 ms.
+4. Buffer complete JSONL lines and **batch-insert** them into `block_patches` every ~500 ms (measured sweet spot).
 5. When the stream ends: validate the compiled spec (§5.5).
    - Valid → `update blocks set status='done', spec=…, tokens_*, build_ms`, then delete its patches.
    - Invalid or error → `status='failed', error=…`. It's never shown and gets cleaned up later.
@@ -318,11 +317,11 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* time to first token and tokens/s are recorded for each model.
 - [x] **S1.3 json-render hello.** Small catalog (`Card`, `Button`, `Text`), standalone mode, `useUIStream` renders a generated card locally.
   *Done when:* a prompt produces a rendered card while it streams.
-- [ ] **S1.4 End-to-end live build.** The server generates → patch lines go into `block_patches` → a second browser compiles
+- [x] **S1.4 End-to-end live build.** The server generates → patch lines go into `block_patches` → a second browser compiles
   them through Realtime and watches the card build.
   *Done when:* the build is visible live in a second browser. Measure **bytes on the wire per block** (DevTools WS frames)
   for (a) appended patch lines and (b) rewriting the full spec on every update.
-- [ ] **S1.5 Spike write-up + decision.** `docs/spike-results.md`: latency, data transfer, model speed and quality, any problems.
+- [x] **S1.5 Spike write-up + decision.** `docs/spike-results.md`: latency, data transfer, model speed and quality, any problems.
   *Go:* keep Neon Realtime. *No-go:* switch the transport (polling `/api/feed`, or SSE from a single fan-out source)
   and keep everything else the same.
 
@@ -433,4 +432,6 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - 2026-11-26: Generation runs only while viewers are watching, using a database lease (no cron) → works on any Vercel plan, and AI cost is capped.
 - 2026-11-26: A building block is streamed as appended patch lines rather than full-spec rewrites (to be checked in S1.4).
 - 2026-11-26: The model controls the look only through Zod-checked tokens, presets, and fonts; it never writes CSS or code.
+- 2026-11-26: Spike: Q2 (patches) must be unordered (8x less bandwidth); flush every 500 ms; Q1 includes the building row. ~18 KB per specimen per viewer.
+- 2026-11-26: Neon AI Gateway blocked on credits; a replay model (pre-written specs streamed as JSONL) stands in so every other slice can ship.
 - 2026-11-26: Inspired by ui-feed.dev: interactive try-it specimens, richer pickers (calendar, colour picker), "Copy prompt" on each card.

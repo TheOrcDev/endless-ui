@@ -5,7 +5,7 @@ Environment: Neon project `endless-ui` (Postgres 18, `aws-us-east-1`, Free plan)
 
 ## S1.1 — Realtime hello
 
-`pnpm tsx scripts/spike-realtime.ts` opens two independent Realtime clients
+`pnpm tsx scripts/spike/realtime.ts` opens two independent Realtime clients
 (separate WebSockets) on the real feed query (Q1, finished blocks), inserts 8
 rows over HTTP, and records when each subscriber sees each row.
 
@@ -45,3 +45,46 @@ draws the card while it streams. Verified headlessly in Chrome
 Finding: the default `catalog.prompt()` is ~15.6k chars (~4k tokens) and
 documents state/repeat/actions we don't use. S3.2 should write a tighter
 system prompt (or a custom `promptTemplate`) to cut input tokens.
+
+## S1.4 — End-to-end live build
+
+`scripts/spike/e2e.ts`: the replay model streams a realistic specimen
+(31 patch lines, 3.5 KB final spec) through `writePatchesFromStream` into
+`block_patches`, while a browser-style Realtime client (its own WebSocket,
+byte-counting) compiles the patches live.
+
+- Live-compiled spec **matches the server spec exactly**; all 31 lines arrive.
+- Bytes on the wire per block, for one viewer:
+
+| Strategy | WS bytes | Frames |
+|---|---|---|
+| Append patch lines, `ORDER BY block_id, seq` | 124,510 | 151 |
+| Rewrite full spec on the row (31 updates) | 86,534 | 98 |
+| **Append patch lines, unordered query** (client sorts by `seq`) | **15,623** | 76 |
+
+  Ordered live queries receive replacement-style updates as rows append at the
+  tail, which makes appends quadratic. **Decision: the patch query (Q2) has no
+  `ORDER BY`; the client sorts by `seq`.**
+
+- Flush interval (unordered Q2): 250 ms → 16.0 KB / 79 frames; **500 ms → 13.3 KB / 49 frames**;
+  1000 ms → 11.4 KB / 28 frames. **Decision: flush every 500 ms** (still ~2 visible updates/s).
+
+`scripts/spike/feed.ts` — the feed query (Q1, `ORDER BY id DESC LIMIT 40`) with
+40 realistic blocks in the window:
+
+| | Ordered | Unordered |
+|---|---|---|
+| Initial snapshot | 165 KB | 165 KB |
+| One new block (insert `building` + update to `done`) | 4.9 KB | 4.7 KB |
+
+Head inserts on Q1 are cheap, so Q1 keeps its `ORDER BY … LIMIT`.
+
+**Per-viewer cost ≈ 18 KB per specimen** (≈ 5 KB Q1 + ≈ 13 KB Q2) plus a
+~165 KB initial snapshot. At one specimen every 12 s that is ≈ 5.4 MB per
+viewer-hour, so cadence is the main lever on egress.
+
+## S1.5 — Decision: ✅ GO with Neon Realtime
+
+- Latency (~125 ms p50) and correctness are good.
+- Bandwidth is acceptable once Q2 is unordered and flushes every 500 ms.
+- Open: subscriber scale (S5.3) and model speed/quality (blocked on credits).

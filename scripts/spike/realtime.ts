@@ -12,9 +12,9 @@ async function main() {
   const { createRealtime } = await import("@neon/realtime/server");
   const { drizzleAdapter } = await import("@neon/realtime-drizzle");
   const { inArray } = await import("drizzle-orm");
-  const { getDb, schema } = await import("../lib/db/client");
-  const { doneBlocksQuery } = await import("../lib/feed/queries");
-  const { liveParsers } = await import("../lib/realtime/parsers");
+  const { getDb, schema } = await import("../../lib/db/client");
+  const { feedBlocksQuery } = await import("../../lib/feed/queries");
+  const { liveParsers } = await import("../../lib/realtime/parsers");
 
   const db = new URL(process.env.DATABASE_URL!).pathname.slice(1);
   const mk = () =>
@@ -29,7 +29,7 @@ async function main() {
   const clients = [mk(), mk()];
 
   const seen = new Map<number, number[]>(); // block id -> per-subscriber delivery timestamps
-  const subs = await Promise.all(clients.map((c) => c.subscribe(doneBlocksQuery())));
+  const subs = await Promise.all(clients.map((c) => c.subscribe(feedBlocksQuery())));
   let connectedAt = 0;
   const t0 = performance.now();
   await Promise.all(
