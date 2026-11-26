@@ -20,3 +20,9 @@ See [PLAN.md](./PLAN.md) for the architecture and delivery plan.
 pnpm install
 pnpm dev
 ```
+
+### Troubleshooting
+
+- **`next dev` reloads the page in a loop ("HMR hash mismatch")**: the dev cache
+  went stale, usually from running `pnpm build` while `pnpm dev` was running
+  (both write under `.next/`). Stop the dev server, delete `.next/dev`, start again.
