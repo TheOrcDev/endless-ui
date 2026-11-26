@@ -307,7 +307,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - [x] **S0.2 Neon project.** New project, Postgres 18, `aws-us-east-1`, Realtime enabled (this permanently sets `wal_level=logical`
   and is fine on a fresh project), connected to Vercel through the Neon integration, AI Gateway credential created.
   *Done when:* `vercel env pull` / `neon env pull` fill `.env.local`, and the Vercel project region is `iad1`.
-- [ ] **S0.3 Drizzle + schema.** Drizzle config, schema from §4, first migration, seed the `generator` row.
+- [x] **S0.3 Drizzle + schema.** Drizzle config, schema from §4, first migration, seed the `generator` row.
   *Done when:* the migration has been applied to the Neon `main` branch and `db.select().from(blocks)` works from a route.
 
 ### M1: Spike (go/no-go gate) ⚠️ do this before building anything else
