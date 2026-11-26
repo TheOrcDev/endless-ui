@@ -4,7 +4,13 @@
 > imaginable (shadcn, glass, 8-bit, retro, brutalist, …). Everyone watches the
 > same stream in real time. It's a demo of what "endless UI building" looks like.
 
-Status: **planning** · Last updated: 2026-11-26
+Status: **in progress** · Last updated: 2026-11-26
+
+> **First priority: show the power of [UI SDK](https://ui-sdk.dev)** (`@ui-sdk/react` + `@ui-sdk/core`,
+> Vercel's library of 50+ headless behaviours and components). Every specimen is built from UI SDK
+> components, styled by our skin system, and — via UI SDK's agent bridge — the AI not only *builds*
+> each component but also *uses* it live in front of every viewer. Plan sections and milestones
+> below are ordered around that.
 
 **Inspiration:** [ui-feed.dev](https://ui-feed.dev), a scrollable feed of interactive components
 (switches, calendars, colour pickers) that you can try in place, each with a copyable prompt. We borrow
@@ -32,7 +38,8 @@ machine's network, so its details are based on a public description; check them 
 | Layer | Choice | Notes |
 |---|---|---|
 | Framework | Next.js 16 (App Router, TypeScript) | Hosted on Vercel, region `iad1` |
-| UI primitives | shadcn/ui + Radix + Tailwind | Radix gives the behaviour; the AI only picks the look ("skin") |
+| **UI behaviours** | **UI SDK — `@ui-sdk/react` + `@ui-sdk/core` (beta)** | **The headline technology.** Unstyled, accessible components (no providers, no portals) give every specimen its behaviour; the AI only picks the look ("skin"). The agent bridge (`@ui-sdk/react/agent`) lets the AI operate what it built. Replaces Radix. |
+| Styling | Tailwind v4 + our skin CSS (tokens, presets, fonts) | shadcn kept only for the app chrome (outside specimens) |
 | Generative UI | `ai` (AI SDK) + `@json-render/core` + `@json-render/react` | The model streams JSONL patches and is limited to our catalog. Pin versions because it's pre-1.0. |
 | Models | Neon AI Gateway via `@neon/ai-sdk-provider` | Env: `NEON_AI_GATEWAY_TOKEN`, `NEON_AI_GATEWAY_BASE_URL`. Branch-scoped. |
 | Database | Neon Postgres **18**, region **`aws-us-east-1`** | Postgres 18 is required for Realtime. Use a fresh project dedicated to this. |
@@ -365,6 +372,23 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - [x] **S3.9 Housekeeping.** Retention rules from §7.4.
   *Done when:* the row counts stay bounded during a 1-hour soak.
 
+### M2.5: UI SDK foundation ⭐ first priority
+
+Rebuild every specimen component on `@ui-sdk/react`, keep the skin system, and grow the catalog with
+components only UI SDK makes cheap to offer. API reference for this repo: `docs/ui-sdk-reference.md`.
+
+- [x] **U0 Install + agent notes.** `@ui-sdk/react` + `@ui-sdk/core`, AGENTS.md note pointing at the shipped docs.
+- [ ] **U1 Controls on UI SDK.** Button, Toggle/Switch, Checkbox, Radio, Slider, Input — skin presets keyed off UI SDK's
+  `data-*` state attributes. *Done when:* `/dev/gallery` batch 1–2 renders identically or better, keyboard works.
+- [ ] **U2 Popups on UI SDK.** Select (Dropdown), Menu, Tooltip — rendered in place (no portals) so they inherit the specimen theme.
+- [ ] **U3 Display on UI SDK.** Tabs, Accordion, Progress/Meter, Toast, Dialog/Alert Dialog, Separator.
+- [ ] **U4 Pickers on UI SDK.** Calendar, Color Picker, OTP Input, Rating, Segmented Control.
+- [ ] **U5 New UI SDK-only components.** Combobox, Command, Number Input, Token Input, Tree, Toolbar, Date Picker,
+  Time Input, Pagination, Resizable — added to the catalog, deck and prompt.
+- [ ] **U6 Remove Radix.** No `radix-ui` imports left in specimen code; quality-gate fixtures re-shot and passing.
+- [ ] **U7 "Built with UI SDK" surfacing.** Each card names the UI SDK components it uses (from the spec), and the
+  copy-prompt says "with ui-sdk" so the prompt rebuilds it with the same library.
+
 ### M4: Feed
 
 - [ ] **S4.1 SSR + providers.** `page.tsx` loads initial data, seals Q1 and Q2, and adds `RealtimeProvider`.
@@ -393,6 +417,20 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - [ ] **S5.5 Performance pass.** DOM cap, `content-visibility`, font subsetting, Lighthouse ≥ 90 on mobile.
 - [ ] **S5.6 Launch checklist.** Budget set, production branch credentials checked, OG image, domain, README.
 
+### M5.5: The AI uses what it built (UI SDK agent bridge) ⭐
+
+UI SDK's `createAgent()` bridge can `snapshot()` components and `act()` on them (`setValue`, `press`, …), reporting
+`source: "agent"` on every change. Each specimen gets a short **interaction script** the AI writes, played in every
+viewer's browser right after the specimen finishes — "watch the AI try its own component".
+
+- [ ] **A1 Script format + validation.** `/script` patch: ≤ 6 steps `{ ref: <label in this spec>, action, args }`;
+  validator checks every ref names a labelled UI SDK component in the spec and the action is allowed for its kind.
+- [ ] **A2 Prompt + fixtures.** The model appends the `/script` line last; every hand-written fixture gets a script.
+- [ ] **A3 Player.** One bridge per page; while a script plays, every other specimen is wrapped in `data-agent-hidden`
+  so labels resolve inside the playing specimen only. Steps run one at a time (~0.9 s apart) via `agent.act`.
+- [ ] **A4 Visible agent.** `onValueChange` / `subscribe` with `source === "agent"` drives an "✦ AI is trying it" badge
+  and a highlight ring on the component being operated. Viewers can interrupt by interacting.
+
 ### M6: Later / nice-to-have (not committed)
 
 - Model rotation, with "built by X" shown on each card
@@ -418,6 +456,8 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 | R10 | Viewer heartbeat flood (writes and function invocations) | Low–Med | 45 s heartbeat with jitter; WAF rate limit; heartbeats only take the lease if it's free |
 | R11 | Function crashes mid-loop leave generation stopped | Low | 60 s lease expiry + heartbeat restart; cleanup of leftover `building` blocks |
 | R12 | Neon compute stays awake while anyone is subscribed | Low | Expected and accepted for a demo; it scales to zero when nobody's watching |
+| R13 | **UI SDK is in beta** (`0.1.0-beta.13`): APIs may change | Medium | Pin the exact version; keep each component wrapper thin; the shipped Markdown docs are the source of truth |
+| R14 | Agent-bridge labels must be unique within a specimen | Low | `data-agent-hidden` on every other specimen while a script plays; validator rejects duplicate labels referenced by a script |
 
 ## 13. Open questions
 
@@ -434,4 +474,5 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - 2026-11-26: The model controls the look only through Zod-checked tokens, presets, and fonts; it never writes CSS or code.
 - 2026-11-26: Spike: Q2 (patches) must be unordered (8x less bandwidth); flush every 500 ms; Q1 includes the building row. ~18 KB per specimen per viewer.
 - 2026-11-26: Neon AI Gateway blocked on credits; a replay model (pre-written specs streamed as JSONL) stands in so every other slice can ship.
+- 2026-11-26: **UI SDK is the first priority.** "UISDK by Vercel" in the brief meant ui-sdk.dev (headless behaviours), not json-render/AI SDK; UI SDK replaces Radix for all specimen behaviour, and its agent bridge powers "the AI uses what it built" (M5.5). json-render + AI SDK stay as the generation/rendering pipeline.
 - 2026-11-26: Inspired by ui-feed.dev: interactive try-it specimens, richer pickers (calendar, colour picker), "Copy prompt" on each card.
