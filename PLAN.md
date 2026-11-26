@@ -358,7 +358,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* a test with 10 parallel claims has exactly one winner.
 - [x] **S3.6 Budget + kill switch.** Daily token counter with day rollover, `DAILY_TOKEN_BUDGET`, `paused` flag.
   *Done when:* with the budget set to 0, no generation happens.
-- [ ] **S3.7 Loop + hand-off.** `runLoop()` from §7.2 and `/api/generator/continue` protected by the secret.
+- [x] **S3.7 Loop + hand-off.** `runLoop()` from §7.2 and `/api/generator/continue` protected by the secret.
   *Done when:* generation keeps going past one function's `maxDuration` with no gap longer than about 2× the cadence.
 - [ ] **S3.8 Heartbeat endpoint.** Upsert the viewer, return the viewer count, claim the lease and start `runLoop` with `after()` when it's free.
   *Done when:* opening the page starts generation; closing every tab stops it within about 90 s.

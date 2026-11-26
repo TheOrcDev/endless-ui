@@ -88,3 +88,14 @@ viewer-hour, so cadence is the main lever on egress.
 - Latency (~125 ms p50) and correctness are good.
 - Bandwidth is acceptable once Q2 is unordered and flushes every 500 ms.
 - Open: subscriber scale (S5.3) and model speed/quality (blocked on credits).
+
+## S3.7 — Loop + hand-off check
+
+`scripts/loop-check.ts` against a dev server with `GENERATOR_RUN_FOR_MS=70000`
+(so each invocation hands off after ~3 blocks):
+
+- 3 invocations chained via `/api/generator/continue`; 8 blocks, all `done`.
+- Start-to-start gaps: 12.6–12.9 s, **including across both hand-offs**
+  (target was < 2× the 12 s cadence).
+- With heartbeats stopped, the generator stopped on its own (`no-viewers`)
+  ~90 s after the last heartbeat, as designed.
