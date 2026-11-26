@@ -360,7 +360,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* with the budget set to 0, no generation happens.
 - [x] **S3.7 Loop + hand-off.** `runLoop()` from §7.2 and `/api/generator/continue` protected by the secret.
   *Done when:* generation keeps going past one function's `maxDuration` with no gap longer than about 2× the cadence.
-- [ ] **S3.8 Heartbeat endpoint.** Upsert the viewer, return the viewer count, claim the lease and start `runLoop` with `after()` when it's free.
+- [x] **S3.8 Heartbeat endpoint.** Upsert the viewer, return the viewer count, claim the lease and start `runLoop` with `after()` when it's free.
   *Done when:* opening the page starts generation; closing every tab stops it within about 90 s.
 - [ ] **S3.9 Housekeeping.** Retention rules from §7.4.
   *Done when:* the row counts stay bounded during a 1-hour soak.
