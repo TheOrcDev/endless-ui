@@ -1,6 +1,7 @@
 import type { Spec } from "@json-render/core";
 import type { z } from "zod";
 
+import { type ScriptStep, sanitizeScript } from "@/lib/agent/script";
 import { defs } from "@/lib/catalog/defs";
 
 export const MAX_ELEMENTS = 40;
@@ -9,7 +10,7 @@ const ALLOWED_ELEMENT_KEYS = new Set(["type", "props", "children"]);
 const URL_RE = /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|dev|app|ai)\b)/i;
 
 export type ValidationResult =
-  | { ok: true; spec: Spec; styleLabel: string | null; elementCount: number }
+  | { ok: true; spec: Spec; styleLabel: string | null; elementCount: number; script: ScriptStep[]; scriptDropped: number }
   | { ok: false; errors: string[] };
 
 function collectStrings(value: unknown, out: string[] = []): string[] {
@@ -23,9 +24,9 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 export function validateSpec(input: unknown): ValidationResult {
   const errors: string[] = [];
   if (!input || typeof input !== "object") return { ok: false, errors: ["spec is not an object"] };
-  const raw = input as { root?: unknown; elements?: unknown; meta?: unknown; [k: string]: unknown };
+  const raw = input as { root?: unknown; elements?: unknown; meta?: unknown; script?: unknown; [k: string]: unknown };
 
-  const extra = Object.keys(raw).filter((k) => !["root", "elements", "meta"].includes(k));
+  const extra = Object.keys(raw).filter((k) => !["root", "elements", "meta", "script"].includes(k));
   if (extra.length) errors.push(`unexpected top-level keys: ${extra.join(", ")}`);
 
   let styleLabel: string | null = null;
@@ -95,5 +96,9 @@ export function validateSpec(input: unknown): ValidationResult {
   if (count < 2) errors.push("specimen is empty");
 
   if (errors.length) return { ok: false, errors };
-  return { ok: true, spec: { root: rootKey, elements: out }, styleLabel, elementCount: count };
+  const clean: Spec = { root: rootKey, elements: out };
+  // The interaction script is a bonus: bad steps are dropped, never fatal.
+  const { steps, dropped } = sanitizeScript(raw.script, clean);
+  const spec = (steps.length ? { ...clean, script: steps } : clean) as Spec;
+  return { ok: true, spec, styleLabel, elementCount: count, script: steps, scriptDropped: dropped };
 }

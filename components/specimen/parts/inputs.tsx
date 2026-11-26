@@ -82,11 +82,11 @@ export function Menu({ trigger, triggerIcon, title, items, skin }: PropsOf<"Menu
             <div key={i} style={{ display: "contents" }}>
               {item.separatorBefore && <MenuSeparator className="sp-menu-sep" />}
               {item.checked != null ? (
-                <MenuCheckboxItem value={`item-${i}`} defaultChecked={item.checked} className="sp-menu-item">
+                <MenuCheckboxItem value={item.label} defaultChecked={item.checked} className="sp-menu-item">
                   {content}
                 </MenuCheckboxItem>
               ) : (
-                <MenuItem value={`item-${i}`} className="sp-menu-item" data-destructive={item.destructive ? "" : undefined}>
+                <MenuItem value={item.label} className="sp-menu-item" data-destructive={item.destructive ? "" : undefined}>
                   {content}
                 </MenuItem>
               )}

@@ -39,11 +39,12 @@ export function Tabs({ tabs, value, variant, skin }: PropsOf<"Tabs">) {
 
 export function Accordion({ items, open, skin }: PropsOf<"Accordion">) {
   const s = useSurface(skin, "surface");
-  const initial = open != null && open < items.length ? [`item-${open}`] : [];
+  // Item values are their titles, so the agent bridge can address them by name.
+  const initial = open != null && open < items.length ? [items[open].title] : [];
   return (
-    <UIAccordion collapsible defaultValue={initial} {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
+    <UIAccordion collapsible defaultValue={initial} aria-label="Questions" {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
       {items.map((it, i) => (
-        <AccordionItem key={i} value={`item-${i}`} className="sp-acc-item">
+        <AccordionItem key={i} value={it.title} className="sp-acc-item">
           <AccordionHeader style={{ margin: 0 }}>
             <AccordionTrigger className="sp-acc-trigger">
               {it.title}
