@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { Spec } from "@json-render/core";
 
+import type { ScriptStep } from "@/lib/agent/script";
 import { compileLines } from "@/lib/ai/spec-stream";
 import type { BuildingPatchRow, FeedBlockRow } from "@/lib/feed/queries";
 
@@ -13,6 +14,7 @@ import { LiveHeader } from "./live-header";
 import { renewQuery } from "./renew";
 import { useFollow } from "./use-follow";
 import { useHeartbeat } from "./use-heartbeat";
+import { useScriptPlayer } from "./use-script-player";
 import { SpecimenCard } from "./specimen-card";
 
 export interface FeedProps {
@@ -49,6 +51,10 @@ export function Feed(props: FeedProps) {
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
   const viewers = useHeartbeat();
   const idle = useIdle(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`, last?.status === "building");
+  const armed = useJustFinished(shown, following);
+  const player = useScriptPlayer(armed);
+  // The bridge only sees one specimen at a time: the one playing, else the newest.
+  const agentFocus = player.playingId ?? last?.id ?? null;
   return (
     <div className="flex flex-col gap-6 pb-24">
       <LiveHeader status={blocks.status} viewers={viewers} count={shown.filter((b) => b.status === "done").length} />
@@ -71,6 +77,8 @@ export function Feed(props: FeedProps) {
             prompt={b.prompt}
             model={b.model}
             buildMs={b.build_ms}
+            agentHidden={b.id !== agentFocus}
+            agent={player.playingId === b.id ? player : null}
           />
         );
       })}
@@ -155,4 +163,22 @@ function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Poll
   }, [down, live]);
 
   return down && !live ? polled : null;
+}
+
+/**
+ * The block this viewer just watched go from building to done (with a
+ * script), while following the live edge. Blocks already done on load
+ * never play. Uses React's "adjust state while rendering" pattern.
+ */
+function useJustFinished(shown: FeedBlockRow[], following: boolean) {
+  const last = shown.at(-1);
+  const [prev, setPrev] = useState<{ id: number; status: string } | null>(null);
+  const [armed, setArmed] = useState<{ id: number; script: ScriptStep[] } | null>(null);
+  if (last && (prev?.id !== last.id || prev?.status !== last.status)) {
+    const finishedLive = prev?.id === last.id && prev.status === "building" && last.status === "done";
+    const script = (last.spec as { script?: ScriptStep[] } | null)?.script ?? [];
+    if (finishedLive && following && script.length) setArmed({ id: last.id, script });
+    setPrev({ id: last.id, status: last.status });
+  }
+  return armed;
 }

@@ -17,10 +17,14 @@ export interface SpecimenCardProps {
   prompt?: string | null;
   model?: string | null;
   buildMs?: number | null;
+  /** Hide this card's components from the UI SDK agent bridge. */
+  agentHidden?: boolean;
+  /** Present while the AI is operating this specimen. */
+  agent?: { caption: string | null; stepIndex: number; stepCount: number } | null;
 }
 
 /** Feed chrome around one specimen. */
-export function SpecimenCard({ id, component, styleLabel, spec, building, prompt, model, buildMs }: SpecimenCardProps) {
+export function SpecimenCard({ id, component, styleLabel, spec, building, prompt, model, buildMs, agentHidden, agent }: SpecimenCardProps) {
   const used = uiSdkComponentsIn(spec);
   const copy = async () => {
     if (!prompt) return;
@@ -28,7 +32,14 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
     toast.success("Prompt copied", { description: "Paste it into your agent to rebuild this with ui-sdk." });
   };
   return (
-    <article className="feed-card" data-building={building ? "" : undefined} aria-label={`${component} in ${styleLabel}`} data-block-id={id}>
+    <article
+      className="feed-card"
+      data-building={building ? "" : undefined}
+      data-agent-hidden={agentHidden ? "" : undefined}
+      data-agent-playing={agent ? "" : undefined}
+      aria-label={`${component} in ${styleLabel}`}
+      data-block-id={id}
+    >
       <header className="feed-card-head">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="font-mono text-xs text-muted-foreground">#{id}</span>
