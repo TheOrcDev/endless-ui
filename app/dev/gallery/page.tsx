@@ -1,6 +1,7 @@
 import { SpecView } from "@/components/specimen/spec-view";
 import { componentDemos } from "@/lib/catalog/fixtures/components-demo";
 import { fontsDemo } from "@/lib/catalog/fixtures/fonts-demo";
+import { FIXTURE_SPECIMENS } from "@/lib/catalog/fixtures/specimens";
 import { tokensDemo } from "@/lib/catalog/fixtures/tokens-demo";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -16,6 +17,16 @@ export default function GalleryPage() {
   return (
     <div className="flex flex-col gap-8">
       <h1 className="text-xl font-semibold">Specimen gallery (hand-written specs)</h1>
+      <Section title="Quality gate — hand-written specimens">
+        {FIXTURE_SPECIMENS.map((f) => (
+          <div key={f.style} className="flex flex-col gap-2">
+            <p className="text-xs text-muted-foreground">
+              {f.component} · {f.styleLabel}
+            </p>
+            <SpecView spec={f.spec} />
+          </div>
+        ))}
+      </Section>
       {Object.entries(componentDemos).map(([name, specs]) => (
         <Section key={name} title={`Components — ${name}`}>
           {specs.map((spec, i) => (

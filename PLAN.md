@@ -341,7 +341,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   (`ModalPreview` and `ToastPreview` render inside the frame, never as real portals or overlays.)
 - [x] **S2.7b Components batch 4 (pickers).** `Calendar`, `ColorPicker`, `OtpInput`, `Rating`, `SegmentedControl`.
   *Done when:* each one works inside a specimen frame and picks up tokens and presets (e.g. an 8-bit calendar or a glass colour picker).
-- [ ] **S2.8 Quality gate.** Hand-write 6 specs (shadcn, glass, 8-bit, retro-70s, brutalism, terminal) in `/dev/gallery`.
+- [x] **S2.8 Quality gate.** Hand-write 6 specs (shadcn, glass, 8-bit, retro-70s, brutalism, terminal) in `/dev/gallery`.
   *Done when:* each one is clearly recognisable as its style **without AI**. If it isn't, add presets before moving on.
 
 ### M3: Generator
