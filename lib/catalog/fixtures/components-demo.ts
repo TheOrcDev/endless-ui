@@ -113,9 +113,24 @@ const batch3: Node = h(
   ),
 );
 
+const pickers: Node = h(
+  "Row",
+  { gap: "lg", justify: "center", align: "start" },
+  h("Calendar", { month: 11, year: 2026, selected: 12, rangeEnd: 18 }),
+  h("ColorPicker", { label: "Accent", swatches: ["#ef4444", "#f97316", "#eab308", "#22c55e", "#06b6d4", "#3b82f6", "#8b5cf6", "#ec4899", "#f5f5f4", "#a8a29e", "#57534e", "#1c1917"], value: "#3b82f6", showHue: true }),
+  h(
+    "Stack",
+    { gap: "lg", align: "center" },
+    h("OtpInput", { length: 6, value: "4207", label: "Verification code" }),
+    h("Rating", { max: 5, value: 4, label: "Rate this specimen" }),
+    h("Rating", { max: 5, value: 3, icon: "heart" }),
+    h("SegmentedControl", { options: ["Day", "Week", "Month"], value: "Week" }),
+  ),
+);
+
 function themed(tree: Node): Spec[] {
   return Object.values(THEMES).map((t) => toSpec(h("Specimen", { tokens: t.tokens, font: t.font, presets: t.presets }, tree)));
 }
 
-export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2), batch3: themed(batch3) };
+export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2), batch3: themed(batch3), pickers: themed(pickers) };
 export { THEMES as COMPONENT_DEMO_THEMES, themed };

@@ -339,7 +339,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - [x] **S2.6 Components batch 2.** `Dropdown`, `Toggle`, `Checkbox`, `RadioGroup`, `Slider`. They must be interactive in each viewer's own browser.
 - [x] **S2.7 Components batch 3.** `Input`, `Card`, `Tabs`, `Accordion`, `Progress`, `Tooltip`, `ToastPreview`, `ModalPreview`, `Stepper`.
   (`ModalPreview` and `ToastPreview` render inside the frame, never as real portals or overlays.)
-- [ ] **S2.7b Components batch 4 (pickers).** `Calendar`, `ColorPicker`, `OtpInput`, `Rating`, `SegmentedControl`.
+- [x] **S2.7b Components batch 4 (pickers).** `Calendar`, `ColorPicker`, `OtpInput`, `Rating`, `SegmentedControl`.
   *Done when:* each one works inside a specimen frame and picks up tokens and presets (e.g. an 8-bit calendar or a glass colour picker).
 - [ ] **S2.8 Quality gate.** Hand-write 6 specs (shadcn, glass, 8-bit, retro-70s, brutalism, terminal) in `/dev/gallery`.
   *Done when:* each one is clearly recognisable as its style **without AI**. If it isn't, add presets before moving on.

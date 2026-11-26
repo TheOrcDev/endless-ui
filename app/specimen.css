@@ -393,3 +393,41 @@
 .specimen .sf.fx-bevel-3d.sp-slider-track,
 .specimen .sf.fx-bevel-3d.sp-slider-thumb { border-radius: 0; }
 /* Keep this block last in the file. */
+
+/* ---- Pickers ------------------------------------------------------------ */
+.specimen .sp-cal { padding: 0.9em; width: 290px; display: flex; flex-direction: column; gap: 0.6em; }
+.sp-cal-head { display: flex; align-items: center; justify-content: space-between; }
+.sp-cal-nav { all: unset; cursor: pointer; display: inline-flex; padding: 0.3em; border-radius: calc(var(--radius) * 0.6); color: var(--muted-foreground); }
+.sp-cal-nav:hover { background: color-mix(in oklab, var(--foreground) 8%, transparent); color: var(--foreground); }
+.sp-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.15em; }
+.sp-cal-dow { text-align: center; font-size: 0.6875em; font-weight: 700; color: var(--muted-foreground); padding: 0.3em 0; }
+.sp-cal-day { all: unset; cursor: pointer; text-align: center; padding: 0.42em 0; font-size: 0.8125em; border-radius: calc(var(--radius) * 0.6); font-variant-numeric: tabular-nums; }
+.sp-cal-day:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.sp-cal-day[data-range] { background: color-mix(in oklab, var(--primary) 22%, transparent); border-radius: 0; }
+.sp-cal-day[data-selected] { background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
+.sp-cal-day:focus-visible { outline: 2px solid var(--ring); }
+
+.specimen .sp-colorpicker { padding: 1em; width: 260px; display: flex; flex-direction: column; gap: 0.8em; }
+.sp-swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45em; }
+.sp-swatch { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: calc(var(--radius) * 0.6); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); transition: transform 100ms ease; }
+.sp-swatch:hover { transform: scale(1.08); }
+.sp-swatch[data-selected] { outline: 2px solid var(--foreground); outline-offset: 2px; }
+.sp-hue-track { position: relative; flex-grow: 1; height: 0.7em; border-radius: 999px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.sp-hue-thumb { display: block; width: 1.2em; height: 1.2em; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); cursor: grab; }
+.sp-color-preview { display: flex; align-items: center; gap: 0.6em; }
+.sp-color-chip { width: 1.8em; height: 1.8em; border-radius: calc(var(--radius) * 0.6); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); }
+
+.specimen .sf.sp-otp { width: 2.4em; height: 2.8em; padding: 0; text-align: center; font: inherit; font-size: 1.15em; font-weight: 700; outline: none; }
+.specimen .sf.sp-otp:focus { border-color: var(--primary); --fx-sh-glow: 0 0 0 3px color-mix(in oklab, var(--primary) 30%, transparent); }
+
+.sp-rating-btn { all: unset; cursor: pointer; display: inline-flex; color: color-mix(in oklab, var(--foreground) 30%, transparent); transition: transform 100ms ease, color 100ms ease; }
+.sp-rating-btn[data-on] { color: var(--primary); }
+.sp-rating-btn:hover { transform: scale(1.12); }
+
+.specimen .sp-segmented { display: inline-flex; padding: 0.2em; gap: 0.2em; }
+.sp-segment { all: unset; cursor: pointer; padding: 0.42em 0.95em; font-size: 0.8125em; font-weight: 600; color: var(--muted-foreground); border-radius: calc(var(--radius) * 0.7); }
+.sp-segment[data-state="on"] { background: var(--background); color: var(--foreground); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); }
+.sp-segment:focus-visible { outline: 2px solid var(--ring); }
+
+.specimen .sf[class*="fx-pixel"] .sp-cal-day, .specimen .sf[class*="fx-pixel"] .sp-segment, .specimen .sf[class*="fx-pixel"] .sp-swatch,
+.specimen .sf.fx-bevel-3d .sp-cal-day, .specimen .sf.fx-bevel-3d .sp-segment { border-radius: 0; }

@@ -210,6 +210,41 @@ export const defs = {
     props: z.object({ steps: z.array(label).min(2).max(6), current: z.number().int().min(0).max(5), skin }),
     description: "A horizontal multi-step progress indicator; `current` is the 0-based active step.",
   },
+
+  // ---- Pickers --------------------------------------------------------------
+  Calendar: {
+    props: z.object({
+      month: z.number().int().min(1).max(12),
+      year: z.number().int().min(1970).max(2100),
+      selected: z.number().int().min(1).max(31).nullish(),
+      rangeEnd: z.number().int().min(1).max(31).nullish(),
+      weekStart: z.enum(["mon", "sun"]).nullish(),
+      skin,
+    }),
+    description: "A month calendar date picker. `selected` (and optional `rangeEnd`) are days of that month. Viewers can pick days and change months.",
+  },
+  ColorPicker: {
+    props: z.object({
+      label: label.nullish(),
+      swatches: z.array(hex).min(3).max(12),
+      value: hex.nullish(),
+      showHue: z.boolean().nullish(),
+      skin,
+    }),
+    description: "A colour picker: swatch grid, optional hue slider and a live preview chip with the hex value.",
+  },
+  OtpInput: {
+    props: z.object({ length: z.number().int().min(4).max(6), value: z.string().regex(/^[0-9]{0,6}$/).nullish(), label: label.nullish(), skin }),
+    description: "A one-time-code input with one box per digit. Viewers can type digits.",
+  },
+  Rating: {
+    props: z.object({ max: z.number().int().min(3).max(10), value: z.number().min(0).max(10), icon: z.enum(["star", "heart", "zap"]).nullish(), label: label.nullish(), skin }),
+    description: "A star/heart rating control. Viewers can click to rate.",
+  },
+  SegmentedControl: {
+    props: z.object({ options: z.array(label).min(2).max(5), value: label.nullish(), skin }),
+    description: "A segmented single-choice control (like iOS). Viewers can switch segments.",
+  },
 } as const;
 
 export type Defs = typeof defs;
