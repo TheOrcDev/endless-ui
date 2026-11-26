@@ -348,7 +348,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 - [x] **S3.1 Style deck.** `styles.ts` (start with 20, grow to 40), `components.ts`, `pick.ts` (recent exclusion, remix, invent).
   *Done when:* unit tests cover the distribution and the no-repeat rule.
-- [ ] **S3.2 Prompt builder.** System prompt = `catalog.prompt()` + art-direction rules; user prompt = specimen brief.
+- [x] **S3.2 Prompt builder.** System prompt = `catalog.prompt()` + art-direction rules; user prompt = specimen brief.
   *Done when:* a snapshot test passes and the system prompt is byte-identical across calls (so it can be cached).
 - [ ] **S3.3 Validation.** `validate.ts`: catalog types, Zod props, element and depth limits, text lengths, no URLs.
   *Done when:* unit tests with good and bad specs pass.
