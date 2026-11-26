@@ -312,7 +312,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 ### M1: Spike (go/no-go gate) ⚠️ do this before building anything else
 
-- [ ] **S1.1 Realtime hello.** A sealed live query on a test table, `useLiveQuery` on a page, and a button that inserts a row.
+- [x] **S1.1 Realtime hello.** A sealed live query on a test table, `useLiveQuery` on a page, and a button that inserts a row.
   *Done when:* two browsers see the row in < 1 s. Write down the observed latency.
 - [ ] **S1.2 AI Gateway hello.** `/api/spike/ai` streams text through `@neon/ai-sdk-provider` for 2–3 candidate models.
   *Done when:* time to first token and tokens/s are recorded for each model.
