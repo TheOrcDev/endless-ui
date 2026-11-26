@@ -32,3 +32,13 @@
 @keyframes live-ping { 70% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); } 100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0); } }
 .feed-empty { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 4rem 1rem; border: 1px dashed var(--border); border-radius: 14px; text-align: center; }
 .feed-idle { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.75rem; font-size: 0.75rem; color: var(--muted-foreground); animation: pulse-dim 1.6s ease-in-out infinite; }
+
+/* ---- The AI operating its own specimen (UI SDK agent bridge) ----------- */
+.feed-card[data-agent-playing] > .specimen,
+.feed-card[data-agent-playing] > :is(.specimen-placeholder) { outline: 2px solid color-mix(in oklab, #a78bfa 85%, transparent); outline-offset: 4px; box-shadow: 0 0 0 8px color-mix(in oklab, #a78bfa 14%, transparent), 0 0 48px -8px color-mix(in oklab, #a78bfa 55%, transparent); transition: outline-color 200ms, box-shadow 200ms; }
+.feed-card > .specimen { border-radius: 14px; }
+.feed-agent { display: inline-flex; align-items: center; gap: 0.35rem; max-width: 34rem; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #ddd6fe; background: color-mix(in oklab, #7c3aed 28%, transparent); border: 1px solid color-mix(in oklab, #a78bfa 50%, transparent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: card-in 200ms ease; }
+.feed-agent-step { color: #c4b5fd; font-weight: 500; }
+.specimen .agent-touch { animation: agent-touch 1.1s ease-out; border-radius: 8px; }
+@keyframes agent-touch { 0% { box-shadow: 0 0 0 0 rgb(167 139 250 / 0.85); } 100% { box-shadow: 0 0 0 14px rgb(167 139 250 / 0); } }
+@media (prefers-reduced-motion: reduce) { .specimen .agent-touch { animation: none; outline: 2px solid #a78bfa; } }

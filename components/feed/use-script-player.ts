@@ -17,6 +17,22 @@ export interface PlayerState {
 const START_DELAY_MS = 1200;
 const STEP_GAP_MS = 900;
 
+/** Briefly mark the element the bridge just changed (best effort, by accessible name). */
+function flash(card: HTMLElement | null, label: string | undefined) {
+  if (!card || !label) return;
+  const want = label.trim().toLowerCase();
+  const byAria = [...card.querySelectorAll<HTMLElement>("[aria-label]")].find((e) => e.getAttribute("aria-label")?.trim().toLowerCase() === want);
+  const byText = [...card.querySelectorAll<HTMLElement>("label, [data-slot$='label'], [data-slot='tabs-tab'], [data-slot='accordion-trigger'], span")].find(
+    (e) => e.textContent?.trim().toLowerCase() === want,
+  );
+  const target = (byAria ?? byText)?.closest<HTMLElement>(".sp-choice, [data-slot='field'], [data-slot]") ?? byAria ?? byText;
+  if (!target) return;
+  target.classList.remove("agent-touch");
+  void target.offsetWidth; // restart the animation
+  target.classList.add("agent-touch");
+  window.setTimeout(() => target.classList.remove("agent-touch"), 1100);
+}
+
 const fmt = (v: unknown): string =>
   Array.isArray(v) ? v.map(fmt).join(", ") : typeof v === "boolean" ? (v ? "on" : "off") : v == null ? "—" : String(v);
 
@@ -53,6 +69,7 @@ export function useScriptPlayer(armed: { id: number; script: ScriptStep[] } | nu
             ? `${change.label ?? step.ref} → ${fmt(change.value)}`
             : `${step.action} ${step.ref}`
           : `skipped: ${step.ref}`;
+        if (res.ok) flash(card(), change?.label ?? step.ref);
         if (!stop) setState((s) => ({ ...s, caption, stepIndex: i + 1 }));
         await sleep(STEP_GAP_MS);
       }

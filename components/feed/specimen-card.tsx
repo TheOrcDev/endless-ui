@@ -47,6 +47,12 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
           <span className="truncate text-sm text-muted-foreground">· {styleLabel}</span>
         </div>
         <div className="flex shrink-0 items-center gap-2">
+          {agent && (
+            <span className="feed-agent" role="status" aria-live="polite">
+              <span aria-hidden="true">✦</span> AI is trying it{agent.caption ? ` — ${agent.caption}` : ""}
+              {agent.stepCount > 0 && agent.stepIndex > 0 && <span className="feed-agent-step"> · {agent.stepIndex}/{agent.stepCount}</span>}
+            </span>
+          )}
           {building ? (
             <span className="feed-building">building…</span>
           ) : (
