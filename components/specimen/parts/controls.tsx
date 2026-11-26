@@ -4,6 +4,8 @@ import type { PropsOf } from "@/lib/catalog/defs";
 import type { Tone } from "@/lib/catalog/schema-parts";
 import { useSurface } from "@/lib/catalog/specimen-context";
 
+import { Icon } from "./icon";
+
 const BUTTON_TONE: Record<NonNullable<PropsOf<"Button">["variant"]>, Tone> = {
   primary: "primary",
   secondary: "muted",
@@ -12,22 +14,25 @@ const BUTTON_TONE: Record<NonNullable<PropsOf<"Button">["variant"]>, Tone> = {
   destructive: "accent",
 };
 const BUTTON_SIZE = {
-  sm: { padding: "0.375em 0.75em", fontSize: "0.8125em" },
-  md: { padding: "0.55em 1.1em", fontSize: "0.875em" },
-  lg: { padding: "0.75em 1.5em", fontSize: "1em" },
+  sm: { padding: "0.375em 0.75em", fontSize: "0.8125em", square: "2em" },
+  md: { padding: "0.55em 1.1em", fontSize: "0.875em", square: "2.5em" },
+  lg: { padding: "0.75em 1.5em", fontSize: "1em", square: "3em" },
 } as const;
 
-export function Button({ label, variant, size, disabled, skin, onPress }: PropsOf<"Button"> & { onPress?: () => void }) {
+export function Button({ label, icon, iconPosition, variant, size, disabled, skin, onPress }: PropsOf<"Button"> & { onPress?: () => void }) {
   const v = variant ?? "primary";
   const s = useSurface(skin, BUTTON_TONE[v]);
+  const sz = BUTTON_SIZE[size ?? "md"];
+  const iconOnly = !label && !!icon;
   const variantStyle: React.CSSProperties =
     v === "ghost"
       ? { background: "transparent", borderColor: "transparent", color: "var(--foreground)" }
       : v === "outline"
         ? { background: "transparent", color: "var(--foreground)" }
         : v === "destructive"
-          ? { "--fx-bg": "#dc2626", "--fx-fg": "#ffffff" } as React.CSSProperties
+          ? ({ "--fx-bg": "#dc2626", "--fx-fg": "#ffffff" } as React.CSSProperties)
           : {};
+  const iconEl = icon ? <Icon name={icon} /> : null;
   return (
     <button
       type="button"
@@ -35,24 +40,87 @@ export function Button({ label, variant, size, disabled, skin, onPress }: PropsO
       onClick={onPress}
       {...s}
       data-variant={v}
-      style={{ ...s.style, ...BUTTON_SIZE[size ?? "md"], fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", ...variantStyle }}
+      style={{
+        ...s.style,
+        padding: iconOnly ? 0 : sz.padding,
+        width: iconOnly ? sz.square : undefined,
+        height: iconOnly ? sz.square : undefined,
+        fontSize: sz.fontSize,
+        fontWeight: 600,
+        lineHeight: 1.2,
+        whiteSpace: "nowrap",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "0.5em",
+        ...variantStyle,
+      }}
     >
+      {iconPosition !== "end" && iconEl}
       {label}
+      {iconPosition === "end" && iconEl}
     </button>
   );
 }
 
-export function Input({ placeholder, label, value, type, disabled, skin }: PropsOf<"Input">) {
+export function ButtonGroup({ attached, children }: PropsOf<"ButtonGroup"> & { children?: React.ReactNode }) {
+  return (
+    <div className={attached ? "btn-group btn-group-attached" : "btn-group"} role="group">
+      {children}
+    </div>
+  );
+}
+
+const BADGE_COLORS: Record<NonNullable<PropsOf<"Badge">["tone"]>, string> = {
+  primary: "var(--primary)",
+  accent: "var(--accent)",
+  muted: "var(--muted-foreground)",
+  success: "#16a34a",
+  warning: "#d97706",
+  danger: "#dc2626",
+};
+
+export function Badge({ label, icon, variant, tone, skin }: PropsOf<"Badge">) {
+  const s = useSurface(skin, "primary");
+  const t = tone ?? "primary";
+  const c = BADGE_COLORS[t];
+  const v = variant ?? "solid";
+  const look: React.CSSProperties =
+    v === "solid"
+      ? ({ "--fx-bg": c, "--fx-fg": t === "primary" ? "var(--primary-foreground)" : t === "accent" ? "var(--accent-foreground)" : "#ffffff", borderColor: "transparent" } as React.CSSProperties)
+      : v === "soft"
+        ? ({ "--fx-bg": `color-mix(in oklab, ${c} 18%, transparent)`, "--fx-fg": c, borderColor: "transparent" } as React.CSSProperties)
+        : ({ "--fx-bg": "transparent", "--fx-fg": c, borderColor: c } as React.CSSProperties);
+  return (
+    <span
+      {...s}
+      className={`${s.className} sp-badge`}
+      style={{ ...s.style, ...look, display: "inline-flex", alignItems: "center", gap: "0.35em", padding: "0.2em 0.65em", fontSize: "0.75em", fontWeight: 600, lineHeight: 1.4 }}
+    >
+      {icon && <Icon name={icon} size="1em" />}
+      {label}
+    </span>
+  );
+}
+
+export function Input({ placeholder, label, value, icon, type, disabled, skin }: PropsOf<"Input">) {
   const s = useSurface(skin, "surface");
   const field = (
-    <input
-      {...s}
-      type={type ?? "text"}
-      placeholder={placeholder ?? undefined}
-      defaultValue={value ?? undefined}
-      disabled={disabled ?? false}
-      style={{ ...s.style, padding: "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none", font: "inherit" }}
-    />
+    <span style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
+      {icon && (
+        <span style={{ position: "absolute", left: "0.75em", display: "inline-flex", color: "var(--muted-foreground)", pointerEvents: "none", zIndex: 1 }}>
+          <Icon name={icon} size="1em" />
+        </span>
+      )}
+      <input
+        {...s}
+        type={type ?? "text"}
+        placeholder={placeholder ?? undefined}
+        defaultValue={value ?? undefined}
+        disabled={disabled ?? false}
+        style={{ ...s.style, padding: icon ? "0.55em 0.8em 0.55em 2.3em" : "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none", font: "inherit" }}
+      />
+    </span>
   );
   if (!label) return field;
   return (

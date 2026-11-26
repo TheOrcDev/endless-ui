@@ -63,3 +63,22 @@ export function Card({ title, description, skin, children }: WithChildren<PropsO
     </div>
   );
 }
+
+export function Label({ text }: PropsOf<"Label">) {
+  return (
+    <span style={{ fontSize: "0.6875em", fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--muted-foreground)" }}>
+      {text}
+    </span>
+  );
+}
+
+export function Divider({ label }: PropsOf<"Divider">) {
+  if (!label) return <hr style={{ border: 0, borderTop: "var(--sp-border-width) solid var(--border)", width: "100%", margin: 0 }} />;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: "0.75em", width: "100%", color: "var(--muted-foreground)", fontSize: "0.75em" }}>
+      <span style={{ flex: 1, borderTop: "var(--sp-border-width) solid var(--border)" }} />
+      {label}
+      <span style={{ flex: 1, borderTop: "var(--sp-border-width) solid var(--border)" }} />
+    </div>
+  );
+}

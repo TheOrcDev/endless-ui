@@ -81,3 +81,12 @@ export const justify = z.enum(["start", "center", "between", "end"]);
 export const label = z.string().min(1).max(30);
 export const text = z.string().min(1).max(80);
 export const longText = z.string().min(1).max(160);
+
+/** Allowlisted Lucide icons (kebab-case ids). */
+export const ICONS = [
+  "search", "plus", "check", "x", "chevron-down", "chevron-right", "settings", "user", "heart", "star",
+  "bell", "mail", "download", "upload", "trash", "pencil", "play", "pause", "sun", "moon",
+  "lock", "zap", "sparkles", "gamepad", "rocket", "music", "calendar", "palette", "arrow-right", "home",
+] as const;
+export const icon = z.enum(ICONS);
+export type IconId = (typeof ICONS)[number];

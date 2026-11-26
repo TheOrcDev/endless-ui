@@ -68,6 +68,10 @@
 .specimen .sf:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .specimen .sf:disabled, .specimen .sf[data-disabled] { opacity: 0.5; cursor: not-allowed; }
 
+/* Component shape defaults live here (not inline) so presets can override them. */
+.specimen .sp-badge { border-radius: calc(var(--radius) * 2); }
+.specimen .sp-pill { border-radius: 999px; }
+
 /* ---- Backdrops (behind the stage) ------------------------------------- */
 
 .specimen.bd-solid { background: var(--background); }
@@ -265,3 +269,10 @@
 .specimen input.sf.fx-chrome-gradient {
   --fx-img-sheen: linear-gradient(180deg, color-mix(in oklab, #ffffff 80%, var(--fx-bg)) 0%, color-mix(in oklab, #e5e7eb 75%, var(--fx-bg)) 55%, color-mix(in oklab, #cbd5e1 70%, var(--fx-bg)) 100%);
 }
+
+/* ---- Button groups ------------------------------------------------------ */
+.specimen .btn-group { display: inline-flex; flex-wrap: wrap; gap: 0.5em; align-items: center; }
+.specimen .btn-group-attached { gap: 0; flex-wrap: nowrap; }
+.specimen .btn-group-attached > .sf:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: calc(var(--sp-border-width) * -1); }
+.specimen .btn-group-attached > .sf:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.specimen .btn-group-attached > .sf.fx-pixel-border:not(:first-child) { margin-left: 0; }
