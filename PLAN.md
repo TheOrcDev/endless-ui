@@ -327,7 +327,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 ### M2: Skin system (most of the visual quality comes from here)
 
-- [ ] **S2.1 Specimen frame.** `Specimen` catalog entry + React impl: tokens → CSS vars, backdrop, isolation, error boundary.
+- [x] **S2.1 Specimen frame.** `Specimen` catalog entry + React impl: tokens → CSS vars, backdrop, isolation, error boundary.
   *Done when:* hand-written specs in `/dev/gallery` look completely different just by changing tokens.
 - [ ] **S2.2 Font allowlist.** About 8 fonts with `next/font`, exposed as an enum, mapped to CSS vars.
   *Done when:* each font renders in the gallery with no layout shift.

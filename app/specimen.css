@@ -1,0 +1,105 @@
+/*
+ * Specimen styling. Everything here is unlayered on purpose: unlayered rules
+ * beat Tailwind's layered utilities, so presets can restyle any surface.
+ * The model never writes CSS — it only picks tokens, fonts, backdrops and
+ * preset names that map to the rules below.
+ */
+
+.specimen {
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+  overflow: hidden;
+  min-height: 260px;
+  max-height: 720px;
+  border-radius: 14px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.specimen-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-height: 260px;
+  padding: 2.25rem 1.5rem;
+  gap: var(--sp-gap);
+}
+.specimen-stage.layout-center { flex-direction: column; align-items: center; justify-content: center; }
+.specimen-stage.layout-row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+.specimen-stage.layout-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  align-items: center;
+  justify-items: center;
+}
+
+.specimen-portal { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+.specimen-portal > * { pointer-events: auto; }
+
+/* ---- Surfaces ---------------------------------------------------------- */
+
+.specimen .sf {
+  background: var(--fx-bg);
+  color: var(--fx-fg);
+  border: var(--sp-border-width) solid var(--border);
+  border-radius: var(--radius);
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, filter 120ms ease;
+}
+.specimen button.sf:not(:disabled),
+.specimen [role="button"].sf { cursor: pointer; }
+.specimen button.sf:not(:disabled):hover { filter: brightness(1.06); }
+.specimen button.sf:not(:disabled):active { transform: translateY(1px); }
+.specimen .sf:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.specimen .sf:disabled, .specimen .sf[data-disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* ---- Backdrops (behind the stage) ------------------------------------- */
+
+.specimen.bd-solid { background: var(--background); }
+.specimen.bd-gradient {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--bd-1) 55%, var(--background)), color-mix(in oklab, var(--bd-2) 55%, var(--background)));
+}
+.specimen.bd-mesh {
+  background:
+    radial-gradient(at 15% 20%, color-mix(in oklab, var(--bd-1) 70%, transparent) 0, transparent 55%),
+    radial-gradient(at 85% 15%, color-mix(in oklab, var(--bd-2) 65%, transparent) 0, transparent 50%),
+    radial-gradient(at 60% 90%, color-mix(in oklab, var(--bd-3) 45%, transparent) 0, transparent 55%),
+    var(--background);
+}
+.specimen.bd-grid {
+  background:
+    linear-gradient(color-mix(in oklab, var(--bd-1) 22%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, color-mix(in oklab, var(--bd-1) 22%, transparent) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--background);
+}
+.specimen.bd-dots {
+  background:
+    radial-gradient(color-mix(in oklab, var(--bd-1) 40%, transparent) 1.2px, transparent 1.6px) 0 0 / 18px 18px,
+    var(--background);
+}
+.specimen.bd-scanlines {
+  background:
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--bd-1) 14%, transparent) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, color-mix(in oklab, var(--bd-1) 18%, var(--background)) 0, var(--background) 75%);
+}
+.specimen.bd-noise {
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    linear-gradient(160deg, color-mix(in oklab, var(--bd-1) 25%, var(--background)), var(--background));
+}
+.specimen.bd-starfield {
+  background:
+    radial-gradient(1px 1px at 12% 22%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 37% 71%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 64% 35%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 82%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 12%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 24% 88%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 8%, var(--bd-3) 50%, transparent 51%),
+    radial-gradient(ellipse at 70% 100%, color-mix(in oklab, var(--bd-1) 35%, transparent), transparent 60%),
+    var(--background);
+}
+
+.specimen-placeholder { min-height: 260px; border-radius: 14px; background: color-mix(in oklab, currentColor 4%, transparent); }
