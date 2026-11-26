@@ -74,7 +74,8 @@ export async function runLoop(lease: Lease, opts: LoopOptions = {}): Promise<Loo
       const started = Date.now();
       const r = await generateBlock({ signal: opts.signal, onProgress: () => void renewLease(lease) });
       blocks.push(r);
-      log(`#${r.blockId} ${r.status} ${r.component}/${r.style} in ${r.buildMs} ms${r.error ? ` — ${r.error}` : ""}`);
+      // One structured line per block (searchable in Vercel logs).
+      console.log(JSON.stringify({ evt: "block", owner: lease.owner.slice(0, 8), id: r.blockId, status: r.status, component: r.component, style: r.style, model: r.model, ms: r.buildMs, tokens_in: r.tokensIn, tokens_out: r.tokensOut, lines: r.lines, error: r.error }));
       await housekeeping().catch((err) => log(`housekeeping failed: ${String(err)}`));
 
       const wait = Math.max(MIN_GAP_MS, cadenceMs() - (Date.now() - started));
@@ -83,7 +84,8 @@ export async function runLoop(lease: Lease, opts: LoopOptions = {}): Promise<Loo
   } finally {
     await releaseLease(lease).catch(() => {});
   }
-  log(`stopped: ${stop} after ${blocks.length} block(s)`);
+  console.log(JSON.stringify({ evt: "loop-stop", owner: lease.owner.slice(0, 8), reason: stop, blocks: blocks.length }));
+  void log;
   if (stop === "time") await opts.onHandoff?.();
   return { blocks, stop };
 }

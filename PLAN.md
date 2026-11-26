@@ -406,7 +406,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 
 ### M5: Hardening and launch
 
-- [ ] **S5.1 Observability.** Structured log per block (model, tokens, ms, outcome, error) + `/api/stats` (protected by the secret):
+- [x] **S5.1 Observability.** Structured log per block (model, tokens, ms, outcome, error) + `/api/stats` (protected by the secret):
   blocks/hour, failure rate, tokens today.
 - [ ] **S5.2 Model bake-off.** 3 models × 20 blocks; score style accuracy, validity rate, and speed. Pick the default
   (target: < 10 s per block, > 90% valid).
