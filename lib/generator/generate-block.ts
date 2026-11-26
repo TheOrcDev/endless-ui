@@ -5,6 +5,7 @@ import { generationModelId, isReplay, languageModel } from "@/lib/ai/model";
 import { FIXTURE_SPECIMENS, type FixtureSpecimen } from "@/lib/catalog/fixtures/specimens";
 import { getDb, schema } from "@/lib/db/client";
 
+import { addUsageSql } from "./budget";
 import { COMPONENT_BY_ID } from "./deck/components";
 import { pickNext, type RecentBlock, type Rng } from "./deck/pick";
 import { writePatchesFromStream } from "./patch-writer";
@@ -99,10 +100,13 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
 
   const finish = async (status: "done" | "failed", patch: Partial<typeof schema.blocks.$inferInsert>) => {
+    // Replay blocks are free; real model usage counts against the daily budget.
+    const tokens = isReplay(modelId) ? 0 : (patch.tokens_in ?? 0) + (patch.tokens_out ?? 0);
     await db.batch([
       db.update(schema.blocks).set({ status, build_ms: Date.now() - started, ...patch }).where(eq(schema.blocks.id, blockId)),
       db.delete(schema.blockPatches).where(eq(schema.blockPatches.block_id, blockId)),
       db.update(schema.generator).set({ last_block_at: sql`now()` }).where(eq(schema.generator.id, 1)),
+      db.execute(addUsageSql(tokens)),
     ]);
   };
 
