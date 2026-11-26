@@ -329,7 +329,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 - [x] **S2.1 Specimen frame.** `Specimen` catalog entry + React impl: tokens → CSS vars, backdrop, isolation, error boundary.
   *Done when:* hand-written specs in `/dev/gallery` look completely different just by changing tokens.
-- [ ] **S2.2 Font allowlist.** About 8 fonts with `next/font`, exposed as an enum, mapped to CSS vars.
+- [x] **S2.2 Font allowlist.** About 8 fonts with `next/font`, exposed as an enum, mapped to CSS vars.
   *Done when:* each font renders in the gallery with no layout shift.
 - [ ] **S2.3 Presets batch 1.** `glass`, `pixel-border`, `pixel-shadow`, `hard-offset-shadow`, `neumorphic`.
   *Done when:* `/dev/skins` shows each preset on a button, input, and card.

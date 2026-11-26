@@ -12,9 +12,9 @@ const BUTTON_TONE: Record<NonNullable<PropsOf<"Button">["variant"]>, Tone> = {
   destructive: "accent",
 };
 const BUTTON_SIZE = {
-  sm: { padding: "0.375rem 0.75rem", fontSize: "0.8125rem" },
-  md: { padding: "0.55rem 1.1rem", fontSize: "0.875rem" },
-  lg: { padding: "0.75rem 1.5rem", fontSize: "1rem" },
+  sm: { padding: "0.375em 0.75em", fontSize: "0.8125em" },
+  md: { padding: "0.55em 1.1em", fontSize: "0.875em" },
+  lg: { padding: "0.75em 1.5em", fontSize: "1em" },
 } as const;
 
 export function Button({ label, variant, size, disabled, skin, onPress }: PropsOf<"Button"> & { onPress?: () => void }) {

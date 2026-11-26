@@ -16,6 +16,7 @@
   background: var(--background);
   color: var(--foreground);
   font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif;
+  font-size: calc(16px * var(--sp-font-scale, 1));
   -webkit-font-smoothing: antialiased;
 }
 

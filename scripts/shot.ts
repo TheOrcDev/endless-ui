@@ -1,7 +1,7 @@
 /**
  * Headless check helper: open a URL in local Chrome, optionally click a
  * selector, wait, and save a screenshot. Usage:
- *   tsx scripts/shot.ts <url> <out.png> [--click=<selector>] [--wait=<ms>] [--width=<px>] [--full]
+ *   tsx scripts/shot.ts <url> <out.png> [--click=<selector>] [--wait=<ms>] [--width=<px>] [--full] [--el=<selector>[@index]]
  */
 import puppeteer from "puppeteer-core";
 
@@ -19,7 +19,15 @@ async function main() {
   const click = flag("click");
   if (click) await page.click(click);
   await new Promise((r) => setTimeout(r, Number(flag("wait") ?? 500)));
-  await page.screenshot({ path: out, fullPage: rest.includes("--full") });
+  const el = flag("el");
+  if (el) {
+    const [sel, idx] = el.split("@");
+    const target = (await page.$$(sel))[Number(idx ?? 0)];
+    if (!target) throw new Error(`no element ${el}`);
+    await target.screenshot({ path: out });
+  } else {
+    await page.screenshot({ path: out, fullPage: rest.includes("--full") });
+  }
   const text = await page.evaluate(() => document.body.innerText.slice(0, 600));
   console.log(text);
   await browser.close();

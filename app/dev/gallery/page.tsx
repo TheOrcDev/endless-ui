@@ -1,4 +1,5 @@
 import { SpecView } from "@/components/specimen/spec-view";
+import { fontsDemo } from "@/lib/catalog/fixtures/fonts-demo";
 import { tokensDemo } from "@/lib/catalog/fixtures/tokens-demo";
 
 export default function GalleryPage() {
@@ -10,6 +11,10 @@ export default function GalleryPage() {
         {tokensDemo.map((spec, i) => (
           <SpecView key={i} spec={spec} />
         ))}
+      </section>
+      <section className="flex flex-col gap-4">
+        <h2 className="text-sm font-medium text-muted-foreground">Fonts</h2>
+        <SpecView spec={fontsDemo} />
       </section>
     </div>
   );

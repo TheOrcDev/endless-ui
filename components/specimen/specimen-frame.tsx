@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 
+import { FONT_SCALE } from "@/lib/fonts";
 import type { BackdropId, FontId, PresetId, Tokens } from "@/lib/catalog/schema-parts";
 import { SpecimenContext } from "@/lib/catalog/specimen-context";
 
@@ -37,7 +38,8 @@ export function tokensToVars(t: Tokens, font: FontId, backdropColors: readonly s
     "--radius": `${t.radius ?? 10}px`,
     "--sp-border-width": `${t.borderWidth ?? 1}px`,
     "--sp-gap": GAP[t.spacing ?? "normal"],
-    "--sp-font": `var(--font-${font})`,
+    "--sp-font": `var(--sp-font-${font})`,
+    "--sp-font-scale": String(FONT_SCALE[font]),
     "--bd-1": backdropColors[0] ?? t.primary,
     "--bd-2": backdropColors[1] ?? accent,
     "--bd-3": backdropColors[2] ?? t.foreground,

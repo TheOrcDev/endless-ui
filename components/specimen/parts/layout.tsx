@@ -3,7 +3,7 @@
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSurface } from "@/lib/catalog/specimen-context";
 
-const GAP = { none: "0", xs: "0.25rem", sm: "0.5rem", md: "var(--sp-gap)", lg: "calc(var(--sp-gap) * 1.75)" } as const;
+const GAP = { none: "0", xs: "0.25em", sm: "0.5em", md: "var(--sp-gap)", lg: "calc(var(--sp-gap) * 1.75)" } as const;
 const ALIGN = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" } as const;
 const JUSTIFY = { start: "flex-start", center: "center", between: "space-between", end: "flex-end" } as const;
 
@@ -34,7 +34,7 @@ export function Row({ gap, align, justify, wrap, children }: WithChildren<PropsO
   );
 }
 
-const HEADING_SIZE = { 1: "1.75rem", 2: "1.3rem", 3: "1.05rem" } as const;
+const HEADING_SIZE = { 1: "1.75em", 2: "1.3em", 3: "1.05em" } as const;
 
 export function Heading({ text, level }: PropsOf<"Heading">) {
   const l = level ?? 2;
@@ -42,7 +42,7 @@ export function Heading({ text, level }: PropsOf<"Heading">) {
   return <Tag style={{ fontSize: HEADING_SIZE[l], fontWeight: 700, lineHeight: 1.2, margin: 0 }}>{text}</Tag>;
 }
 
-const TEXT_SIZE = { xs: "0.75rem", sm: "0.875rem", md: "1rem" } as const;
+const TEXT_SIZE = { xs: "0.75em", sm: "0.875em", md: "1em" } as const;
 
 export function Text({ text, tone, size }: PropsOf<"Text">) {
   const color = tone === "muted" ? "var(--muted-foreground)" : tone === "accent" ? "var(--accent)" : "inherit";
@@ -52,11 +52,11 @@ export function Text({ text, tone, size }: PropsOf<"Text">) {
 export function Card({ title, description, skin, children }: WithChildren<PropsOf<"Card">>) {
   const s = useSurface(skin, "surface");
   return (
-    <div className={s.className} style={{ ...s.style, padding: "1.25rem", display: "flex", flexDirection: "column", gap: "var(--sp-gap)", minWidth: 240 }}>
+    <div className={s.className} style={{ ...s.style, padding: "1.25em", display: "flex", flexDirection: "column", gap: "var(--sp-gap)", minWidth: 240 }}>
       {(title || description) && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.25rem" }}>
-          {title && <div style={{ fontWeight: 700, fontSize: "1rem" }}>{title}</div>}
-          {description && <div style={{ fontSize: "0.8125rem", color: "var(--muted-foreground)" }}>{description}</div>}
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.25em" }}>
+          {title && <div style={{ fontWeight: 700, fontSize: "1em" }}>{title}</div>}
+          {description && <div style={{ fontSize: "0.8125em", color: "var(--muted-foreground)" }}>{description}</div>}
         </div>
       )}
       {children}
