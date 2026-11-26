@@ -354,7 +354,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* unit tests with good and bad specs pass.
 - [x] **S3.4 `generateBlock()`.** Stream → compiler → batched patch inserts → finalize/validate → done or failed, recording tokens and timing, 45 s timeout.
   *Done when:* `pnpm gen:once` (a script) produces a `done` block that a dev page renders.
-- [ ] **S3.5 Lease.** Claim, renew, and release SQL in `lease.ts`.
+- [x] **S3.5 Lease.** Claim, renew, and release SQL in `lease.ts`.
   *Done when:* a test with 10 parallel claims has exactly one winner.
 - [ ] **S3.6 Budget + kill switch.** Daily token counter with day rollover, `DAILY_TOKEN_BUDGET`, `paused` flag.
   *Done when:* with the budget set to 0, no generation happens.
