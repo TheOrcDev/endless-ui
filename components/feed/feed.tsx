@@ -9,8 +9,10 @@ import type { Spec } from "@json-render/core";
 import { compileLines } from "@/lib/ai/spec-stream";
 import type { BuildingPatchRow, FeedBlockRow } from "@/lib/feed/queries";
 
+import { LiveHeader } from "./live-header";
 import { renewQuery } from "./renew";
 import { useFollow } from "./use-follow";
+import { useHeartbeat } from "./use-heartbeat";
 import { SpecimenCard } from "./specimen-card";
 
 export interface FeedProps {
@@ -41,8 +43,10 @@ export function Feed(props: FeedProps) {
   const shown = rows.filter((b) => (b.status === "done" && b.spec) || b.status === "building");
   const last = shown.at(-1);
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
+  const viewers = useHeartbeat();
   return (
     <div className="flex flex-col gap-6 pb-24">
+      <LiveHeader status={blocks.status} viewers={viewers} count={shown.filter((b) => b.status === "done").length} />
       <p className="sr-only" data-testid="feed-status">
         {blocks.status} · {shown.filter((b) => b.status === "done").length} specimens · {patches.data?.length ?? 0} patch lines
       </p>

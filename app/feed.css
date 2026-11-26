@@ -1,0 +1,32 @@
+/* App chrome around the specimens (feed cards, header, toasts). Kept out of
+   globals.css: Turbopack served stale compiles of that Tailwind entry file. */
+
+/* ---- Feed chrome -------------------------------------------------------- */
+.feed-card { display: flex; flex-direction: column; gap: 0.6rem; }
+.feed-card-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0 0.25rem; }
+.feed-card-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; padding: 0 0.25rem; font-size: 0.75rem; color: var(--muted-foreground); }
+.jump-to-live {
+  position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 0; z-index: 40;
+  padding: 0.55rem 1rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600;
+  background: var(--foreground); color: var(--background); box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  cursor: pointer; animation: jump-in 160ms ease;
+}
+.jump-to-live:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+@keyframes jump-in { from { opacity: 0; translate: -50% 8px; } }
+.feed-card { animation: card-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes card-in { from { opacity: 0; translate: 0 14px; } }
+@media (prefers-reduced-motion: reduce) { .feed-card, .jump-to-live { animation: none; } }
+.feed-building { font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); animation: pulse-dim 1.2s ease-in-out infinite; }
+@keyframes pulse-dim { 50% { opacity: 0.4; } }
+.feed-copy { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); border: 1px solid var(--border); cursor: pointer; transition: color 120ms, background 120ms; }
+.feed-copy:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.feed-copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.feed-chip { padding: 0.05rem 0.45rem; border-radius: 999px; border: 1px solid var(--border); color: var(--foreground); opacity: 0.85; text-decoration: none; }
+.feed-chip:hover { opacity: 1; border-color: var(--foreground); }
+.feed-toasts { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 50; display: flex; flex-direction: column; gap: 0.5rem; }
+.feed-toast { display: flex; flex-direction: column; gap: 0.15rem; min-width: 260px; padding: 0.75rem 0.9rem; border-radius: 0.75rem; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.6); transition: opacity 200ms, translate 200ms; }
+.feed-toast[data-starting-style], .feed-toast[data-ending-style] { opacity: 0; translate: 0 8px; }
+.live-header { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.5rem; padding: 0.85rem 1.5rem; background: color-mix(in oklab, var(--background) 82%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+.live-dot { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: var(--muted-foreground); }
+.live-dot[data-live] { background: #22c55e; box-shadow: 0 0 0 0 rgb(34 197 94 / 0.6); animation: live-ping 1.8s ease-out infinite; }
+@keyframes live-ping { 70% { box-shadow: 0 0 0 6px rgb(34 197 94 / 0); } 100% { box-shadow: 0 0 0 0 rgb(34 197 94 / 0); } }

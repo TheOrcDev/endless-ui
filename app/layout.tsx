@@ -5,6 +5,7 @@ import { fontVariables } from "@/lib/fonts";
 
 import "./globals.css";
 import "./specimen.css";
+import "./feed.css";
 
 export const metadata: Metadata = {
   title: "Endless UI",

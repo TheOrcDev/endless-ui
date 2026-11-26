@@ -19,9 +19,8 @@ async function LiveFeed() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
-      <h1 className="font-mono text-2xl font-semibold tracking-tight">Endless UI</h1>
-      <Suspense fallback={<p className="text-sm text-muted-foreground">Connecting…</p>}>
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 pb-6">
+      <Suspense fallback={<p className="py-4 text-sm text-muted-foreground">Connecting to the wall…</p>}>
         <LiveFeed />
       </Suspense>
     </main>

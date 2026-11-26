@@ -399,7 +399,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 - [x] **S4.5 Card chrome + motion.** Label, style, build time, model, building shimmer, enter animation (respect `prefers-reduced-motion`).
 - [x] **S4.5b Copy prompt.** The generator writes a readable brief to `blocks.prompt`, and the card has a "Copy prompt" button with a toast.
   *Done when:* pasting the copied prompt into a chat model produces a recognisably similar component.
-- [ ] **S4.6 Header + viewer count.** Live dot and "N watching" from the heartbeat response.
+- [x] **S4.6 Header + viewer count.** Live dot and "N watching" from the heartbeat response.
 - [ ] **S4.7 Idle and empty states.** "Waking up the generator…" when nothing is building and the last block is older than 20 s.
 - [ ] **S4.8 Polling fallback.** `/api/feed?after=` + client fallback when Realtime fails.
   *Done when:* with Realtime blocked in DevTools, the feed still updates within about 3 s.
