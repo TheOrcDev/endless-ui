@@ -408,7 +408,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 
 - [x] **S5.1 Observability.** Structured log per block (model, tokens, ms, outcome, error) + `/api/stats` (protected by the secret):
   blocks/hour, failure rate, tokens today.
-- [ ] **S5.2 Model bake-off.** 3 models × 20 blocks; score style accuracy, validity rate, and speed. Pick the default
+- [ ] **S5.2 Model bake-off.** ⛔ *Tooling ready (`scripts/model-bench.ts`); blocked on AI Gateway credits (403).* 3 models × 20 blocks; score style accuracy, validity rate, and speed. Pick the default
   (target: < 10 s per block, > 90% valid).
 - [ ] **S5.3 Subscriber load test.** A script opens 100 → 500 → 1,000 Realtime subscribers; measure delivery latency,
   errors, and data transfer. Write the results down; this tells us the real limits before sharing the link widely.

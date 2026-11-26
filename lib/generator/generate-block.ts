@@ -110,8 +110,10 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
     ]);
   };
 
+  let streamError: unknown;
   try {
     const result = streamText({
+      onError: ({ error }) => void (streamError = error),
       model: opts.model ?? languageModel(modelId, fixture),
       system: SYSTEM_PROMPT,
       prompt: userPrompt,
@@ -134,7 +136,11 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
     await finish("done", { spec: checked.spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
     return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines };
   } catch (err) {
-    const error = signal.aborted ? `aborted: ${String((signal.reason as Error)?.message ?? signal.reason)}` : String((err as Error)?.message ?? err).slice(0, 500);
+    // streamText reports provider errors (e.g. a gateway 403) via onError; prefer that message.
+    const cause = (streamError ?? err) as { statusCode?: number; message?: string };
+    const error = signal.aborted
+      ? `aborted: ${String((signal.reason as Error)?.message ?? signal.reason)}`
+      : `${cause.statusCode ?? ""} ${String(cause.message ?? cause)}`.trim().slice(0, 500);
     await finish("failed", { error });
     return { blockId, status: "failed", component, style, styleLabel, model: modelId, tokensIn: 0, tokensOut: 0, buildMs: Date.now() - started, lines: 0, error };
   }
