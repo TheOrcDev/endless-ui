@@ -314,9 +314,9 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 - [x] **S1.1 Realtime hello.** A sealed live query on a test table, `useLiveQuery` on a page, and a button that inserts a row.
   *Done when:* two browsers see the row in < 1 s. Write down the observed latency.
-- [ ] **S1.2 AI Gateway hello.** `/api/spike/ai` streams text through `@neon/ai-sdk-provider` for 2–3 candidate models.
+- [ ] **S1.2 AI Gateway hello.** ⛔ *Blocked: org has no AI Gateway credits (403). Replay model used meanwhile.* `/api/spike/ai` streams text through `@neon/ai-sdk-provider` for 2–3 candidate models.
   *Done when:* time to first token and tokens/s are recorded for each model.
-- [ ] **S1.3 json-render hello.** Small catalog (`Card`, `Button`, `Text`), standalone mode, `useUIStream` renders a generated card locally.
+- [x] **S1.3 json-render hello.** Small catalog (`Card`, `Button`, `Text`), standalone mode, `useUIStream` renders a generated card locally.
   *Done when:* a prompt produces a rendered card while it streams.
 - [ ] **S1.4 End-to-end live build.** The server generates → patch lines go into `block_patches` → a second browser compiles
   them through Realtime and watches the card build.

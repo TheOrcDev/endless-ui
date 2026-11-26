@@ -22,3 +22,26 @@ Notes:
 - Direct (trusted) subscriptions from Node need the `ws` package.
 
 **Verdict:** latency is well under the 1 s target.
+
+## S1.2 — AI Gateway hello: ⛔ blocked
+
+A probe through `@neon/ai-sdk-provider` returns **403 "AI Gateway is not enabled
+on this account's current plan"**. The org needs AI Gateway credits (card +
+credits on the Neon Billing page). Until then, every pipeline step runs against a
+**replay model** (`lib/ai/replay-model.ts`): an AI SDK `MockLanguageModelV4`
+that streams pre-written specs as JSONL deltas with realistic pacing. Swapping
+to a real model is a `GENERATION_MODEL` change.
+
+To finish S1.2 once credits exist: run `pnpm tsx scripts/model-bench.ts`
+(added in S5.2) for time-to-first-token and tokens/s per candidate model.
+
+## S1.3 — json-render hello
+
+`/dev/stream` (dev only) posts to `/api/dev/stream`, which runs `streamText`
+with the replay model; `useUIStream` compiles the JSONL patches and `<Renderer>`
+draws the card while it streams. Verified headlessly in Chrome
+(`scripts/shot.ts`): 5 patch lines → rendered Card + Text + 2 Buttons.
+
+Finding: the default `catalog.prompt()` is ~15.6k chars (~4k tokens) and
+documents state/repeat/actions we don't use. S3.2 should write a tighter
+system prompt (or a custom `promptTemplate`) to cut input tokens.
