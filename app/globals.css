@@ -1,3 +1,13 @@
+/* ui-sdk needs this one behaviour rule when its web.css isn't used (our skin
+   system styles every component): closed popups stay hidden. Declared before
+   Tailwind so the layer order is ui-sdk < tailwind layers. */
+@layer ui-sdk;
+@layer ui-sdk {
+  :where([data-slot][hidden]:not([hidden="until-found"])) {
+    display: none !important;
+  }
+}
+
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

@@ -63,7 +63,7 @@ COMPONENTS (props; "?" = optional)
   An on/off switch. Viewers can flip it.
 - Checkbox { label: string≤30, checked?: boolean, disabled?: boolean, skin?: Skin }
   A checkbox with a label. Viewers can tick it.
-- RadioGroup { options: string≤30[] (2–5), value?: string≤30, orientation?: "vertical"|"horizontal", skin?: Skin }
+- RadioGroup { label?: string≤30, options: string≤30[] (2–5), value?: string≤30, orientation?: "vertical"|"horizontal", skin?: Skin }
   A group of radio buttons; \`value\` (one of \`options\`) is pre-selected.
 - Slider { label?: string≤30, value?: number 0–100, showValue?: boolean, skin?: Skin }
   A 0–100 slider. Viewers can drag it.

@@ -1,8 +1,12 @@
 "use client";
 
 import { Check, ChevronDown } from "lucide-react";
-import { Checkbox as RCheckbox, RadioGroup as RRadio, Select, Slider as RSlider, Switch } from "radix-ui";
-import { useId, useState } from "react";
+import { Checkbox as UICheckbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
+import { Radio, RadioGroup as UIRadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
+import { Slider as UISlider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
+import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
+import { Select } from "radix-ui";
+import { useState } from "react";
 
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSpecimen, useSurface } from "@/lib/catalog/specimen-context";
@@ -89,56 +93,49 @@ export function Menu({ title, items, skin }: PropsOf<"Menu">) {
 
 export function Toggle({ label, checked, disabled, skin }: PropsOf<"Toggle">) {
   const s = useSurface(skin, "muted");
-  const id = useId();
+  const control = (
+    <Switch defaultChecked={checked ?? false} disabled={disabled ?? false} aria-label={label ? undefined : "Toggle"} className={`${s.className} sp-switch`} data-tone={s["data-tone"]}>
+      <SwitchThumb className="sp-switch-thumb" />
+    </Switch>
+  );
+  if (!label) return control;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.6em" }}>
-      <Switch.Root id={id} defaultChecked={checked ?? false} disabled={disabled ?? false} className={`${s.className} sp-switch`} data-tone={s["data-tone"]}>
-        <Switch.Thumb className="sp-switch-thumb" />
-      </Switch.Root>
-      {label && (
-        <label htmlFor={id} style={{ fontSize: "0.875em" }}>
-          {label}
-        </label>
-      )}
-    </span>
+    <label className="sp-choice">
+      {control}
+      <span>{label}</span>
+    </label>
   );
 }
 
 export function Checkbox({ label, checked, disabled, skin }: PropsOf<"Checkbox">) {
   const s = useSurface(skin, "surface");
-  const id = useId();
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: "0.6em" }}>
-      <RCheckbox.Root id={id} defaultChecked={checked ?? false} disabled={disabled ?? false} className={`${s.className} sp-check`} data-tone={s["data-tone"]}>
-        <RCheckbox.Indicator style={{ display: "inline-flex" }}>
+    <label className="sp-choice">
+      <UICheckbox defaultChecked={checked ?? false} disabled={disabled ?? false} className={`${s.className} sp-check`} data-tone={s["data-tone"]}>
+        <CheckboxIndicator aria-hidden="true" style={{ display: "inline-flex" }}>
           <Check style={{ width: "0.8em", height: "0.8em" }} strokeWidth={3.5} />
-        </RCheckbox.Indicator>
-      </RCheckbox.Root>
-      <label htmlFor={id} style={{ fontSize: "0.875em" }}>
-        {label}
-      </label>
-    </span>
+        </CheckboxIndicator>
+      </UICheckbox>
+      <span>{label}</span>
+    </label>
   );
 }
 
-export function RadioGroup({ options, value, orientation, skin }: PropsOf<"RadioGroup">) {
+export function RadioGroup({ label, options, value, orientation, skin }: PropsOf<"RadioGroup">) {
   const s = useSurface(skin, "surface");
-  const base = useId();
   const initial = value && options.includes(value) ? value : options[0];
   const horizontal = orientation === "horizontal";
   return (
-    <RRadio.Root defaultValue={initial} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", gap: horizontal ? "1.1em" : "0.6em" }}>
-      {options.map((o, i) => (
-        <span key={o} style={{ display: "inline-flex", alignItems: "center", gap: "0.6em" }}>
-          <RRadio.Item id={`${base}-${i}`} value={o} className={`${s.className} sp-radio`} data-tone={s["data-tone"]}>
-            <RRadio.Indicator className="sp-radio-dot" />
-          </RRadio.Item>
-          <label htmlFor={`${base}-${i}`} style={{ fontSize: "0.875em" }}>
-            {o}
-          </label>
-        </span>
+    <UIRadioGroup defaultValue={initial} aria-label={label ?? "Options"} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", gap: horizontal ? "1.1em" : "0.6em" }}>
+      {options.map((o) => (
+        <label key={o} className="sp-choice">
+          <Radio value={o} className={`${s.className} sp-radio`} data-tone={s["data-tone"]}>
+            <RadioIndicator className="sp-radio-dot" />
+          </Radio>
+          <span>{o}</span>
+        </label>
       ))}
-    </RRadio.Root>
+    </UIRadioGroup>
   );
 }
 
@@ -154,12 +151,14 @@ export function Slider({ label, value, showValue, skin }: PropsOf<"Slider">) {
           {showValue && <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{v}</span>}
         </div>
       )}
-      <RSlider.Root value={[v]} onValueChange={([n]) => setV(n)} max={100} step={1} className="sp-slider">
-        <RSlider.Track {...track} className={`${track.className} sp-slider-track`}>
-          <RSlider.Range className="sp-slider-range" />
-        </RSlider.Track>
-        <RSlider.Thumb {...thumb} className={`${thumb.className} sp-slider-thumb`} aria-label={label ?? "Value"} />
-      </RSlider.Root>
+      <UISlider value={v} onValueChange={(n) => setV(Array.isArray(n) ? n[0] : n)} min={0} max={100} step={1} className="sp-slider">
+        <SliderControl className="sp-slider-control">
+          <SliderTrack {...track} className={`${track.className} sp-slider-track`}>
+            <SliderIndicator className="sp-slider-range" />
+            <SliderThumb {...thumb} className={`${thumb.className} sp-slider-thumb`} aria-label={label ?? "Value"} />
+          </SliderTrack>
+        </SliderControl>
+      </UISlider>
     </div>
   );
 }

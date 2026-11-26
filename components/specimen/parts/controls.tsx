@@ -1,5 +1,9 @@
 "use client";
 
+import { Button as UIButton } from "@ui-sdk/react/button";
+import { Field, FieldLabel } from "@ui-sdk/react/field";
+import { Input as UIInput } from "@ui-sdk/react/input";
+
 import type { PropsOf } from "@/lib/catalog/defs";
 import type { Tone } from "@/lib/catalog/schema-parts";
 import { useSurface } from "@/lib/catalog/specimen-context";
@@ -34,10 +38,10 @@ export function Button({ label, icon, iconPosition, variant, size, disabled, ski
           : {};
   const iconEl = icon ? <Icon name={icon} /> : null;
   return (
-    <button
-      type="button"
+    <UIButton
       disabled={disabled ?? false}
       onClick={onPress}
+      aria-label={iconOnly ? icon : undefined}
       {...s}
       data-variant={v}
       style={{
@@ -59,7 +63,7 @@ export function Button({ label, icon, iconPosition, variant, size, disabled, ski
       {iconPosition !== "end" && iconEl}
       {label}
       {iconPosition === "end" && iconEl}
-    </button>
+    </UIButton>
   );
 }
 
@@ -112,21 +116,22 @@ export function Input({ placeholder, label, value, icon, type, disabled, skin }:
           <Icon name={icon} size="1em" />
         </span>
       )}
-      <input
+      <UIInput
         {...s}
         type={type ?? "text"}
         placeholder={placeholder ?? undefined}
         defaultValue={value ?? undefined}
         disabled={disabled ?? false}
+        aria-label={label ? undefined : (placeholder ?? "Text field")}
         style={{ ...s.style, padding: icon ? "0.55em 0.8em 0.55em 2.3em" : "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none", font: "inherit" }}
       />
     </span>
   );
   if (!label) return field;
   return (
-    <label style={{ display: "flex", flexDirection: "column", gap: "0.4em", fontSize: "0.8125em", fontWeight: 600 }}>
-      {label}
+    <Field disabled={disabled ?? false} style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
+      <FieldLabel style={{ fontSize: "0.8125em", fontWeight: 600 }}>{label}</FieldLabel>
       {field}
-    </label>
+    </Field>
   );
 }

@@ -146,6 +146,7 @@ export const defs = {
   },
   RadioGroup: {
     props: z.object({
+      label: label.nullish(),
       options: z.array(label).min(2).max(5),
       value: label.nullish(),
       orientation: z.enum(["vertical", "horizontal"]).nullish(),
