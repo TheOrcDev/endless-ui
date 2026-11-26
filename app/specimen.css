@@ -42,11 +42,23 @@
 
 /* ---- Surfaces ---------------------------------------------------------- */
 
+/*
+ * Presets compose through slot variables instead of overwriting
+ * box-shadow / background-image directly:
+ *   --fx-sh-edge   border-like rings (pixel border, bevel)
+ *   --fx-sh-drop   outer drop shadows
+ *   --fx-sh-inner  inset highlights/shadows
+ *   --fx-sh-glow   glows
+ *   --fx-img-tex   texture overlay (scanlines, noise, paper)
+ *   --fx-img-sheen gradient sheen (chrome, clay, glass)
+ */
 .specimen .sf {
-  background: var(--fx-bg);
+  background-color: var(--fx-bg);
+  background-image: var(--fx-img-tex, none), var(--fx-img-sheen, none);
   color: var(--fx-fg);
   border: var(--sp-border-width) solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--fx-sh-edge, 0 0 #0000), var(--fx-sh-drop, 0 0 #0000), var(--fx-sh-inner, 0 0 #0000), var(--fx-sh-glow, 0 0 #0000);
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, filter 120ms ease;
 }
 .specimen button.sf:not(:disabled),
@@ -104,3 +116,65 @@
 }
 
 .specimen-placeholder { min-height: 260px; border-radius: 14px; background: color-mix(in oklab, currentColor 4%, transparent); }
+
+/* ---- Effect presets: batch 1 ------------------------------------------ */
+
+/* Frosted glass: translucent fill, blur, bright hairline + top highlight. */
+.specimen .sf.fx-glass {
+  background-color: color-mix(in oklab, var(--fx-bg) 22%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  border-color: color-mix(in oklab, #ffffff 30%, transparent);
+  color: var(--foreground);
+  --fx-img-sheen: linear-gradient(160deg, color-mix(in oklab, #ffffff 18%, transparent), transparent 45%);
+  --fx-sh-inner: inset 0 1px 0 color-mix(in oklab, #ffffff 40%, transparent);
+  --fx-sh-drop: 0 10px 30px -10px rgb(0 0 0 / 0.45);
+}
+.specimen .sf.fx-glass[data-tone="primary"],
+.specimen .sf.fx-glass[data-tone="accent"] {
+  background-color: color-mix(in oklab, var(--fx-bg) 55%, transparent);
+  color: var(--fx-fg);
+}
+
+/* 8-bit notched border: four hard offsets of a solid ring, no radius. */
+.specimen .sf.fx-pixel-border {
+  --px: max(3px, var(--sp-border-width));
+  border-width: 0;
+  border-radius: 0;
+  margin: var(--px);
+  --fx-sh-edge: var(--px) 0 0 0 var(--border), calc(var(--px) * -1) 0 0 0 var(--border), 0 var(--px) 0 0 var(--border), 0 calc(var(--px) * -1) 0 0 var(--border);
+}
+
+/* 8-bit stepped drop shadow (bottom-right), no blur. */
+.specimen .sf.fx-pixel-shadow {
+  --px: max(3px, var(--sp-border-width));
+  border-radius: 0;
+  --fx-sh-drop: calc(var(--px) * 2) calc(var(--px) * 2) 0 0 color-mix(in oklab, var(--foreground) 85%, var(--background)), var(--px) calc(var(--px) * 3) 0 0 color-mix(in oklab, var(--foreground) 85%, var(--background)), calc(var(--px) * 3) var(--px) 0 0 color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+.specimen button.sf.fx-pixel-shadow:not(:disabled):active {
+  transform: translate(var(--px), var(--px));
+  --fx-sh-drop: var(--px) var(--px) 0 0 color-mix(in oklab, var(--foreground) 85%, var(--background));
+}
+
+/* Neo-brutalist hard offset shadow with a thick outline. */
+.specimen .sf.fx-hard-offset-shadow {
+  border-width: max(2px, var(--sp-border-width));
+  border-color: var(--foreground);
+  --fx-sh-drop: 5px 5px 0 0 var(--foreground);
+}
+.specimen button.sf.fx-hard-offset-shadow:not(:disabled):hover { transform: translate(-1px, -1px); --fx-sh-drop: 6px 6px 0 0 var(--foreground); }
+.specimen button.sf.fx-hard-offset-shadow:not(:disabled):active { transform: translate(5px, 5px); --fx-sh-drop: 0 0 0 0 var(--foreground); }
+
+/* Soft UI: same colour as the page, light + dark extruded shadows. */
+.specimen .sf.fx-neumorphic {
+  background-color: var(--background);
+  border-color: transparent;
+  color: var(--foreground);
+  --fx-sh-drop: 7px 7px 16px color-mix(in oklab, var(--background) 70%, #000000), -7px -7px 16px color-mix(in oklab, var(--background) 65%, #ffffff);
+}
+.specimen .sf.fx-neumorphic[data-tone="primary"] { color: var(--primary); }
+.specimen button.sf.fx-neumorphic:not(:disabled):active,
+.specimen .sf.fx-neumorphic[data-state="checked"] {
+  --fx-sh-drop: 0 0 #0000;
+  --fx-sh-inner: inset 5px 5px 10px color-mix(in oklab, var(--background) 70%, #000000), inset -5px -5px 10px color-mix(in oklab, var(--background) 65%, #ffffff);
+}

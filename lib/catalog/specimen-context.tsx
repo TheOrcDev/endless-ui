@@ -29,9 +29,11 @@ const toneVars: Record<Tone, { bg: string; fg: string }> = {
 export function useSurface(skin: Skin | undefined, fallbackTone: Tone) {
   const { presets } = useSpecimen();
   const active = skin?.presets ?? presets;
-  const t = toneVars[skin?.tone ?? fallbackTone];
+  const toneId = skin?.tone ?? fallbackTone;
+  const t = toneVars[toneId];
   return {
     className: ["sf", ...active.map((p) => `fx-${p}`)].join(" "),
     style: { "--fx-bg": t.bg, "--fx-fg": t.fg } as React.CSSProperties,
+    "data-tone": toneId,
   };
 }

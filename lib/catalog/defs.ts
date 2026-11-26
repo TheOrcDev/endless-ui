@@ -67,6 +67,17 @@ export const defs = {
     }),
     description: "A clickable button.",
   },
+  Input: {
+    props: z.object({
+      placeholder: text.nullish(),
+      label: label.nullish(),
+      value: text.nullish(),
+      type: z.enum(["text", "email", "password", "search"]).nullish(),
+      disabled: z.boolean().nullish(),
+      skin,
+    }),
+    description: "A single-line text field with optional label and initial value. Viewers can type into it.",
+  },
 } as const;
 
 export type Defs = typeof defs;

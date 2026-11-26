@@ -52,7 +52,7 @@ export function Text({ text, tone, size }: PropsOf<"Text">) {
 export function Card({ title, description, skin, children }: WithChildren<PropsOf<"Card">>) {
   const s = useSurface(skin, "surface");
   return (
-    <div className={s.className} style={{ ...s.style, padding: "1.25em", display: "flex", flexDirection: "column", gap: "var(--sp-gap)", minWidth: 240 }}>
+    <div {...s} style={{ ...s.style, padding: "1.25em", display: "flex", flexDirection: "column", gap: "var(--sp-gap)", minWidth: 240 }}>
       {(title || description) && (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.25em" }}>
           {title && <div style={{ fontWeight: 700, fontSize: "1em" }}>{title}</div>}

@@ -17,5 +17,6 @@ export const { registry } = defineRegistry(catalog, {
     Text: ({ props }) => <L.Text {...props} />,
     Card: ({ props, children }) => <L.Card {...props}>{children}</L.Card>,
     Button: ({ props, emit }) => <C.Button {...props} onPress={() => emit("press")} />,
+    Input: ({ props }) => <C.Input {...props} />,
   },
 });

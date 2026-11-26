@@ -33,11 +33,32 @@ export function Button({ label, variant, size, disabled, skin, onPress }: PropsO
       type="button"
       disabled={disabled ?? false}
       onClick={onPress}
-      className={s.className}
+      {...s}
       data-variant={v}
       style={{ ...s.style, ...BUTTON_SIZE[size ?? "md"], fontWeight: 600, lineHeight: 1.2, whiteSpace: "nowrap", ...variantStyle }}
     >
       {label}
     </button>
+  );
+}
+
+export function Input({ placeholder, label, value, type, disabled, skin }: PropsOf<"Input">) {
+  const s = useSurface(skin, "surface");
+  const field = (
+    <input
+      {...s}
+      type={type ?? "text"}
+      placeholder={placeholder ?? undefined}
+      defaultValue={value ?? undefined}
+      disabled={disabled ?? false}
+      style={{ ...s.style, padding: "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none", font: "inherit" }}
+    />
+  );
+  if (!label) return field;
+  return (
+    <label style={{ display: "flex", flexDirection: "column", gap: "0.4em", fontSize: "0.8125em", fontWeight: 600 }}>
+      {label}
+      {field}
+    </label>
   );
 }

@@ -331,7 +331,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* hand-written specs in `/dev/gallery` look completely different just by changing tokens.
 - [x] **S2.2 Font allowlist.** About 8 fonts with `next/font`, exposed as an enum, mapped to CSS vars.
   *Done when:* each font renders in the gallery with no layout shift.
-- [ ] **S2.3 Presets batch 1.** `glass`, `pixel-border`, `pixel-shadow`, `hard-offset-shadow`, `neumorphic`.
+- [x] **S2.3 Presets batch 1.** `glass`, `pixel-border`, `pixel-shadow`, `hard-offset-shadow`, `neumorphic`.
   *Done when:* `/dev/skins` shows each preset on a button, input, and card.
 - [ ] **S2.4 Presets batch 2.** `crt-scanlines`, `neon-glow`, `bevel-3d`, `paper`, `chrome-gradient`, `clay`, `noise`, `outline-only`, `inset`.
   *Done when:* they're added to `/dev/skins`, and they still look right when combined (2–3 presets at once).
