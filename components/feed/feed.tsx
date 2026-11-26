@@ -10,6 +10,7 @@ import { compileLines } from "@/lib/ai/spec-stream";
 import type { BuildingPatchRow, FeedBlockRow } from "@/lib/feed/queries";
 
 import { renewQuery } from "./renew";
+import { useFollow } from "./use-follow";
 import { SpecimenCard } from "./specimen-card";
 
 export interface FeedProps {
@@ -38,8 +39,10 @@ export function Feed(props: FeedProps) {
   // Oldest at the top, newest at the bottom: the wall grows downward.
   const rows = [...(blocks.data ?? [])].sort((a, b) => a.id - b.id);
   const shown = rows.filter((b) => (b.status === "done" && b.spec) || b.status === "building");
+  const last = shown.at(-1);
+  const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-6 pb-24">
       <p className="sr-only" data-testid="feed-status">
         {blocks.status} · {shown.filter((b) => b.status === "done").length} specimens · {patches.data?.length ?? 0} patch lines
       </p>
@@ -50,6 +53,11 @@ export function Feed(props: FeedProps) {
         // Same key while building and when done, so the card never remounts.
         return <SpecimenCard key={b.id} id={b.id} component={b.component} styleLabel={b.style_label ?? b.style} spec={spec} building={building} />;
       })}
+      {!following && (
+        <button type="button" onClick={jumpToLive} className="jump-to-live">
+          ↓ Jump to live
+        </button>
+      )}
     </div>
   );
 }

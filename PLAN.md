@@ -395,7 +395,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 - [x] **S4.2 Finished feed.** Q1 → list of `SpecimenCard`s, oldest at top and newest at bottom.
 - [x] **S4.3 Building block.** Q2 → compiler → live partial render; swap to the final spec without flicker.
   *Done when:* two browsers show the same block being built and both switch to "done" at the same time.
-- [ ] **S4.4 Auto-follow scroll.** Stick to the bottom, pause when the user scrolls up, "Jump to live" button.
+- [x] **S4.4 Auto-follow scroll.** Stick to the bottom, pause when the user scrolls up, "Jump to live" button.
 - [ ] **S4.5 Card chrome + motion.** Label, style, build time, model, building shimmer, enter animation (respect `prefers-reduced-motion`).
 - [ ] **S4.5b Copy prompt.** The generator writes a readable brief to `blocks.prompt`, and the card has a "Copy prompt" button with a toast.
   *Done when:* pasting the copied prompt into a chat model produces a recognisably similar component.
