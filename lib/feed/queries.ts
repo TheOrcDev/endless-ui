@@ -1,4 +1,4 @@
-import { asc, desc, inArray } from "drizzle-orm";
+import { desc, inArray } from "drizzle-orm";
 
 import { getDb, schema } from "@/lib/db/client";
 
@@ -34,13 +34,12 @@ export function feedBlocksQuery() {
 /**
  * Q2: patch lines of blocks still being built. Patches are deleted when a
  * block finishes or fails, so this table only ever holds in-flight lines.
- * Kept deliberately narrow: every row is sent to every viewer.
+ * Kept deliberately narrow (every row goes to every viewer) and UNORDERED:
+ * ordered append-only live queries cost ~8x the bandwidth (see
+ * docs/spike-results.md). Clients sort by `seq`.
  */
 export function buildingPatchesQuery() {
-  return getDb()
-    .select({ block_id: blockPatches.block_id, seq: blockPatches.seq, line: blockPatches.line })
-    .from(blockPatches)
-    .orderBy(asc(blockPatches.block_id), asc(blockPatches.seq));
+  return getDb().select({ block_id: blockPatches.block_id, seq: blockPatches.seq, line: blockPatches.line }).from(blockPatches);
 }
 
 export type FeedBlockRow = Awaited<ReturnType<typeof feedBlocksQuery>>[number];
