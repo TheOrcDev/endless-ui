@@ -160,7 +160,7 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
             "Stack",
             { gap: "md" },
             h("Input", { label: "Name", placeholder: "Ada Lovelace" }),
-            h("Input", { label: "Email", type: "email", value: "ada@engine.dev", icon: "mail" }),
+            h("Input", { label: "Email", type: "email", value: "ada@analytical.engine", icon: "mail" }),
             h("Input", { label: "Invite code", placeholder: "Locked for now", disabled: true }),
             h("Button", { label: "Sign me up", icon: "arrow-right", iconPosition: "end", size: "lg" }),
           ),
