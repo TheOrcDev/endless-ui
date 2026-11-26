@@ -5,13 +5,11 @@ import { createContext, useContext } from "react";
 import type { PresetId, Skin, Tone } from "./schema-parts";
 
 export interface SpecimenContextValue {
-  /** Element inside the specimen frame that Radix portals render into. */
-  portalContainer: HTMLElement | null;
   /** Presets applied to every surface unless an element's skin overrides them. */
   presets: readonly PresetId[];
 }
 
-export const SpecimenContext = createContext<SpecimenContextValue>({ portalContainer: null, presets: [] });
+export const SpecimenContext = createContext<SpecimenContextValue>({ presets: [] });
 
 export const useSpecimen = () => useContext(SpecimenContext);
 

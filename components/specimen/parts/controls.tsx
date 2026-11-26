@@ -123,7 +123,7 @@ export function Input({ placeholder, label, value, icon, type, disabled, skin }:
         defaultValue={value ?? undefined}
         disabled={disabled ?? false}
         aria-label={label ? undefined : (placeholder ?? "Text field")}
-        style={{ ...s.style, padding: icon ? "0.55em 0.8em 0.55em 2.3em" : "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none", font: "inherit" }}
+        style={{ ...s.style, padding: icon ? "0.55em 0.8em 0.55em 2.3em" : "0.55em 0.8em", fontSize: "0.875em", minWidth: 220, outline: "none" }}
       />
     </span>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, ChevronDown, CircleAlert, CircleCheck, Info } from "lucide-react";
+import { Tooltip as UITooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { Accordion as RAccordion, Progress as RProgress, Tabs as RTabs } from "radix-ui";
 
 import type { PropsOf } from "@/lib/catalog/defs";
@@ -70,19 +71,18 @@ export function Progress({ value, label, showValue, skin }: PropsOf<"Progress">)
 }
 
 export function Tooltip({ trigger, content, side, skin }: PropsOf<"Tooltip">) {
+  const btn = useSurface(skin, "surface");
   const bubble = useSurface(skin, "primary");
-  const top = (side ?? "top") === "top";
-  const tip = (
-    <div {...bubble} className={`${bubble.className} sp-tooltip`} data-side={top ? "top" : "bottom"} role="tooltip">
-      {content}
-    </div>
-  );
   return (
-    <div style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", gap: "0.55em" }}>
-      {top && tip}
-      <Button label={trigger} variant="outline" size="sm" skin={skin} />
-      {!top && tip}
-    </div>
+    <UITooltip delay={150}>
+      <TooltipTrigger {...btn} className={`${btn.className} sp-select-trigger`} style={{ ...btn.style, padding: "0.375em 0.75em", fontSize: "0.8125em", fontWeight: 600 }}>
+        {trigger}
+      </TooltipTrigger>
+      <TooltipContent side={side ?? "top"} sideOffset={8} {...bubble} className={`${bubble.className} sp-tooltip`}>
+        {content}
+        <TooltipArrow className="sp-tooltip-arrow" />
+      </TooltipContent>
+    </UITooltip>
   );
 }
 

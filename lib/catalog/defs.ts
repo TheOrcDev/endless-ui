@@ -118,6 +118,8 @@ export const defs = {
   },
   Menu: {
     props: z.object({
+      trigger: label.nullish(),
+      triggerIcon: icon.nullish(),
       title: label.nullish(),
       items: z
         .array(
@@ -134,7 +136,17 @@ export const defs = {
         .max(8),
       skin,
     }),
-    description: "A dropdown menu shown OPEN (static panel) — use it to showcase the open state of a dropdown/context menu.",
+    description: "An action menu: a trigger button that opens a real popup menu (icons, shortcuts, checkable items, destructive item). Viewers click to open it.",
+  },
+  Listbox: {
+    props: z.object({
+      label: label.nullish(),
+      items: z.array(z.object({ label, icon: icon.nullish(), shortcut: z.string().max(8).nullish() })).min(2).max(8),
+      value: label.nullish(),
+      multiple: z.boolean().nullish(),
+      skin,
+    }),
+    description: "An always-visible selectable list (keyboard arrows + typeahead; Shift/Ctrl for multiple). Use it to show a menu/list in its OPEN state.",
   },
   Toggle: {
     props: z.object({ label: label.nullish(), checked: z.boolean().nullish(), disabled: z.boolean().nullish(), skin }),
@@ -183,7 +195,7 @@ export const defs = {
   },
   Tooltip: {
     props: z.object({ trigger: label, content: text, side: z.enum(["top", "bottom"]).nullish(), skin }),
-    description: "A tooltip shown OPEN next to a small trigger button (static preview).",
+    description: "A real tooltip on a small trigger button; it appears on hover or keyboard focus.",
   },
   ToastPreview: {
     props: z.object({

@@ -5,89 +5,131 @@ import { Checkbox as UICheckbox, CheckboxIndicator } from "@ui-sdk/react/checkbo
 import { Radio, RadioGroup as UIRadioGroup, RadioIndicator } from "@ui-sdk/react/radio";
 import { Slider as UISlider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
 import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
-import { Select } from "radix-ui";
+import { Listbox as UIListbox, ListboxItem, ListboxItemIndicator } from "@ui-sdk/react/listbox";
+import { Menu as UIMenu, MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
+import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
 import { useState } from "react";
 
 import type { PropsOf } from "@/lib/catalog/defs";
-import { useSpecimen, useSurface } from "@/lib/catalog/specimen-context";
+import { useSurface } from "@/lib/catalog/specimen-context";
 
 import { Icon } from "./icon";
 
 const fieldLabel: React.CSSProperties = { fontSize: "0.8125em", fontWeight: 600 };
 
 export function Dropdown({ label, placeholder, options, value, icon, disabled, skin }: PropsOf<"Dropdown">) {
-  const { portalContainer } = useSpecimen();
   const trigger = useSurface(skin, "surface");
   const panel = useSurface(skin, "surface");
-  const initial = value && options.includes(value) ? value : undefined;
-  const control = (
-    <Select.Root defaultValue={initial} disabled={disabled ?? false}>
-      <Select.Trigger
-        {...trigger}
-        className={`${trigger.className} sp-select-trigger`}
-        style={{ ...trigger.style, display: "inline-flex", alignItems: "center", justifyContent: "space-between", gap: "0.6em", minWidth: 200, padding: "0.55em 0.8em", fontSize: "0.875em", font: "inherit" }}
-      >
-        <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5em" }}>
-          {icon && <Icon name={icon} size="1em" />}
-          <Select.Value placeholder={placeholder ?? "Select…"} />
-        </span>
-        <Select.Icon style={{ display: "inline-flex", opacity: 0.7 }}>
-          <ChevronDown style={{ width: "1em", height: "1em" }} />
-        </Select.Icon>
-      </Select.Trigger>
-      <Select.Portal container={portalContainer}>
-        <Select.Content position="popper" sideOffset={6} collisionPadding={8} {...panel} className={`${panel.className} sp-menu`} style={{ ...panel.style, minWidth: "var(--radix-select-trigger-width)", padding: "0.3em", fontFamily: "var(--sp-font)", zIndex: 60 }}>
-          <Select.Viewport>
-            {options.map((o) => (
-              <Select.Item key={o} value={o} className="sp-menu-item">
-                <Select.ItemText>{o}</Select.ItemText>
-                <Select.ItemIndicator style={{ marginLeft: "auto", display: "inline-flex" }}>
-                  <Check style={{ width: "1em", height: "1em" }} />
-                </Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Viewport>
-        </Select.Content>
-      </Select.Portal>
-    </Select.Root>
-  );
-  if (!label) return control;
+  const initial = value && options.includes(value) ? value : null;
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
-      <span style={fieldLabel}>{label}</span>
-      {control}
-    </div>
+    <Select items={options} defaultValue={initial} placeholder={placeholder ?? "Select…"} disabled={disabled ?? false}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
+        {label && <SelectLabel style={fieldLabel}>{label}</SelectLabel>}
+        <SelectTrigger
+          {...trigger}
+          aria-label={label ? undefined : (placeholder ?? "Select")}
+          className={`${trigger.className} sp-select-trigger`}
+          style={{ ...trigger.style, display: "inline-flex", alignItems: "center", justifyContent: "space-between", gap: "0.6em", minWidth: 200, padding: "0.55em 0.8em", fontSize: "0.875em" }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "0.5em" }}>
+            {icon && <Icon name={icon} size="1em" />}
+            <SelectValue />
+          </span>
+          <ChevronDown style={{ width: "1em", height: "1em", opacity: 0.7 }} />
+        </SelectTrigger>
+      </div>
+      <SelectContent sideOffset={6} {...panel} className={`${panel.className} sp-menu`} style={{ ...panel.style, minWidth: "var(--anchor-width)" }}>
+        {options.map((o) => (
+          <SelectItem key={o} value={o} className="sp-menu-item">
+            <SelectItemText>{o}</SelectItemText>
+            <SelectItemIndicator style={{ marginLeft: "auto", display: "inline-flex" }}>
+              <Check style={{ width: "1em", height: "1em" }} />
+            </SelectItemIndicator>
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
-export function Menu({ title, items, skin }: PropsOf<"Menu">) {
-  const s = useSurface(skin, "surface");
-  const [checked, setChecked] = useState(() => items.map((i) => i.checked ?? false));
+export function Menu({ trigger, triggerIcon, title, items, skin }: PropsOf<"Menu">) {
+  const btn = useSurface(skin, "surface");
+  const panel = useSurface(skin, "surface");
   return (
-    <div {...s} className={`${s.className} sp-menu`} role="menu" style={{ ...s.style, minWidth: 220, padding: "0.3em", fontSize: "0.875em" }}>
-      {title && <div style={{ padding: "0.4em 0.6em", fontSize: "0.75em", fontWeight: 700, color: "var(--muted-foreground)" }}>{title}</div>}
-      {items.map((item, i) => (
-        <div key={i}>
-          {item.separatorBefore && <div className="sp-menu-sep" />}
-          <div
-            role="menuitemcheckbox"
-            aria-checked={checked[i]}
-            tabIndex={0}
-            className="sp-menu-item"
-            data-destructive={item.destructive ? "" : undefined}
-            onClick={() => item.checked != null && setChecked((c) => c.map((v, j) => (j === i ? !v : v)))}
-          >
-            {item.checked != null ? (
-              <span style={{ width: "1em", display: "inline-flex" }}>{checked[i] && <Check style={{ width: "1em", height: "1em" }} />}</span>
-            ) : (
-              item.icon && <Icon name={item.icon} size="1em" />
-            )}
-            <span>{item.label}</span>
-            {item.shortcut && <kbd className="sp-kbd">{item.shortcut}</kbd>}
-          </div>
-        </div>
-      ))}
-    </div>
+    <UIMenu>
+      <MenuTrigger {...btn} className={`${btn.className} sp-select-trigger`} style={{ ...btn.style, display: "inline-flex", alignItems: "center", gap: "0.5em", padding: "0.55em 0.9em", fontSize: "0.875em", fontWeight: 600 }}>
+        {triggerIcon && <Icon name={triggerIcon} size="1em" />}
+        {trigger ?? title ?? "Open menu"}
+        <ChevronDown style={{ width: "1em", height: "1em", opacity: 0.7 }} />
+      </MenuTrigger>
+      <MenuContent sideOffset={6} {...panel} className={`${panel.className} sp-menu`} style={{ ...panel.style, minWidth: 220 }}>
+        {(() => {
+          const rows = items.map((item, i) => {
+          const content = (
+            <>
+              {item.checked != null ? (
+                <MenuItemIndicator keepMounted style={{ width: "1em", display: "inline-flex" }}>
+                  <Check style={{ width: "1em", height: "1em" }} />
+                </MenuItemIndicator>
+              ) : (
+                item.icon && <Icon name={item.icon} size="1em" />
+              )}
+              <span>{item.label}</span>
+              {item.shortcut && <kbd className="sp-kbd">{item.shortcut}</kbd>}
+            </>
+          );
+          return (
+            <div key={i} style={{ display: "contents" }}>
+              {item.separatorBefore && <MenuSeparator className="sp-menu-sep" />}
+              {item.checked != null ? (
+                <MenuCheckboxItem value={`item-${i}`} defaultChecked={item.checked} className="sp-menu-item">
+                  {content}
+                </MenuCheckboxItem>
+              ) : (
+                <MenuItem value={`item-${i}`} className="sp-menu-item" data-destructive={item.destructive ? "" : undefined}>
+                  {content}
+                </MenuItem>
+              )}
+            </div>
+          );
+          });
+          return title ? (
+            <MenuGroup style={{ display: "contents" }}>
+              <MenuGroupLabel className="sp-menu-title">{title}</MenuGroupLabel>
+              {rows}
+            </MenuGroup>
+          ) : (
+            rows
+          );
+        })()}
+      </MenuContent>
+    </UIMenu>
+  );
+}
+
+export function Listbox({ label, items, value, multiple, skin }: PropsOf<"Listbox">) {
+  const s = useSurface(skin, "surface");
+  const labels = items.map((i) => i.label);
+  const initial = value && labels.includes(value) ? value : null;
+  const common = { "aria-label": label ?? "Options", className: `${s.className} sp-menu sp-listbox`, style: { ...s.style, minWidth: 220 } };
+  const rows = items.map((item) => (
+    <ListboxItem key={item.label} value={item.label} className="sp-menu-item">
+      {item.icon && <Icon name={item.icon} size="1em" />}
+      <span>{item.label}</span>
+      {item.shortcut && <kbd className="sp-kbd">{item.shortcut}</kbd>}
+      <ListboxItemIndicator style={{ marginLeft: item.shortcut ? "0.4em" : "auto", display: "inline-flex" }}>
+        <Check style={{ width: "1em", height: "1em" }} />
+      </ListboxItemIndicator>
+    </ListboxItem>
+  ));
+  return multiple ? (
+    <UIListbox multiple defaultValue={initial ? [initial] : []} data-tone={s["data-tone"]} {...common}>
+      {rows}
+    </UIListbox>
+  ) : (
+    <UIListbox defaultValue={initial} data-tone={s["data-tone"]} {...common}>
+      {rows}
+    </UIListbox>
   );
 }
 

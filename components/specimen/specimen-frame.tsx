@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import { FONT_SCALE } from "@/lib/fonts";
 import type { BackdropId, FontId, PresetId, Tokens } from "@/lib/catalog/schema-parts";
@@ -58,8 +58,7 @@ export interface SpecimenFrameProps {
 }
 
 export function SpecimenFrame(props: SpecimenFrameProps) {
-  const [portal, setPortal] = useState<HTMLDivElement | null>(null);
-  const ctx = useMemo(() => ({ portalContainer: portal, presets: props.presets }), [portal, props.presets]);
+  const ctx = useMemo(() => ({ presets: props.presets }), [props.presets]);
   return (
     <SpecimenContext.Provider value={ctx}>
       <div
@@ -67,7 +66,6 @@ export function SpecimenFrame(props: SpecimenFrameProps) {
         style={tokensToVars(props.tokens, props.font, props.backdropColors)}
       >
         <div className={`specimen-stage layout-${props.layout}`}>{props.children}</div>
-        <div ref={setPortal} className="specimen-portal" />
       </div>
     </SpecimenContext.Provider>
   );

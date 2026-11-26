@@ -21,7 +21,7 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
     component: "dropdown",
     style: "shadcn-minimal",
     styleLabel: "shadcn minimal",
-    prompt: "A dropdown/select specimen in a clean shadcn-like style: neutral greys, 10px radius, Geist sans. Show default, with icon, disabled, and the open menu with a shortcut column.",
+    prompt: "A dropdown/select specimen built with ui-sdk in a clean shadcn-like style: neutral greys, 10px radius, Geist sans. Show a default select, one with icon, a disabled one, an always-open listbox and an account menu with shortcuts.",
     spec: toSpec(
       h(
         "Specimen",
@@ -42,13 +42,25 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
           h(
             "Stack",
             { gap: "md" },
-            h("Label", { text: "Open" }),
-            h("Menu", {
-              title: "My Account",
+            h("Label", { text: "Open (listbox)" }),
+            h("Listbox", {
+              label: "Account actions",
+              value: "Settings",
               items: [
                 { label: "Profile", icon: "user", shortcut: "⇧⌘P" },
                 { label: "Settings", icon: "settings", shortcut: "⌘," },
                 { label: "Notifications", icon: "bell" },
+              ],
+            }),
+            h("Label", { text: "Menu" }),
+            h("Menu", {
+              trigger: "My Account",
+              triggerIcon: "user",
+              title: "My Account",
+              items: [
+                { label: "Profile", icon: "user", shortcut: "⇧⌘P" },
+                { label: "Settings", icon: "settings", shortcut: "⌘," },
+                { label: "Compact mode", checked: true },
                 { label: "Log out", icon: "arrow-right", destructive: true, separatorBefore: true },
               ],
             }),

@@ -57,10 +57,13 @@ const batch2: Node = h(
     h("Label", { text: "Dropdown" }),
     h("Dropdown", { label: "Theme", options: ["System", "Light", "Dark", "Sepia"], value: "Dark", icon: "palette" }),
     h("Dropdown", { placeholder: "Disabled", options: ["A", "B"], disabled: true }),
-    h("Label", { text: "Open menu" }),
+    h("Label", { text: "Listbox" }),
+    h("Listbox", { label: "View", value: "Grid", items: [{ label: "List", icon: "home" }, { label: "Grid", icon: "palette" }, { label: "Board", icon: "calendar" }] }),
+    h("Label", { text: "Menu" }),
     h(
       "Menu",
       {
+        trigger: "Workspace",
         title: "Workspace",
         items: [
           { label: "New file", icon: "plus", shortcut: "⌘N" },

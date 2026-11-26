@@ -27,6 +27,7 @@ export const { registry } = defineRegistry(catalog, {
     Input: ({ props }) => <C.Input {...props} />,
     Dropdown: ({ props }) => <I.Dropdown {...props} />,
     Menu: ({ props }) => <I.Menu {...props} />,
+    Listbox: ({ props }) => <I.Listbox {...props} />,
     Toggle: ({ props }) => <I.Toggle {...props} />,
     Checkbox: ({ props }) => <I.Checkbox {...props} />,
     RadioGroup: ({ props }) => <I.RadioGroup {...props} />,

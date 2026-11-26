@@ -36,8 +36,6 @@
   justify-items: center;
 }
 
-.specimen-portal { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
-.specimen-portal > * { pointer-events: auto; }
 
 /* ---- Surfaces ---------------------------------------------------------- */
 
@@ -279,13 +277,20 @@
 .specimen .btn-group-attached > .sf.fx-pixel-border:not(:first-child) { margin-left: 0; }
 
 /* ---- Menus & selects ---------------------------------------------------- */
-.specimen-portal .sf, .specimen-portal .sp-menu-item { font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif; }
 .sp-menu { display: flex; flex-direction: column; color: var(--foreground); font-size: 0.875em; }
+/* UI SDK popups (Select/Menu content) live in the top layer but stay in the
+   specimen's DOM, so they inherit its CSS variables and font. */
+.specimen .sf.sp-menu[data-slot$="-content"] { margin: 0; transition: opacity 120ms ease, scale 120ms ease; transform-origin: var(--transform-origin); }
+.specimen .sf.sp-menu[data-starting-style], .specimen .sf.sp-menu[data-ending-style] { opacity: 0; scale: 0.97; }
 .sp-menu-item {
   display: flex; align-items: center; gap: 0.6em;
   padding: 0.45em 0.6em; border-radius: calc(var(--radius) * 0.6);
   cursor: pointer; outline: none; user-select: none;
 }
+.sp-menu-title { padding: 0.4em 0.6em; font-size: 0.75em; font-weight: 700; color: var(--muted-foreground); }
+.sp-listbox { padding: 0.3em; outline: none; }
+.sp-listbox:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sp-listbox .sp-menu-item[data-selected] { background: color-mix(in oklab, var(--primary) 26%, transparent); font-weight: 600; }
 .sp-menu-item:hover, .sp-menu-item[data-highlighted], .sp-menu-item:focus-visible {
   background: color-mix(in oklab, var(--primary) 18%, transparent);
 }
@@ -371,10 +376,11 @@
 
 /* ---- Tooltip ------------------------------------------------------------ */
 .specimen .sf.sp-tooltip { position: relative; padding: 0.4em 0.7em; font-size: 0.75em; font-weight: 600; max-width: 220px; text-align: center; border-color: transparent; border-radius: calc(var(--radius) * 0.7); }
-.sp-tooltip::after { content: ""; position: absolute; left: 50%; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); }
-.sp-tooltip[data-side="top"]::after { bottom: -4px; }
-.sp-tooltip[data-side="bottom"]::after { top: -4px; }
-.specimen .sf.sp-tooltip[class*="fx-pixel"]::after { border-radius: 0; }
+.sp-tooltip-arrow { width: 8px; height: 8px; background: var(--fx-bg); rotate: 45deg; }
+.sp-tooltip[data-side="top"] .sp-tooltip-arrow { bottom: -4px; }
+.sp-tooltip[data-side="bottom"] .sp-tooltip-arrow { top: -4px; }
+.specimen .sf.sp-tooltip { transition: opacity 120ms ease, translate 120ms ease; }
+.specimen .sf.sp-tooltip[data-starting-style], .specimen .sf.sp-tooltip[data-ending-style] { opacity: 0; translate: 0 3px; }
 
 /* ---- Stepper ------------------------------------------------------------ */
 .sp-stepper { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; gap: 0; width: 100%; max-width: 520px; }
@@ -436,3 +442,4 @@
 
 .specimen .sf[class*="fx-pixel"] .sp-cal-day, .specimen .sf[class*="fx-pixel"] .sp-segment, .specimen .sf[class*="fx-pixel"] .sp-swatch,
 .specimen .sf.fx-bevel-3d .sp-cal-day, .specimen .sf.fx-bevel-3d .sp-segment { border-radius: 0; }
+.specimen button, .specimen input, .specimen textarea, .specimen select { font-family: inherit; letter-spacing: inherit; }
