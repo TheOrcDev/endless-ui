@@ -93,6 +93,26 @@ COMPONENTS (props; "?" = optional)
   A star/heart rating control. Viewers can click to rate.
 - SegmentedControl { options: string≤30[] (2–5), value?: string≤30, skin?: Skin }
   A segmented single-choice control (like iOS). Viewers can switch segments.
+- Combobox { label?: string≤30, placeholder?: string≤80, options: string≤30[] (2–10), value?: string≤30[] (0–5), multiple?: boolean, skin?: Skin }
+  A searchable combobox. With multiple=true it shows removable chips for each \`value\`. Viewers can type to filter and pick.
+- Command { placeholder?: string≤80, items: { label: string≤30, icon?: Icon, shortcut?: string≤8, group?: string≤30 }[] (2–8), skin?: Skin }
+  An inline command palette (search field + filtered, grouped, keyboard-navigable commands with shortcuts).
+- NumberInput { label?: string≤30, value?: number -9999–9999, min?: number -9999–9999, max?: number -9999–9999, step?: number 0.01–1000, unit?: string≤8, skin?: Skin }
+  A numeric stepper with − / + buttons; arrow keys, Shift for big steps, and drag-to-scrub on the label.
+- TokenInput { label?: string≤30, parts: { text: string≤60 } | { token: string≤30, kind: "file"|"mention" }[] (1–8), skin?: Skin }
+  A rich prompt editor mixing text with atomic tokens (files, @mentions). Viewers can type and delete tokens.
+- Tree { label?: string≤30, items: { label: string≤30, icon?: Icon, children?: { label: string≤30, icon?: Icon }[] (0–6) }[] (1–6), expanded?: string≤30[] (0–6), skin?: Skin }
+  A file/folder tree with expandable branches and keyboard navigation. \`expanded\` lists branch labels open initially.
+- Toolbar { label?: string≤30, items: { label?: string≤30, icon?: Icon, toggle?: boolean, pressed?: boolean, separatorBefore?: boolean }[] (2–10), skin?: Skin }
+  A toolbar of icon/text buttons, some toggleable (toggle=true, pressed=initial state), with separators; one Tab stop, arrow keys move.
+- DatePicker { label?: string≤30, value?: string /^\\d{4}-\\d{2}-\\d{2}$/, skin?: Skin }
+  A typeable date field with a calendar popup. \`value\` is an ISO date like 2026-07-04.
+- TimeInput { label?: string≤30, value?: string /^\\d{2}:\\d{2}$/, hourCycle?: 12 | 24, skin?: Skin }
+  A segmented time field (type or arrow each part). \`value\` like 09:30.
+- Pagination { pageCount: int 2–50, page?: int 1–50, skin?: Skin }
+  Page navigation with previous/next, page numbers and ellipses.
+- Resizable { panels: { label: string≤30, size?: number 10–90 }[] (2–3), orientation?: "horizontal"|"vertical", skin?: Skin }
+  Panels separated by draggable handles (pointer or arrow keys) — like an editor layout.
 
 EXAMPLE (glassmorphism toggles):
 {"op":"add","path":"/root","value":"specimen"}

@@ -2,6 +2,7 @@
 
 import { defineRegistry } from "@json-render/react";
 
+import * as A from "@/components/specimen/parts/advanced";
 import * as C from "@/components/specimen/parts/controls";
 import * as D from "@/components/specimen/parts/display";
 import * as I from "@/components/specimen/parts/inputs";
@@ -44,5 +45,15 @@ export const { registry } = defineRegistry(catalog, {
     OtpInput: ({ props }) => <P.OtpInput {...props} />,
     Rating: ({ props }) => <P.Rating {...props} />,
     SegmentedControl: ({ props }) => <P.SegmentedControl {...props} />,
+    Combobox: ({ props }) => <A.Combobox {...props} />,
+    Command: ({ props }) => <A.Command {...props} />,
+    NumberInput: ({ props }) => <A.NumberInput {...props} />,
+    TokenInput: ({ props }) => <A.TokenInput {...props} />,
+    Tree: ({ props }) => <A.Tree {...props} />,
+    Toolbar: ({ props }) => <A.Toolbar {...props} />,
+    DatePicker: ({ props }) => <A.DatePicker {...props} />,
+    TimeInput: ({ props }) => <A.TimeInput {...props} />,
+    Pagination: ({ props }) => <A.Pagination {...props} />,
+    Resizable: ({ props }) => <A.Resizable {...props} />,
   },
 });

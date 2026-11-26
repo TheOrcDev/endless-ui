@@ -258,6 +258,87 @@ export const defs = {
     props: z.object({ options: z.array(label).min(2).max(5), value: label.nullish(), skin }),
     description: "A segmented single-choice control (like iOS). Viewers can switch segments.",
   },
+
+  // ---- UI SDK power components ------------------------------------------
+  Combobox: {
+    props: z.object({
+      label: label.nullish(),
+      placeholder: text.nullish(),
+      options: z.array(label).min(2).max(10),
+      value: z.array(label).max(5).nullish(),
+      multiple: z.boolean().nullish(),
+      skin,
+    }),
+    description: "A searchable combobox. With multiple=true it shows removable chips for each `value`. Viewers can type to filter and pick.",
+  },
+  Command: {
+    props: z.object({
+      placeholder: text.nullish(),
+      items: z.array(z.object({ label, icon: icon.nullish(), shortcut: z.string().max(8).nullish(), group: label.nullish() })).min(2).max(8),
+      skin,
+    }),
+    description: "An inline command palette (search field + filtered, grouped, keyboard-navigable commands with shortcuts).",
+  },
+  NumberInput: {
+    props: z.object({
+      label: label.nullish(),
+      value: z.number().min(-9999).max(9999).nullish(),
+      min: z.number().min(-9999).max(9999).nullish(),
+      max: z.number().min(-9999).max(9999).nullish(),
+      step: z.number().min(0.01).max(1000).nullish(),
+      unit: z.string().max(8).nullish(),
+      skin,
+    }),
+    description: "A numeric stepper with − / + buttons; arrow keys, Shift for big steps, and drag-to-scrub on the label.",
+  },
+  TokenInput: {
+    props: z.object({
+      label: label.nullish(),
+      parts: z.array(z.union([z.object({ text: z.string().min(1).max(60) }), z.object({ token: label, kind: z.enum(["file", "mention"]) })])).min(1).max(8),
+      skin,
+    }),
+    description: "A rich prompt editor mixing text with atomic tokens (files, @mentions). Viewers can type and delete tokens.",
+  },
+  Tree: {
+    props: z.object({
+      label: label.nullish(),
+      items: z.array(z.object({ label, icon: icon.nullish(), children: z.array(z.object({ label, icon: icon.nullish() })).max(6).nullish() })).min(1).max(6),
+      expanded: z.array(label).max(6).nullish(),
+      skin,
+    }),
+    description: "A file/folder tree with expandable branches and keyboard navigation. `expanded` lists branch labels open initially.",
+  },
+  Toolbar: {
+    props: z.object({
+      label: label.nullish(),
+      items: z
+        .array(z.object({ label: label.nullish(), icon: icon.nullish(), toggle: z.boolean().nullish(), pressed: z.boolean().nullish(), separatorBefore: z.boolean().nullish() }))
+        .min(2)
+        .max(10),
+      skin,
+    }),
+    description: "A toolbar of icon/text buttons, some toggleable (toggle=true, pressed=initial state), with separators; one Tab stop, arrow keys move.",
+  },
+  DatePicker: {
+    props: z.object({ label: label.nullish(), value: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(), skin }),
+    description: "A typeable date field with a calendar popup. `value` is an ISO date like 2026-07-04.",
+  },
+  TimeInput: {
+    props: z.object({ label: label.nullish(), value: z.string().regex(/^\d{2}:\d{2}$/).nullish(), hourCycle: z.union([z.literal(12), z.literal(24)]).nullish(), skin }),
+    description: "A segmented time field (type or arrow each part). `value` like 09:30.",
+  },
+  Pagination: {
+    props: z.object({ pageCount: z.number().int().min(2).max(50), page: z.number().int().min(1).max(50).nullish(), skin }),
+    description: "Page navigation with previous/next, page numbers and ellipses.",
+  },
+  Resizable: {
+    props: z.object({
+      panels: z.array(z.object({ label, size: z.number().min(10).max(90).nullish() })).min(2).max(3),
+      orientation: z.enum(["horizontal", "vertical"]).nullish(),
+      skin,
+    }),
+    description: "Panels separated by draggable handles (pointer or arrow keys) — like an editor layout.",
+  },
 } as const;
 
 export type Defs = typeof defs;

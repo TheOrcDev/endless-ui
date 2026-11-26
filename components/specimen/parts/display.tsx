@@ -158,7 +158,9 @@ export function ModalPreview({ title, description, confirmLabel, cancelLabel, de
 }
 
 export function Stepper({ steps, current, skin }: PropsOf<"Stepper">) {
-  const dot = useSurface(skin, "surface");
+  // State-driven surface: CSS sets --fx-bg per step state, so no inline tone vars.
+  const { className, "data-tone": tone } = useSurface(skin, "surface");
+  const dot = { className, "data-tone": tone };
   const cur = Math.min(current, steps.length - 1);
   return (
     <ol className="sp-stepper">

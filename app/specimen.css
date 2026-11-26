@@ -339,6 +339,89 @@
 .sp-slider-range { position: absolute; height: 100%; left: var(--slider-indicator-start); width: var(--slider-indicator-size); background: var(--primary); }
 .specimen .sf.sp-slider-thumb { position: absolute; top: 50%; left: var(--slider-thumb-position); translate: -50% -50%; display: block; width: 1.25em; height: 1.25em; border-radius: 999px; --fx-bg: var(--background); border-color: var(--primary); border-width: max(2px, var(--sp-border-width)); cursor: grab; }
 
+/* ---- UI SDK power components ----------------------------------------- */
+.sp-icon-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0.3em; border-radius: calc(var(--radius) * 0.6); color: var(--muted-foreground); }
+.sp-icon-btn:hover { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 8%, transparent); }
+.sp-icon-btn:focus-visible { outline: 2px solid var(--ring); }
+.sp-icon-btn[data-disabled] { opacity: 0.4; cursor: not-allowed; }
+.specimen .sf.sp-combo-box { display: flex; align-items: center; gap: 0.4em; padding: 0.35em 0.4em 0.35em 0.7em; min-height: 2.5em; box-sizing: border-box; }
+.sp-combo-input { all: unset; flex: 1; min-width: 4em; font-size: 0.875em; padding: 0.15em 0; }
+.sp-combo-input::placeholder { color: var(--muted-foreground); }
+.sp-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em; flex: 1; }
+.specimen .sf.sp-chip { display: inline-flex; align-items: center; gap: 0.25em; padding: 0.1em 0.3em 0.1em 0.55em; font-size: 0.75em; font-weight: 600; border-radius: calc(var(--radius) * 0.6); }
+.specimen .sf.sp-chip[data-highlighted] { border-color: var(--primary); }
+.sp-chip-x { all: unset; cursor: pointer; display: inline-flex; padding: 0.1em; border-radius: 4px; opacity: 0.7; }
+.sp-chip-x:hover { opacity: 1; background: color-mix(in oklab, var(--foreground) 12%, transparent); }
+.sp-menu-empty { padding: 0.6em; font-size: 0.8125em; color: var(--muted-foreground); }
+
+.specimen .sp-command { display: flex; flex-direction: column; width: 340px; padding: 0; overflow: hidden; }
+.sp-command-search { display: flex; align-items: center; gap: 0.5em; padding: 0.7em 0.9em; border-bottom: var(--sp-border-width) solid var(--border); }
+.sp-command-list { display: flex; flex-direction: column; padding: 0.3em; max-height: 260px; overflow: auto; font-size: 0.875em; }
+.sp-command-group { display: flex; flex-direction: column; }
+.sp-command .sp-menu-item[data-highlighted] { background: color-mix(in oklab, var(--primary) 18%, transparent); }
+
+.sp-number-root { display: flex; flex-direction: column; gap: 0.4em; }
+.sp-scrub { cursor: ew-resize; user-select: none; width: fit-content; }
+.specimen .sf.sp-number { display: inline-flex; align-items: center; gap: 0.2em; padding: 0.25em; width: 180px; box-sizing: border-box; }
+.sp-number-input { all: unset; flex: 1; min-width: 0; text-align: center; font-size: 0.95em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sp-number-unit { font-size: 0.75em; color: var(--muted-foreground); margin-right: 0.2em; }
+
+.specimen .sf.sp-token-editor { display: block; min-height: 4.5em; padding: 0.7em 0.8em; font-size: 0.875em; line-height: 1.7; outline: none; white-space: pre-wrap; }
+.specimen .sf.sp-token-editor:focus-within { border-color: var(--primary); }
+.sp-token-editor [data-token-type] { display: inline-flex; align-items: center; padding: 0 0.4em; margin: 0 0.1em; border-radius: calc(var(--radius) * 0.5); font-weight: 600; font-size: 0.9em; background: color-mix(in oklab, var(--primary) 20%, transparent); color: var(--foreground); }
+.sp-token-editor [data-token-type="mention"] { background: color-mix(in oklab, var(--accent) 28%, transparent); }
+
+.specimen .sp-tree { width: 260px; padding: 0.4em; font-size: 0.875em; list-style: none; margin: 0; }
+.sp-tree-item { list-style: none; }
+.sp-tree-group { list-style: none; margin: 0; padding-left: 1.1em; }
+.sp-tree-label { display: flex; align-items: center; gap: 0.45em; padding: 0.35em 0.5em; border-radius: calc(var(--radius) * 0.6); cursor: pointer; outline: none; }
+.sp-tree-label:hover { background: color-mix(in oklab, var(--foreground) 7%, transparent); }
+.sp-tree-item[data-selected] > .sp-tree-label { background: color-mix(in oklab, var(--primary) 22%, transparent); font-weight: 600; }
+.sp-tree-label:focus-visible { outline: 2px solid var(--ring); }
+.sp-tree-chevron { display: inline-flex; transition: rotate 150ms ease; }
+.sp-tree-item[data-expanded] > .sp-tree-label .sp-tree-chevron { rotate: 90deg; }
+
+.specimen .sp-toolbar { display: inline-flex; align-items: center; gap: 0.15em; padding: 0.25em; }
+.sp-tool { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4em; padding: 0.4em 0.55em; font-size: 0.8125em; font-weight: 600; border-radius: calc(var(--radius) * 0.6); color: var(--foreground); }
+.sp-tool:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.sp-tool[data-pressed] { background: var(--primary); color: var(--primary-foreground); }
+.sp-tool:focus-visible { outline: 2px solid var(--ring); }
+.sp-toolbar-sep { width: var(--sp-border-width); min-width: 1px; align-self: stretch; margin: 0.2em 0.25em; background: var(--border); }
+
+.specimen .sf.sp-datepicker-panel { padding: 0.7em; }
+.sp-datepicker-panel table { border-spacing: 0 0.15em; }
+.sp-datepicker-panel [data-slot="calendar-day"] { cursor: pointer; text-align: center; height: 2em; min-width: 2.1em; border-radius: calc(var(--radius) * 0.6); font-size: 0.8125em; }
+.sp-datepicker-panel [data-slot="calendar-day"]:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+.sp-datepicker-panel [data-slot="calendar-day"][data-selected] { background: var(--primary); color: var(--primary-foreground); font-weight: 700; }
+.sp-datepicker-panel [data-slot="calendar-day"][data-outside] { opacity: 0.35; }
+.sp-datepicker-panel [data-slot="calendar-weekday"] { font-size: 0.6875em; color: var(--muted-foreground); padding: 0.3em 0; }
+.sp-datepicker-panel button { all: unset; cursor: pointer; padding: 0.25em 0.45em; border-radius: calc(var(--radius) * 0.6); }
+.sp-datepicker-panel button:hover { background: color-mix(in oklab, var(--foreground) 9%, transparent); }
+
+.specimen .sf.sp-time { display: inline-flex; align-items: center; gap: 0.1em; padding: 0.55em 0.8em; font-size: 0.95em; font-variant-numeric: tabular-nums; width: fit-content; }
+.sp-time [data-slot$="segment"] { padding: 0 0.12em; border-radius: 4px; outline: none; }
+.sp-time [data-slot$="segment"]:focus { background: var(--primary); color: var(--primary-foreground); }
+.sp-time [data-slot$="segment"][data-placeholder] { color: var(--muted-foreground); }
+
+.sp-pagination-list { display: flex; align-items: center; gap: 0.3em; list-style: none; margin: 0; padding: 0; }
+.specimen .sf.sp-page { all: unset; --fx-bg: var(--card); --fx-fg: var(--foreground); box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 2.1em; height: 2.1em; padding: 0 0.4em; font-size: 0.8125em; font-weight: 600; background-color: var(--fx-bg); color: var(--fx-fg); border: var(--sp-border-width) solid var(--border); border-radius: var(--radius); box-shadow: var(--fx-sh-edge, 0 0 #0000), var(--fx-sh-drop, 0 0 #0000), var(--fx-sh-inner, 0 0 #0000), var(--fx-sh-glow, 0 0 #0000); }
+.specimen .sf.sp-page[data-current] { --fx-bg: var(--primary); --fx-fg: var(--primary-foreground); border-color: var(--primary); }
+.specimen .sf.sp-page[data-disabled] { opacity: 0.4; cursor: not-allowed; }
+.specimen .sf.sp-page:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sp-page-ellipsis { padding: 0 0.3em; color: var(--muted-foreground); }
+
+.specimen .sp-resizable { display: flex; width: 420px; height: 150px; padding: 0; overflow: hidden; }
+.specimen .sp-resizable[data-orientation="vertical"] { flex-direction: column; width: 300px; height: 220px; }
+.sp-panel { display: flex; align-items: center; justify-content: center; overflow: hidden; min-width: 0; min-height: 0; }
+.sp-panel-label { font-size: 0.8125em; font-weight: 600; color: var(--muted-foreground); }
+.sp-panel + .sp-handle + .sp-panel, .sp-panel:nth-child(odd) { background: transparent; }
+.sp-panel:first-child { background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.sp-handle { position: relative; flex: 0 0 auto; width: max(2px, var(--sp-border-width)); background: var(--border); cursor: col-resize; outline: none; transition: background 120ms ease; }
+.sp-handle::after { content: ""; position: absolute; inset: 0 -5px; }
+.sp-resizable[data-orientation="vertical"] .sp-handle { width: auto; height: max(2px, var(--sp-border-width)); cursor: row-resize; }
+.sp-resizable[data-orientation="vertical"] .sp-handle::after { inset: -5px 0; }
+.sp-handle:hover, .sp-handle[data-dragging], .sp-handle:focus-visible { background: var(--primary); }
+
 /* ---- Shape overrides (keep last: square presets beat component shapes) ---- */
 .specimen .sf[class*="fx-pixel"],
 .specimen .sf.fx-bevel-3d { border-radius: 0; }
@@ -473,3 +556,5 @@
 .sp-backdrop[data-starting-style], .sp-backdrop[data-ending-style] { opacity: 0; }
 .specimen .sf.sp-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 2rem); max-width: calc(100vw - 2rem); font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif; transition: opacity 150ms ease, scale 150ms ease; }
 .specimen .sf.sp-dialog[data-starting-style], .specimen .sf.sp-dialog[data-ending-style] { opacity: 0; scale: 0.96; }
+.specimen .sf[class*="fx-pixel"] .sp-tool, .specimen .sf[class*="fx-pixel"] .sp-tree-label, .specimen .sf[class*="fx-pixel"].sp-chip,
+.specimen .sf[class*="fx-pixel"].sp-page, .specimen .sf.fx-bevel-3d .sp-tool, .specimen .sf.fx-bevel-3d.sp-page { border-radius: 0; }

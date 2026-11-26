@@ -131,9 +131,70 @@ const pickers: Node = h(
   ),
 );
 
+const power: Node = h(
+  "Stack",
+  { gap: "lg", align: "center" },
+  h(
+    "Row",
+    { gap: "lg", justify: "center", align: "start" },
+    h("Combobox", { label: "Stack", multiple: true, options: ["Next.js", "Astro", "Remix", "SvelteKit", "Nuxt", "Qwik"], value: ["Next.js", "Astro"], placeholder: "Add a framework…" }),
+    h("Combobox", { label: "Country", options: ["Iceland", "Japan", "Kenya", "Peru", "Portugal"], placeholder: "Search countries…" }),
+  ),
+  h(
+    "Row",
+    { gap: "lg", justify: "center", align: "start" },
+    h("Command", {
+      placeholder: "What do you need?",
+      items: [
+        { label: "New specimen", icon: "plus", shortcut: "⌘N", group: "Create" },
+        { label: "Remix style", icon: "sparkles", shortcut: "⌘R", group: "Create" },
+        { label: "Search styles", icon: "search", shortcut: "⌘K", group: "Find" },
+        { label: "Settings", icon: "settings", group: "Find" },
+      ],
+    }),
+    h(
+      "Stack",
+      { gap: "md" },
+      h("NumberInput", { label: "Quantity", value: 3, min: 0, max: 99 }),
+      h("DatePicker", { label: "Ship date", value: "2026-12-04" }),
+      h("TimeInput", { label: "Pickup", value: "09:30" }),
+    ),
+  ),
+  h(
+    "Row",
+    { gap: "lg", justify: "center", align: "start" },
+    h("Tree", {
+      label: "Project",
+      items: [
+        { label: "app", children: [{ label: "page.tsx" }, { label: "layout.tsx" }] },
+        { label: "components", children: [{ label: "feed.tsx" }] },
+        { label: "README.md" },
+      ],
+      expanded: ["app"],
+    }),
+    h(
+      "Stack",
+      { gap: "md" },
+      h("Toolbar", {
+        label: "Formatting",
+        items: [
+          { icon: "pencil", toggle: true, pressed: true },
+          { icon: "star", toggle: true },
+          { icon: "heart", toggle: true },
+          { label: "Undo", separatorBefore: true },
+          { label: "Redo" },
+        ],
+      }),
+      h("TokenInput", { label: "Prompt", parts: [{ text: "Restyle " }, { token: "feed.tsx", kind: "file" }, { text: " like " }, { token: "ada", kind: "mention" }, { text: " asked" }] }),
+      h("Pagination", { pageCount: 12, page: 5 }),
+    ),
+  ),
+  h("Resizable", { panels: [{ label: "Files", size: 30 }, { label: "Editor" }, { label: "Preview", size: 25 }] }),
+);
+
 function themed(tree: Node): Spec[] {
   return Object.values(THEMES).map((t) => toSpec(h("Specimen", { tokens: t.tokens, font: t.font, presets: t.presets }, tree)));
 }
 
-export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2), batch3: themed(batch3), pickers: themed(pickers) };
+export const componentDemos = { batch1: themed(batch1), batch2: themed(batch2), batch3: themed(batch3), pickers: themed(pickers), power: themed(power) };
 export { THEMES as COMPONENT_DEMO_THEMES, themed };

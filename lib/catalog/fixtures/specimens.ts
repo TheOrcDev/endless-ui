@@ -344,4 +344,50 @@ export const FIXTURE_SPECIMENS: FixtureSpecimen[] = [
       ),
     ),
   },
+  {
+    component: "command",
+    style: "cyberpunk-neon",
+    styleLabel: "Cyberpunk neon",
+    prompt: "An inline command palette built with ui-sdk in a cyberpunk-neon style: black, acid-yellow and cyan neon outlines with glow, mono type. Two groups of commands with icons and shortcuts, and a toolbar above it.",
+    spec: toSpec(
+      h(
+        "Specimen",
+        { tokens: { background: "#05050a", foreground: "#e7faff", primary: "#f5ff00", primaryForeground: "#05050a", accent: "#22d3ee", radius: 4, borderWidth: 1 }, font: "mono", backdrop: "grid", backdropColors: ["#22d3ee"], presets: ["neon-glow"] },
+        h(
+          "Stack",
+          { gap: "md", align: "center" },
+          h("Toolbar", { label: "Mode", items: [{ icon: "zap", toggle: true, pressed: true }, { icon: "lock", toggle: true }, { icon: "rocket", toggle: true }, { label: "Jack in", separatorBefore: true }] }),
+          h("Command", {
+            placeholder: "> run a protocol…",
+            items: [
+              { label: "Breach firewall", icon: "zap", shortcut: "⌘B", group: "Netrun" },
+              { label: "Spoof identity", icon: "user", shortcut: "⌘I", group: "Netrun" },
+              { label: "Encrypt channel", icon: "lock", group: "Netrun" },
+              { label: "Call a cab", icon: "rocket", shortcut: "⌘T", group: "Street" },
+              { label: "Play synth radio", icon: "music", group: "Street" },
+            ],
+          }),
+        ),
+      ),
+    ),
+  },
+  {
+    component: "combobox",
+    style: "swiss",
+    styleLabel: "Swiss / International",
+    prompt: "A tag-picking combobox built with ui-sdk in a Swiss International style: white, black and Swiss red, strict grid, outlined surfaces, bold sans. A multi-select with chips, a single searchable select and a numeric stepper.",
+    spec: toSpec(
+      h(
+        "Specimen",
+        { tokens: { background: "#ffffff", foreground: "#111111", primary: "#e30613", primaryForeground: "#ffffff", surface: "#ffffff", border: "#111111", radius: 0, borderWidth: 2, spacing: "airy" }, font: "geometric", backdrop: "grid", backdropColors: ["#e5e5e5"], presets: ["outline-only"] },
+        h(
+          "Stack",
+          { gap: "lg", align: "start" },
+          h("Heading", { text: "Typeface Index", level: 1 }),
+          h("Combobox", { label: "Families", multiple: true, options: ["Helvetica", "Univers", "Akzidenz", "Frutiger", "Neue Haas", "Grotesk"], value: ["Helvetica", "Akzidenz"], placeholder: "Add a family…" }),
+          h("Row", { gap: "lg", align: "end" }, h("Combobox", { label: "Foundry", options: ["Linotype", "Haas", "Berthold", "Stempel"], placeholder: "Search foundries…" }), h("NumberInput", { label: "Point size", value: 48, min: 6, max: 144, step: 2, unit: "pt" })),
+        ),
+      ),
+    ),
+  },
 ];
