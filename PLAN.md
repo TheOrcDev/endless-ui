@@ -302,9 +302,9 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 
 ### M0: Foundations
 
-- [ ] **S0.1 Scaffold the app.** Next.js 16 + TS + Tailwind + ESLint, `shadcn init`, empty page saying "Endless UI".
+- [x] **S0.1 Scaffold the app.** Next.js 16 + TS + Tailwind + ESLint, `shadcn init`, empty page saying "Endless UI".
   *Done when:* `pnpm dev` works and it's deployed to Vercel (preview URL).
-- [ ] **S0.2 Neon project.** New project, Postgres 18, `aws-us-east-1`, Realtime enabled (this permanently sets `wal_level=logical`
+- [x] **S0.2 Neon project.** New project, Postgres 18, `aws-us-east-1`, Realtime enabled (this permanently sets `wal_level=logical`
   and is fine on a fresh project), connected to Vercel through the Neon integration, AI Gateway credential created.
   *Done when:* `vercel env pull` / `neon env pull` fill `.env.local`, and the Vercel project region is `iad1`.
 - [ ] **S0.3 Drizzle + schema.** Drizzle config, schema from §4, first migration, seed the `generator` row.
