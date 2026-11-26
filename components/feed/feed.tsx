@@ -27,8 +27,12 @@ export function Feed(props: FeedProps) {
   const [patchesQuery] = useState(props.patchesQuery);
   const renewBlocks = useCallback(() => renewQuery<FeedBlockRow>("blocks"), []);
   const renewPatches = useCallback(() => renewQuery<BuildingPatchRow>("patches"), []);
-  const blocks = useLiveQuery(blocksQuery, { initialData: props.initialBlocks, refreshQuery: renewBlocks });
-  const patches = useLiveQuery(patchesQuery, { initialData: props.initialPatches, refreshQuery: renewPatches });
+  const liveBlocks = useLiveQuery(blocksQuery, { initialData: props.initialBlocks, refreshQuery: renewBlocks });
+  const livePatches = useLiveQuery(patchesQuery, { initialData: props.initialPatches, refreshQuery: renewPatches });
+  // If Realtime can't get live, fall back to polling the cached /api/feed.
+  const polled = usePollingFallback(liveBlocks.status, liveBlocks.data ?? props.initialBlocks);
+  const blocks = polled ? { status: "polling", data: polled.blocks } : liveBlocks;
+  const patches = polled ? { data: polled.patches } : livePatches;
   // Patch lines arrive unordered (cheaper live query); group by block, sort by seq.
   const partials = useMemo(() => {
     const byBlock = new Map<number, BuildingPatchRow[]>();
@@ -100,4 +104,55 @@ function useIdle(signal: string, building: boolean, afterMs = 20_000) {
     return () => window.clearTimeout(t);
   }, [signal, building, afterMs]);
   return !building && quietSignal === signal;
+}
+
+interface Polled {
+  blocks: FeedBlockRow[];
+  patches: BuildingPatchRow[];
+}
+
+/** Poll /api/feed every 3 s while Realtime isn't live (after a 5 s grace period). */
+function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Polled | null {
+  const [down, setDown] = useState(false);
+  const [polled, setPolled] = useState<Polled | null>(null);
+  const live = status === "live";
+
+  useEffect(() => {
+    if (live) return;
+    const t = window.setTimeout(() => setDown(true), status === "error" ? 0 : 5_000);
+    return () => window.clearTimeout(t);
+  }, [live, status]);
+
+  useEffect(() => {
+    if (!down || live) return;
+    let stop = false;
+    let rows = new Map<number, FeedBlockRow>((polled?.blocks ?? seed).map((b) => [b.id, b]));
+    const tick = async () => {
+      const building = [...rows.values()].filter((b) => b.status === "building").map((b) => b.id);
+      const since = building.length ? Math.min(...building) : Math.max(0, ...rows.keys()) + 1;
+      try {
+        const res = await fetch(`/api/feed?since=${since}`);
+        if (res.ok) {
+          const data = (await res.json()) as Polled;
+          rows = new Map(rows);
+          for (const b of data.blocks) rows.set(b.id, b);
+          const window_ = [...rows.values()].sort((a, b) => b.id - a.id).slice(0, 40);
+          rows = new Map(window_.map((b) => [b.id, b]));
+          if (!stop) setPolled({ blocks: window_, patches: data.patches });
+        }
+      } catch {
+        // keep trying
+      }
+      if (!stop) timer = window.setTimeout(tick, 3_000);
+    };
+    let timer = window.setTimeout(tick, 0);
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+    };
+    // polled/seed are read once to seed the loop; the loop keeps its own state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [down, live]);
+
+  return down && !live ? polled : null;
 }

@@ -401,7 +401,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
   *Done when:* pasting the copied prompt into a chat model produces a recognisably similar component.
 - [x] **S4.6 Header + viewer count.** Live dot and "N watching" from the heartbeat response.
 - [x] **S4.7 Idle and empty states.** "Waking up the generator…" when nothing is building and the last block is older than 20 s.
-- [ ] **S4.8 Polling fallback.** `/api/feed?after=` + client fallback when Realtime fails.
+- [x] **S4.8 Polling fallback.** `/api/feed?after=` + client fallback when Realtime fails.
   *Done when:* with Realtime blocked in DevTools, the feed still updates within about 3 s.
 
 ### M5: Hardening and launch
