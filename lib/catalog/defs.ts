@@ -206,7 +206,7 @@ export const defs = {
       tone: z.enum(["default", "success", "danger"]).nullish(),
       skin,
     }),
-    description: "A toast/notification card (static preview, rendered in place).",
+    description: "A toast/notification card shown in place; its action (or a Show toast link) fires the same toast for real.",
   },
   ModalPreview: {
     props: z.object({

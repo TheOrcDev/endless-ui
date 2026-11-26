@@ -51,7 +51,19 @@ export function Feed(props: FeedProps) {
         const partial = partials.get(b.id);
         const spec = building ? (partial && partial.root ? partial : null) : (b.spec as Spec);
         // Same key while building and when done, so the card never remounts.
-        return <SpecimenCard key={b.id} id={b.id} component={b.component} styleLabel={b.style_label ?? b.style} spec={spec} building={building} />;
+        return (
+          <SpecimenCard
+            key={b.id}
+            id={b.id}
+            component={b.component}
+            styleLabel={b.style_label ?? b.style}
+            spec={spec}
+            building={building}
+            prompt={b.prompt}
+            model={b.model}
+            buildMs={b.build_ms}
+          />
+        );
       })}
       {!following && (
         <button type="button" onClick={jumpToLive} className="jump-to-live">

@@ -5,6 +5,7 @@ import { Accordion as UIAccordion, AccordionHeader, AccordionItem, AccordionPane
 import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
 import { Progress as UIProgress, ProgressIndicator, ProgressTrack } from "@ui-sdk/react/progress";
 import { Tabs as UITabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { toast as uiToast } from "@ui-sdk/react/toast";
 import { Tooltip as UITooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 
 import type { PropsOf } from "@/lib/catalog/defs";
@@ -61,14 +62,14 @@ export function Accordion({ items, open, skin }: PropsOf<"Accordion">) {
 export function Progress({ value, label, showValue, skin }: PropsOf<"Progress">) {
   const track = useSurface(skin, "muted");
   return (
-    <UIProgress value={value} style={{ display: "flex", flexDirection: "column", gap: "0.45em", width: 260 }}>
+    <UIProgress value={value} aria-label={label ?? "Progress"} style={{ display: "flex", flexDirection: "column", gap: "0.45em", width: 260 }}>
       {(label || showValue) && (
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8125em", fontWeight: 600 }}>
           <span>{label}</span>
           {showValue && <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{Math.round(value)}%</span>}
         </div>
       )}
-      <ProgressTrack {...track} aria-label={label ?? "Progress"} className={`${track.className} sp-progress`}>
+      <ProgressTrack {...track} className={`${track.className} sp-progress`}>
         <ProgressIndicator className="sp-progress-bar" />
       </ProgressTrack>
     </UIProgress>
@@ -98,16 +99,30 @@ export function ToastPreview({ title, description, action, icon, tone, skin }: P
   const s = useSurface(skin, "surface");
   const t = tone ?? "default";
   const ToneIcon = TOAST_ICON[t];
+  // The preview shows the design in the feed; its action fires the same toast for real (UI SDK).
+  const fire = () => {
+    const opts = { description: description ?? undefined };
+    if (t === "success") uiToast.success(title, opts);
+    else if (t === "danger") uiToast.error(title, opts);
+    else uiToast(title, opts);
+  };
   return (
-    <div {...s} role="status" style={{ ...s.style, display: "flex", alignItems: "flex-start", gap: "0.75em", padding: "0.9em 1em", width: 340 }}>
-      <span style={{ color: TOAST_COLOR[t], display: "inline-flex", marginTop: "0.1em" }}>
-        {icon ? <Icon name={icon} /> : <ToneIcon style={{ width: "1.1em", height: "1.1em" }} />}
-      </span>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.2em", flex: 1 }}>
-        <span style={{ fontWeight: 700, fontSize: "0.875em" }}>{title}</span>
-        {description && <span style={{ fontSize: "0.8125em", color: "var(--muted-foreground)" }}>{description}</span>}
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.5em" }}>
+      <div {...s} role="status" style={{ ...s.style, display: "flex", alignItems: "flex-start", gap: "0.75em", padding: "0.9em 1em", width: 340 }}>
+        <span style={{ color: TOAST_COLOR[t], display: "inline-flex", marginTop: "0.1em" }}>
+          {icon ? <Icon name={icon} /> : <ToneIcon style={{ width: "1.1em", height: "1.1em" }} />}
+        </span>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.2em", flex: 1 }}>
+          <span style={{ fontWeight: 700, fontSize: "0.875em" }}>{title}</span>
+          {description && <span style={{ fontSize: "0.8125em", color: "var(--muted-foreground)" }}>{description}</span>}
+        </div>
+        {action && <Button label={action} variant="outline" size="sm" skin={skin} onPress={fire} />}
       </div>
-      {action && <Button label={action} variant="outline" size="sm" skin={skin} />}
+      {!action && (
+        <button type="button" className="sp-link-btn" onClick={fire}>
+          Show toast
+        </button>
+      )}
     </div>
   );
 }

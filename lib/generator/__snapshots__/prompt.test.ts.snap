@@ -78,7 +78,7 @@ COMPONENTS (props; "?" = optional)
 - Tooltip { trigger: string≤30, content: string≤80, side?: "top"|"bottom", skin?: Skin }
   A real tooltip on a small trigger button; it appears on hover or keyboard focus.
 - ToastPreview { title: string≤80, description?: string≤160, action?: string≤30, icon?: Icon, tone?: "default"|"success"|"danger", skin?: Skin }
-  A toast/notification card (static preview, rendered in place).
+  A toast/notification card shown in place; its action (or a Show toast link) fires the same toast for real.
 - ModalPreview { title: string≤80, description?: string≤160, confirmLabel: string≤30, cancelLabel?: string≤30, destructive?: boolean, skin?: Skin }
   A dialog box (static preview, rendered in place — not a real overlay).
 - Stepper { steps: string≤30[] (2–6), current: int 0–5, skin?: Skin }
