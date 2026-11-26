@@ -8,7 +8,6 @@
 .specimen {
   position: relative;
   isolation: isolate;
-  contain: layout paint;
   overflow: hidden;
   min-height: 260px;
   max-height: 720px;
@@ -276,3 +275,65 @@
 .specimen .btn-group-attached > .sf:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: calc(var(--sp-border-width) * -1); }
 .specimen .btn-group-attached > .sf:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .specimen .btn-group-attached > .sf.fx-pixel-border:not(:first-child) { margin-left: 0; }
+
+/* ---- Menus & selects ---------------------------------------------------- */
+.specimen-portal .sf, .specimen-portal .sp-menu-item { font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif; }
+.sp-menu { display: flex; flex-direction: column; color: var(--foreground); font-size: 0.875em; }
+.sp-menu-item {
+  display: flex; align-items: center; gap: 0.6em;
+  padding: 0.45em 0.6em; border-radius: calc(var(--radius) * 0.6);
+  cursor: pointer; outline: none; user-select: none;
+}
+.sp-menu-item:hover, .sp-menu-item[data-highlighted], .sp-menu-item:focus-visible {
+  background: color-mix(in oklab, var(--primary) 18%, transparent);
+}
+.sp-menu-item[data-destructive] { color: #ef4444; }
+.sp-menu-sep { height: var(--sp-border-width); min-height: 1px; background: var(--border); margin: 0.3em 0.2em; }
+.sp-kbd { margin-left: auto; font: inherit; font-size: 0.75em; color: var(--muted-foreground); letter-spacing: 0.04em; }
+.specimen .sf.fx-pixel-border .sp-menu-item, .specimen .sf.fx-bevel-3d .sp-menu-item { border-radius: 0; }
+
+/* ---- Switch ------------------------------------------------------------- */
+.specimen .sf.sp-switch {
+  --fx-bg: var(--muted); --fx-fg: var(--foreground);
+  position: relative; display: inline-flex; align-items: center;
+  width: 2.6em; height: 1.5em; padding: 0.15em; flex-shrink: 0;
+  border-radius: 999px;
+}
+.specimen .sf.sp-switch[data-state="checked"] { --fx-bg: var(--primary); --fx-fg: var(--primary-foreground); }
+.sp-switch-thumb {
+  display: block; width: 1.1em; height: 1.1em;
+  border-radius: 999px; background: var(--background);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition: transform 140ms ease;
+}
+.sp-switch[data-state="checked"] .sp-switch-thumb { transform: translateX(1.1em); background: var(--primary-foreground); }
+.specimen .sf.sp-switch.fx-pixel-border, .specimen .sf.sp-switch.fx-pixel-shadow, .specimen .sf.sp-switch.fx-bevel-3d { border-radius: 0; }
+.sp-switch.fx-pixel-border .sp-switch-thumb, .sp-switch.fx-pixel-shadow .sp-switch-thumb, .sp-switch.fx-bevel-3d .sp-switch-thumb { border-radius: 0; box-shadow: none; }
+
+/* ---- Checkbox & radio --------------------------------------------------- */
+.specimen .sf.sp-check, .specimen .sf.sp-radio {
+  --fx-bg: var(--card); --fx-fg: var(--primary-foreground);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.25em; height: 1.25em; padding: 0; flex-shrink: 0;
+}
+.specimen .sf.sp-check { border-radius: calc(var(--radius) * 0.45); }
+.specimen .sf.sp-radio { border-radius: 999px; }
+.specimen .sf.sp-check[data-state="checked"] { --fx-bg: var(--primary); border-color: var(--primary); }
+.specimen .sf.sp-radio[data-state="checked"] { border-color: var(--primary); }
+.sp-radio-dot { display: block; width: 0.55em; height: 0.55em; border-radius: inherit; background: var(--primary); }
+.specimen .sf.sp-check.fx-pixel-border, .specimen .sf.sp-radio.fx-pixel-border { margin: max(3px, var(--sp-border-width)); }
+
+/* ---- Slider ------------------------------------------------------------- */
+.sp-slider { position: relative; display: flex; align-items: center; width: 100%; height: 1.4em; touch-action: none; user-select: none; }
+.specimen .sf.sp-slider-track { position: relative; flex-grow: 1; height: 0.5em; padding: 0; overflow: hidden; border-radius: 999px; }
+.sp-slider-range { position: absolute; height: 100%; background: var(--primary); }
+.specimen .sf.sp-slider-thumb { display: block; width: 1.25em; height: 1.25em; border-radius: 999px; --fx-bg: var(--background); border-color: var(--primary); border-width: max(2px, var(--sp-border-width)); cursor: grab; }
+.specimen .sf.sp-slider-track.fx-pixel-border { overflow: visible; }
+
+/* ---- Shape overrides (keep last: square presets beat component shapes) ---- */
+.specimen .sf[class*="fx-pixel"],
+.specimen .sf.fx-bevel-3d { border-radius: 0; }
+.specimen .sf[class*="fx-pixel"] .sp-radio-dot,
+.specimen .sf.fx-bevel-3d .sp-radio-dot,
+.specimen .sf[class*="fx-pixel"] .sp-switch-thumb,
+.specimen .sf.fx-bevel-3d .sp-switch-thumb { border-radius: 0; }

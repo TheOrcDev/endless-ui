@@ -143,7 +143,7 @@ Props (all checked by Zod):
 - `presets`: a list of up to 3 effect presets applied by default
 
 Implementation: tokens become shadcn CSS variables (`--primary`, `--radius`, …) set on
-the specimen frame. The frame uses `isolation: isolate; contain: layout paint;
+the specimen frame. The frame uses `isolation: isolate;
 overflow: hidden; max-height` so one block can't affect the rest of the page.
 Each block is wrapped in an error boundary.
 
@@ -336,7 +336,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
 - [x] **S2.4 Presets batch 2.** `crt-scanlines`, `neon-glow`, `bevel-3d`, `paper`, `chrome-gradient`, `clay`, `noise`, `outline-only`, `inset`.
   *Done when:* they're added to `/dev/skins`, and they still look right when combined (2–3 presets at once).
 - [x] **S2.5 Components batch 1.** `Stack`, `Row`, `Heading`, `Text`, `Label`, `Divider`, `Button`, `ButtonGroup`, `Badge` (catalog + registry + `skin` prop).
-- [ ] **S2.6 Components batch 2.** `Dropdown`, `Toggle`, `Checkbox`, `RadioGroup`, `Slider`. They must be interactive in each viewer's own browser.
+- [x] **S2.6 Components batch 2.** `Dropdown`, `Toggle`, `Checkbox`, `RadioGroup`, `Slider`. They must be interactive in each viewer's own browser.
 - [ ] **S2.7 Components batch 3.** `Input`, `Card`, `Tabs`, `Accordion`, `Progress`, `Tooltip`, `ToastPreview`, `ModalPreview`, `Stepper`.
   (`ModalPreview` and `ToastPreview` render inside the frame, never as real portals or overlays.)
 - [ ] **S2.7b Components batch 4 (pickers).** `Calendar`, `ColorPicker`, `OtpInput`, `Rating`, `SegmentedControl`.

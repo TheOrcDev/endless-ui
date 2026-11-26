@@ -104,6 +104,59 @@ export const defs = {
     }),
     description: "A single-line text field with optional label, leading icon and initial value. Viewers can type into it.",
   },
+  Dropdown: {
+    props: z.object({
+      label: label.nullish(),
+      placeholder: text.nullish(),
+      options: z.array(label).min(2).max(8),
+      value: label.nullish(),
+      icon: icon.nullish(),
+      disabled: z.boolean().nullish(),
+      skin,
+    }),
+    description: "A select/dropdown. Viewers can open it and pick an option. `value` must be one of `options` (pre-selected).",
+  },
+  Menu: {
+    props: z.object({
+      title: label.nullish(),
+      items: z
+        .array(
+          z.object({
+            label,
+            icon: icon.nullish(),
+            shortcut: z.string().max(8).nullish(),
+            checked: z.boolean().nullish(),
+            destructive: z.boolean().nullish(),
+            separatorBefore: z.boolean().nullish(),
+          }),
+        )
+        .min(2)
+        .max(8),
+      skin,
+    }),
+    description: "A dropdown menu shown OPEN (static panel) — use it to showcase the open state of a dropdown/context menu.",
+  },
+  Toggle: {
+    props: z.object({ label: label.nullish(), checked: z.boolean().nullish(), disabled: z.boolean().nullish(), skin }),
+    description: "An on/off switch. Viewers can flip it.",
+  },
+  Checkbox: {
+    props: z.object({ label, checked: z.boolean().nullish(), disabled: z.boolean().nullish(), skin }),
+    description: "A checkbox with a label. Viewers can tick it.",
+  },
+  RadioGroup: {
+    props: z.object({
+      options: z.array(label).min(2).max(5),
+      value: label.nullish(),
+      orientation: z.enum(["vertical", "horizontal"]).nullish(),
+      skin,
+    }),
+    description: "A group of radio buttons; `value` (one of `options`) is pre-selected.",
+  },
+  Slider: {
+    props: z.object({ label: label.nullish(), value: z.number().min(0).max(100).nullish(), showValue: z.boolean().nullish(), skin }),
+    description: "A 0–100 slider. Viewers can drag it.",
+  },
 } as const;
 
 export type Defs = typeof defs;
