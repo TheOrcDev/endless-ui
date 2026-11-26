@@ -558,3 +558,5 @@
 .specimen .sf.sp-dialog[data-starting-style], .specimen .sf.sp-dialog[data-ending-style] { opacity: 0; scale: 0.96; }
 .specimen .sf[class*="fx-pixel"] .sp-tool, .specimen .sf[class*="fx-pixel"] .sp-tree-label, .specimen .sf[class*="fx-pixel"].sp-chip,
 .specimen .sf[class*="fx-pixel"].sp-page, .specimen .sf.fx-bevel-3d .sp-tool, .specimen .sf.fx-bevel-3d.sp-page { border-radius: 0; }
+.specimen-placeholder[data-building] { background: linear-gradient(100deg, color-mix(in oklab, currentColor 4%, transparent) 30%, color-mix(in oklab, currentColor 9%, transparent) 50%, color-mix(in oklab, currentColor 4%, transparent) 70%) 0 0 / 300% 100%; animation: sp-shimmer 1.4s linear infinite; }
+@keyframes sp-shimmer { to { background-position: -150% 0; } }

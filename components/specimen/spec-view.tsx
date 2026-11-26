@@ -15,8 +15,10 @@ const useMounted = () => useSyncExternalStore(noop, () => true, () => false);
 /** Render one specimen spec, isolated behind an error boundary. */
 export function SpecView({ spec, loading }: { spec: Spec | null; loading?: boolean }) {
   const mounted = useMounted();
-  if (!mounted) return <div className="specimen-placeholder" aria-hidden />;
+  if (!mounted || !spec) return <div className="specimen-placeholder" data-building={loading ? "" : undefined} aria-hidden />;
   return (
+    // A partial spec may reference children that haven't streamed yet; the
+    // renderer skips them, and the boundary catches anything half-formed.
     <SpecimenBoundary resetKey={spec}>
       <JSONUIProvider registry={registry}>
         <Renderer spec={spec} registry={registry} loading={loading} />

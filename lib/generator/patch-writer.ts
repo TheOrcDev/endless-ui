@@ -58,12 +58,4 @@ export async function writePatchesFromStream(
   return { spec, lines: seq, rawChars };
 }
 
-/** Compile stored patch lines (ordered by seq) back into a spec. */
-export function compileLines(lines: readonly string[]): Spec {
-  const spec = { root: "", elements: {} } as unknown as Spec;
-  for (const line of lines) {
-    const patch = parseSpecStreamLine(line);
-    if (patch) applySpecStreamPatch(spec as unknown as Record<string, unknown>, patch);
-  }
-  return spec;
-}
+export { compileLines } from "@/lib/ai/spec-stream";

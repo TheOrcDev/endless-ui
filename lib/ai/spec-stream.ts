@@ -1,4 +1,4 @@
-import type { Spec } from "@json-render/core";
+import { applySpecStreamPatch, parseSpecStreamLine, type Spec } from "@json-render/core";
 
 /** Serialize a spec as SpecStream JSONL: root first, then elements parent-before-child. */
 export function specToJsonl(spec: Spec): string {
@@ -15,4 +15,14 @@ export function specToJsonl(spec: Spec): string {
   visit(spec.root);
   for (const key of Object.keys(spec.elements)) visit(key);
   return lines.join("\n") + "\n";
+}
+
+/** Compile stored patch lines (ordered by seq) back into a spec. Client-safe. */
+export function compileLines(lines: readonly string[]): Spec {
+  const spec = { root: "", elements: {} } as unknown as Spec;
+  for (const line of lines) {
+    const patch = parseSpecStreamLine(line);
+    if (patch) applySpecStreamPatch(spec as unknown as Record<string, unknown>, patch);
+  }
+  return spec;
 }
