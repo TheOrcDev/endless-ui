@@ -352,7 +352,7 @@ Each slice is meant to be a small PR (about ½ day or less) with a clear **done 
   *Done when:* a snapshot test passes and the system prompt is byte-identical across calls (so it can be cached).
 - [x] **S3.3 Validation.** `validate.ts`: catalog types, Zod props, element and depth limits, text lengths, no URLs.
   *Done when:* unit tests with good and bad specs pass.
-- [ ] **S3.4 `generateBlock()`.** Stream → compiler → batched patch inserts → finalize/validate → done or failed, recording tokens and timing, 45 s timeout.
+- [x] **S3.4 `generateBlock()`.** Stream → compiler → batched patch inserts → finalize/validate → done or failed, recording tokens and timing, 45 s timeout.
   *Done when:* `pnpm gen:once` (a script) produces a `done` block that a dev page renders.
 - [ ] **S3.5 Lease.** Claim, renew, and release SQL in `lease.ts`.
   *Done when:* a test with 10 parallel claims has exactly one winner.

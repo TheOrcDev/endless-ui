@@ -12,7 +12,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/db-seed.ts",
     "db:setup": "pnpm db:migrate && pnpm db:seed",
-    "test": "vitest run"
+    "test": "vitest run",
+    "gen:once": "tsx scripts/gen-once.ts"
   },
   "dependencies": {
     "@json-render/core": "^0.23.2",

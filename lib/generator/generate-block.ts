@@ -1,0 +1,137 @@
+import { type LanguageModel, streamText } from "ai";
+import { desc, eq, inArray, sql } from "drizzle-orm";
+
+import { generationModelId, isReplay, languageModel } from "@/lib/ai/model";
+import { FIXTURE_SPECIMENS, type FixtureSpecimen } from "@/lib/catalog/fixtures/specimens";
+import { getDb, schema } from "@/lib/db/client";
+
+import { COMPONENT_BY_ID } from "./deck/components";
+import { pickNext, type RecentBlock, type Rng } from "./deck/pick";
+import { writePatchesFromStream } from "./patch-writer";
+import { buildCopyPrompt, buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
+import { validateSpec } from "./validate";
+
+export const BLOCK_TIMEOUT_MS = 45_000;
+const MAX_OUTPUT_TOKENS = 8_000;
+
+export interface GenerateResult {
+  blockId: number;
+  status: "done" | "failed";
+  component: string;
+  style: string;
+  styleLabel: string;
+  model: string;
+  tokensIn: number;
+  tokensOut: number;
+  buildMs: number;
+  lines: number;
+  error?: string;
+}
+
+export interface GenerateOptions {
+  rng?: Rng;
+  /** Called after each patch flush (e.g. to renew the generator lease). */
+  onProgress?: () => Promise<void> | void;
+  signal?: AbortSignal;
+  modelId?: string;
+  /** Test hook: use this model instead of the configured one. */
+  model?: LanguageModel;
+}
+
+async function recentBlocks(limit = 30): Promise<RecentBlock[]> {
+  return getDb()
+    .select({ component: schema.blocks.component, style: schema.blocks.style })
+    .from(schema.blocks)
+    .where(inArray(schema.blocks.status, ["building", "done"]))
+    .orderBy(desc(schema.blocks.id))
+    .limit(limit);
+}
+
+/** Replay mode: pick a hand-written specimen that wasn't shown recently. */
+function pickFixture(recent: RecentBlock[], rng: Rng): FixtureSpecimen {
+  const recentStyles = new Set(recent.slice(0, Math.min(8, FIXTURE_SPECIMENS.length - 1)).map((b) => b.style));
+  const pool = FIXTURE_SPECIMENS.filter((f) => !recentStyles.has(f.style));
+  const list = pool.length ? pool : FIXTURE_SPECIMENS;
+  return list[Math.floor(rng() * list.length)];
+}
+
+/**
+ * Generate one specimen end to end: pick → insert `building` row → stream
+ * patches → validate → finalize as `done` (or `failed`). Patches are removed
+ * in the same transaction that publishes the final spec.
+ */
+export async function generateBlock(opts: GenerateOptions = {}): Promise<GenerateResult> {
+  const rng = opts.rng ?? Math.random;
+  const modelId = opts.modelId ?? generationModelId();
+  const db = getDb();
+  const recent = await recentBlocks();
+
+  let component: string;
+  let style: string;
+  let styleLabel: string;
+  let copyPrompt: string;
+  let userPrompt: string;
+  let fixture: FixtureSpecimen | undefined;
+  if (isReplay(modelId)) {
+    fixture = pickFixture(recent, rng);
+    component = fixture.component;
+    style = fixture.style;
+    styleLabel = fixture.styleLabel;
+    copyPrompt = fixture.prompt;
+    userPrompt = `COMPONENT — ${COMPONENT_BY_ID.get(fixture.component)?.name ?? fixture.component}\nSTYLE — ${fixture.styleLabel}`;
+  } else {
+    const p = pickNext(recent, rng);
+    component = p.component.id;
+    style = p.styleId;
+    styleLabel = p.styleLabel;
+    copyPrompt = buildCopyPrompt(p);
+    userPrompt = buildUserPrompt(p);
+  }
+
+  const [row] = await db
+    .insert(schema.blocks)
+    .values({ status: "building", component, style, style_label: styleLabel, prompt: copyPrompt, model: modelId })
+    .returning({ id: schema.blocks.id });
+  const blockId = row.id;
+  const started = Date.now();
+
+  const timeout = AbortSignal.timeout(BLOCK_TIMEOUT_MS);
+  const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
+
+  const finish = async (status: "done" | "failed", patch: Partial<typeof schema.blocks.$inferInsert>) => {
+    await db.batch([
+      db.update(schema.blocks).set({ status, build_ms: Date.now() - started, ...patch }).where(eq(schema.blocks.id, blockId)),
+      db.delete(schema.blockPatches).where(eq(schema.blockPatches.block_id, blockId)),
+      db.update(schema.generator).set({ last_block_at: sql`now()` }).where(eq(schema.generator.id, 1)),
+    ]);
+  };
+
+  try {
+    const result = streamText({
+      model: opts.model ?? languageModel(modelId, fixture),
+      system: SYSTEM_PROMPT,
+      prompt: userPrompt,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      abortSignal: signal,
+      providerOptions: { anthropic: { effort: "low" } },
+    });
+    const written = await writePatchesFromStream(blockId, result.textStream, { onFlush: opts.onProgress });
+    const usage = await result.usage;
+    const tokensIn = usage.inputTokens ?? 0;
+    const tokensOut = usage.outputTokens ?? Math.ceil(written.rawChars / 4);
+
+    const checked = validateSpec(written.spec);
+    if (!checked.ok) {
+      const error = checked.errors.slice(0, 5).join("; ");
+      await finish("failed", { error, tokens_in: tokensIn, tokens_out: tokensOut });
+      return { blockId, status: "failed", component, style, styleLabel, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, error };
+    }
+    const label = checked.styleLabel ?? styleLabel;
+    await finish("done", { spec: checked.spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
+    return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines };
+  } catch (err) {
+    const error = signal.aborted ? `aborted: ${String((signal.reason as Error)?.message ?? signal.reason)}` : String((err as Error)?.message ?? err).slice(0, 500);
+    await finish("failed", { error });
+    return { blockId, status: "failed", component, style, styleLabel, model: modelId, tokensIn: 0, tokensOut: 0, buildMs: Date.now() - started, lines: 0, error };
+  }
+}
