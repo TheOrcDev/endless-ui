@@ -381,7 +381,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 - [x] **U1 Controls on UI SDK.** Button, Toggle/Switch, Checkbox, Radio, Slider, Input — skin presets keyed off UI SDK's
   `data-*` state attributes. *Done when:* `/dev/gallery` batch 1–2 renders identically or better, keyboard works.
 - [x] **U2 Popups on UI SDK.** Select (Dropdown), Menu, Tooltip — rendered in place (no portals) so they inherit the specimen theme.
-- [ ] **U3 Display on UI SDK.** Tabs, Accordion, Progress/Meter, Toast, Dialog/Alert Dialog, Separator.
+- [x] **U3 Display on UI SDK.** Tabs, Accordion, Progress/Meter, Toast, Dialog/Alert Dialog, Separator.
 - [ ] **U4 Pickers on UI SDK.** Calendar, Color Picker, OTP Input, Rating, Segmented Control.
 - [ ] **U5 New UI SDK-only components.** Combobox, Command, Number Input, Token Input, Tree, Toolbar, Date Picker,
   Time Input, Pagination, Resizable — added to the catalog, deck and prompt.

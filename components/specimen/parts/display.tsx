@@ -1,8 +1,11 @@
 "use client";
 
 import { Check, ChevronDown, CircleAlert, CircleCheck, Info } from "lucide-react";
+import { Accordion as UIAccordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
+import { AlertDialog, AlertDialogBackdrop, AlertDialogClose, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
+import { Progress as UIProgress, ProgressIndicator, ProgressTrack } from "@ui-sdk/react/progress";
+import { Tabs as UITabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import { Tooltip as UITooltip, TooltipArrow, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
-import { Accordion as RAccordion, Progress as RProgress, Tabs as RTabs } from "radix-ui";
 
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSurface } from "@/lib/catalog/specimen-context";
@@ -16,57 +19,59 @@ export function Tabs({ tabs, value, variant, skin }: PropsOf<"Tabs">) {
   const v = variant ?? "pill";
   const initial = tabs.find((t) => t.label === value)?.label ?? tabs[0].label;
   return (
-    <RTabs.Root defaultValue={initial} className="sp-tabs" data-variant={v} style={{ width: 320 }}>
-      <RTabs.List {...(v === "underline" ? {} : list)} className={`${v === "underline" ? "" : list.className} sp-tabs-list`}>
+    <UITabs defaultValue={initial} className="sp-tabs" data-variant={v} style={{ width: 320 }}>
+      <TabsList aria-label="Tabs" {...(v === "underline" ? {} : list)} className={`${v === "underline" ? "" : list.className} sp-tabs-list`}>
         {tabs.map((t) => (
-          <RTabs.Trigger key={t.label} value={t.label} className="sp-tab">
+          <TabsTab key={t.label} value={t.label} className="sp-tab">
             {t.label}
-          </RTabs.Trigger>
+          </TabsTab>
         ))}
-      </RTabs.List>
+      </TabsList>
       {tabs.map((t) => (
-        <RTabs.Content key={t.label} value={t.label} {...panel} className={`${panel.className} sp-tab-panel`}>
+        <TabsPanel key={t.label} value={t.label} {...panel} className={`${panel.className} sp-tab-panel`}>
           {t.content}
-        </RTabs.Content>
+        </TabsPanel>
       ))}
-    </RTabs.Root>
+    </UITabs>
   );
 }
 
 export function Accordion({ items, open, skin }: PropsOf<"Accordion">) {
   const s = useSurface(skin, "surface");
-  const initial = open != null && open < items.length ? `item-${open}` : undefined;
+  const initial = open != null && open < items.length ? [`item-${open}`] : [];
   return (
-    <RAccordion.Root type="single" collapsible defaultValue={initial} {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
+    <UIAccordion collapsible defaultValue={initial} {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
       {items.map((it, i) => (
-        <RAccordion.Item key={i} value={`item-${i}`} className="sp-acc-item">
-          <RAccordion.Header style={{ margin: 0 }}>
-            <RAccordion.Trigger className="sp-acc-trigger">
+        <AccordionItem key={i} value={`item-${i}`} className="sp-acc-item">
+          <AccordionHeader style={{ margin: 0 }}>
+            <AccordionTrigger className="sp-acc-trigger">
               {it.title}
               <ChevronDown className="sp-acc-chevron" style={{ width: "1em", height: "1em" }} />
-            </RAccordion.Trigger>
-          </RAccordion.Header>
-          <RAccordion.Content className="sp-acc-content">{it.content}</RAccordion.Content>
-        </RAccordion.Item>
+            </AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel className="sp-acc-content">
+            <div className="sp-acc-inner">{it.content}</div>
+          </AccordionPanel>
+        </AccordionItem>
       ))}
-    </RAccordion.Root>
+    </UIAccordion>
   );
 }
 
 export function Progress({ value, label, showValue, skin }: PropsOf<"Progress">) {
   const track = useSurface(skin, "muted");
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "0.45em", width: 260 }}>
+    <UIProgress value={value} style={{ display: "flex", flexDirection: "column", gap: "0.45em", width: 260 }}>
       {(label || showValue) && (
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.8125em", fontWeight: 600 }}>
           <span>{label}</span>
           {showValue && <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{Math.round(value)}%</span>}
         </div>
       )}
-      <RProgress.Root value={value} {...track} className={`${track.className} sp-progress`}>
-        <RProgress.Indicator className="sp-progress-bar" style={{ transform: `translateX(-${100 - value}%)` }} />
-      </RProgress.Root>
-    </div>
+      <ProgressTrack {...track} aria-label={label ?? "Progress"} className={`${track.className} sp-progress`}>
+        <ProgressIndicator className="sp-progress-bar" />
+      </ProgressTrack>
+    </UIProgress>
   );
 }
 
@@ -109,16 +114,45 @@ export function ToastPreview({ title, description, action, icon, tone, skin }: P
 
 export function ModalPreview({ title, description, confirmLabel, cancelLabel, destructive, skin }: PropsOf<"ModalPreview">) {
   const s = useSurface(skin, "surface");
+  const ghost = useSurface(skin, "surface");
+  const primary = useSurface(skin, destructive ? "accent" : "primary");
+  const box = { ...s.style, display: "flex", flexDirection: "column", gap: "0.9em", padding: "1.4em", width: 360, "--fx-sh-drop": "0 24px 48px -16px rgb(0 0 0 / 0.5)" } as React.CSSProperties;
+  const btn = { padding: "0.375em 0.75em", fontSize: "0.8125em", fontWeight: 600 } as const;
+  const danger = destructive ? ({ "--fx-bg": "#dc2626", "--fx-fg": "#ffffff" } as React.CSSProperties) : {};
+  const text = (Title: React.ElementType, Desc: React.ElementType) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: "0.35em" }}>
+      <Title style={{ fontWeight: 700, fontSize: "1.05em", margin: 0 }}>{title}</Title>
+      {description && <Desc style={{ fontSize: "0.8125em", color: "var(--muted-foreground)", lineHeight: 1.5, margin: 0 }}>{description}</Desc>}
+    </div>
+  );
   return (
-    <div {...s} role="dialog" aria-label={title} style={{ ...s.style, display: "flex", flexDirection: "column", gap: "0.9em", padding: "1.4em", width: 360, "--fx-sh-drop": "0 24px 48px -16px rgb(0 0 0 / 0.5)" } as React.CSSProperties}>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.35em" }}>
-        <span style={{ fontWeight: 700, fontSize: "1.05em" }}>{title}</span>
-        {description && <span style={{ fontSize: "0.8125em", color: "var(--muted-foreground)", lineHeight: 1.5 }}>{description}</span>}
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.6em" }}>
+      {/* In-frame preview keeps the design visible in the feed. */}
+      <div {...s} aria-hidden="true" style={box}>
+        {text("span", "span")}
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5em" }}>
+          {cancelLabel && <Button label={cancelLabel} variant="ghost" size="sm" skin={skin} />}
+          <Button label={confirmLabel} variant={destructive ? "destructive" : "primary"} size="sm" skin={skin} />
+        </div>
       </div>
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5em" }}>
-        {cancelLabel && <Button label={cancelLabel} variant="ghost" size="sm" skin={skin} />}
-        <Button label={confirmLabel} variant={destructive ? "destructive" : "primary"} size="sm" skin={skin} />
-      </div>
+      {/* The same dialog, for real: a UI SDK alert dialog themed by this specimen. */}
+      <AlertDialog>
+        <AlertDialogTrigger className="sp-link-btn">Open dialog</AlertDialogTrigger>
+        <AlertDialogBackdrop className="sp-backdrop" />
+        <AlertDialogContent {...s} className={`${s.className} sp-dialog`} style={box}>
+          {text(AlertDialogTitle, AlertDialogDescription)}
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5em" }}>
+            {cancelLabel && (
+              <AlertDialogClose {...ghost} style={{ ...ghost.style, ...btn, background: "transparent", borderColor: "transparent", color: "var(--foreground)" }}>
+                {cancelLabel}
+              </AlertDialogClose>
+            )}
+            <AlertDialogClose value="confirm" {...primary} style={{ ...primary.style, ...btn, ...danger }}>
+              {confirmLabel}
+            </AlertDialogClose>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

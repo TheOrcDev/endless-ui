@@ -353,9 +353,9 @@
 .specimen .sp-tabs[data-variant="underline"] .sp-tabs-list { padding: 0; gap: 1.1em; border-bottom: var(--sp-border-width) solid var(--border); border-radius: 0; }
 .sp-tab { all: unset; cursor: pointer; flex: 1; text-align: center; padding: 0.45em 0.8em; font-size: 0.8125em; font-weight: 600; color: var(--muted-foreground); border-radius: calc(var(--radius) * 0.7); }
 .sp-tabs[data-variant="underline"] .sp-tab { flex: 0 0 auto; padding: 0.5em 0.1em; border-radius: 0; margin-bottom: calc(var(--sp-border-width) * -1); border-bottom: 2px solid transparent; }
-.sp-tab[data-state="active"] { color: var(--foreground); background: var(--background); }
-.sp-tabs[data-variant="pill"] .sp-tab[data-state="active"] { background: var(--primary); color: var(--primary-foreground); }
-.sp-tabs[data-variant="underline"] .sp-tab[data-state="active"] { background: transparent; border-bottom-color: var(--primary); }
+.sp-tab[data-selected] { color: var(--foreground); background: var(--background); }
+.sp-tabs[data-variant="pill"] .sp-tab[data-selected] { background: var(--primary); color: var(--primary-foreground); }
+.sp-tabs[data-variant="underline"] .sp-tab[data-selected] { background: transparent; border-bottom-color: var(--primary); }
 .sp-tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .specimen .sp-tab-panel { padding: 0.9em 1em; font-size: 0.8125em; line-height: 1.55; color: var(--muted-foreground); }
 .specimen .sf.fx-pixel-border .sp-tab, .specimen .sf.fx-bevel-3d .sp-tab { border-radius: 0; }
@@ -365,13 +365,14 @@
 .sp-acc-item + .sp-acc-item { border-top: var(--sp-border-width) solid var(--border); }
 .sp-acc-trigger { all: unset; cursor: pointer; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 0.85em 0; font-size: 0.875em; font-weight: 600; }
 .sp-acc-chevron { transition: transform 160ms ease; opacity: 0.7; }
-.sp-acc-trigger[data-state="open"] .sp-acc-chevron { transform: rotate(180deg); }
-.sp-acc-content { overflow: hidden; font-size: 0.8125em; line-height: 1.55; color: var(--muted-foreground); }
-.sp-acc-content[data-state="open"] { padding-bottom: 0.9em; }
+.sp-acc-trigger[data-open] .sp-acc-chevron { transform: rotate(180deg); }
+.sp-acc-content { overflow: hidden; height: var(--accordion-panel-height); transition: height 180ms ease; font-size: 0.8125em; line-height: 1.55; color: var(--muted-foreground); }
+.sp-acc-content[data-starting-style], .sp-acc-content[data-ending-style] { height: 0; }
+.sp-acc-inner { padding-bottom: 0.9em; }
 
 /* ---- Progress ----------------------------------------------------------- */
 .specimen .sf.sp-progress { position: relative; overflow: hidden; height: 0.65em; padding: 0; border-radius: 999px; }
-.sp-progress-bar { width: 100%; height: 100%; background: var(--primary); transition: transform 300ms ease; }
+.sp-progress-bar { width: var(--progress-value, 0%); height: 100%; background: var(--primary); transition: width 300ms ease; }
 .specimen .sf.sp-progress[class*="fx-pixel"] .sp-progress-bar { background: repeating-linear-gradient(90deg, var(--primary) 0 8px, transparent 8px 11px); }
 
 /* ---- Tooltip ------------------------------------------------------------ */
@@ -443,3 +444,12 @@
 .specimen .sf[class*="fx-pixel"] .sp-cal-day, .specimen .sf[class*="fx-pixel"] .sp-segment, .specimen .sf[class*="fx-pixel"] .sp-swatch,
 .specimen .sf.fx-bevel-3d .sp-cal-day, .specimen .sf.fx-bevel-3d .sp-segment { border-radius: 0; }
 .specimen button, .specimen input, .specimen textarea, .specimen select { font-family: inherit; letter-spacing: inherit; }
+
+/* ---- Dialogs (UI SDK top layer, still inside the specimen DOM) ---------- */
+.sp-link-btn { all: unset; cursor: pointer; font-size: 0.75em; font-weight: 600; color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 3px; }
+.sp-link-btn:hover { color: var(--foreground); }
+.sp-link-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sp-backdrop { position: fixed; inset: 0; background: rgb(0 0 0 / 0.5); backdrop-filter: blur(2px); transition: opacity 150ms ease; }
+.sp-backdrop[data-starting-style], .sp-backdrop[data-ending-style] { opacity: 0; }
+.specimen .sf.sp-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 2rem); max-width: calc(100vw - 2rem); font-family: var(--sp-font), ui-sans-serif, system-ui, sans-serif; transition: opacity 150ms ease, scale 150ms ease; }
+.specimen .sf.sp-dialog[data-starting-style], .specimen .sf.sp-dialog[data-ending-style] { opacity: 0; scale: 0.96; }

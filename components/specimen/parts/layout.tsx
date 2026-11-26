@@ -1,5 +1,7 @@
 "use client";
 
+import { Separator } from "@ui-sdk/react/separator";
+
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSurface } from "@/lib/catalog/specimen-context";
 
@@ -73,12 +75,13 @@ export function Label({ text }: PropsOf<"Label">) {
 }
 
 export function Divider({ label }: PropsOf<"Divider">) {
-  if (!label) return <hr style={{ border: 0, borderTop: "var(--sp-border-width) solid var(--border)", width: "100%", margin: 0 }} />;
+  const rule = <Separator decorative style={{ flex: 1, alignSelf: "center", borderTop: "var(--sp-border-width) solid var(--border)", minWidth: 16 }} />;
+  if (!label) return <Separator style={{ border: 0, borderTop: "var(--sp-border-width) solid var(--border)", width: "100%", margin: 0 }} />;
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "0.75em", width: "100%", color: "var(--muted-foreground)", fontSize: "0.75em" }}>
-      <span style={{ flex: 1, borderTop: "var(--sp-border-width) solid var(--border)" }} />
+      {rule}
       {label}
-      <span style={{ flex: 1, borderTop: "var(--sp-border-width) solid var(--border)" }} />
+      {rule}
     </div>
   );
 }
