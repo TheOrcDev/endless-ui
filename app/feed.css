@@ -48,3 +48,5 @@
 .feed-earlier { align-self: center; margin-top: 0.5rem; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); cursor: pointer; }
 .feed-earlier:hover { color: var(--foreground); border-color: var(--foreground); }
 .feed-earlier:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.feed-copy[data-copied="copied"] { color: #4ade80; border-color: color-mix(in oklab, #4ade80 55%, transparent); background: color-mix(in oklab, #4ade80 10%, transparent); }
+.feed-copy[data-copied="failed"] { color: #f87171; border-color: color-mix(in oklab, #f87171 55%, transparent); }

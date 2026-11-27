@@ -3,7 +3,8 @@
 import type { Spec } from "@json-render/core";
 import { Button } from "@ui-sdk/react/button";
 import { toast } from "@ui-sdk/react/toast";
-import { Copy } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import { SpecView } from "@/components/specimen/spec-view";
 import { copyPromptFor, uiSdkComponentsIn, uiSdkDocsUrl } from "@/lib/catalog/ui-sdk-map";
@@ -26,10 +27,17 @@ export interface SpecimenCardProps {
 /** Feed chrome around one specimen. */
 export function SpecimenCard({ id, component, styleLabel, spec, building, prompt, model, buildMs, agentHidden, agent }: SpecimenCardProps) {
   const used = uiSdkComponentsIn(spec);
+  const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
+  useEffect(() => {
+    if (copied === "idle") return;
+    const t = window.setTimeout(() => setCopied("idle"), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
   const copy = async () => {
     if (!prompt) return;
-    await navigator.clipboard.writeText(copyPromptFor(prompt, spec));
-    toast.success("Prompt copied", { description: "Paste it into your agent to rebuild this with ui-sdk." });
+    const ok = await copyText(copyPromptFor(prompt, spec));
+    setCopied(ok ? "copied" : "failed");
+    if (ok) toast.success("Prompt copied", { description: "Paste it into your agent to rebuild this with ui-sdk." });
   };
   return (
     <article
@@ -57,9 +65,15 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
             <span className="feed-building">building…</span>
           ) : (
             prompt && (
-              <Button onClick={copy} className="feed-copy" aria-label={`Copy prompt (#${id})`}>
-                <Copy className="size-3.5" aria-hidden="true" />
-                Copy prompt
+              <Button onClick={copy} className="feed-copy" data-copied={copied === "idle" ? undefined : copied} aria-label={`Copy prompt (#${id})`}>
+                {copied === "copied" ? (
+                  <Check className="size-3.5" aria-hidden="true" />
+                ) : copied === "failed" ? (
+                  <X className="size-3.5" aria-hidden="true" />
+                ) : (
+                  <Copy className="size-3.5" aria-hidden="true" />
+                )}
+                <span aria-live="polite">{copied === "copied" ? "Text copied" : copied === "failed" ? "Copy failed" : "Copy prompt"}</span>
               </Button>
             )
           )}
@@ -82,4 +96,26 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
       </footer>
     </article>
   );
+}
+
+/** Copy text, falling back to a hidden textarea when the Clipboard API refuses. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      return document.execCommand("copy");
+    } catch {
+      return false;
+    } finally {
+      ta.remove();
+    }
+  }
 }
