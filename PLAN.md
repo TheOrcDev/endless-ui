@@ -412,7 +412,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
   (target: < 10 s per block, > 90% valid).
 - [x] **S5.3 Subscriber load test.** A script opens 100 → 500 → 1,000 Realtime subscribers; measure delivery latency,
   errors, and data transfer. Write the results down; this tells us the real limits before sharing the link widely.
-- [ ] **S5.4 Abuse protection.** Vercel WAF rate limit on `/api/heartbeat` (per IP); heartbeat ignores malformed ids;
+- [x] **S5.4 Abuse protection.** Vercel WAF rate limit on `/api/heartbeat` (per IP); heartbeat ignores malformed ids;
   the continue endpoint requires the secret.
 - [ ] **S5.5 Performance pass.** DOM cap, `content-visibility`, font subsetting, Lighthouse ≥ 90 on mobile.
 - [ ] **S5.6 Launch checklist.** Budget set, production branch credentials checked, OG image, domain, README.

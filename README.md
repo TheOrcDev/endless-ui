@@ -26,3 +26,22 @@ pnpm dev
 - **`next dev` reloads the page in a loop ("HMR hash mismatch")**: the dev cache
   went stale, usually from running `pnpm build` while `pnpm dev` was running
   (both write under `.next/`). Stop the dev server, delete `.next/dev`, start again.
+
+## Deploying (Vercel + Neon)
+
+Set these environment variables on the Vercel project (see `.env.example`):
+`DATABASE_URL`, `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET`,
+`NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, **`GENERATOR_SECRET`**
+(required in production — the hand-off and `/api/stats` refuse requests without
+it), `GENERATION_MODEL` (`replay` until the gateway has credits),
+`DAILY_TOKEN_BUDGET`, `GENERATION_CADENCE_MS`.
+
+Then in Neon, allow your domain for Realtime:
+`neon realtime enable --allowed-origin https://<your-domain>` (it's `*` today).
+
+Recommended Vercel Firewall rule (Project → Firewall → Add rule):
+**Rate limit** requests where *path equals* `/api/heartbeat`, **30 requests /
+60 s per IP**, action *Too Many Requests*. The app also limits per instance.
+
+Operator endpoints: `GET /api/stats` and `POST /api/generator/continue`, both
+with header `x-generator-secret`. Kill switch: `update generator set paused = true`.
