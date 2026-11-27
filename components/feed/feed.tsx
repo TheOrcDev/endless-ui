@@ -62,7 +62,7 @@ export function Feed(props: FeedProps) {
   // The bridge only sees one specimen at a time: the one playing, else the newest.
   const agentFocus = player.playingId ?? last?.id ?? null;
   return (
-    <div className="flex flex-col gap-6 pb-24">
+    <div className="flex flex-col gap-6 pb-10">
       <LiveHeader status={blocks.status} viewers={viewers} count={shown.filter((b) => b.status === "done").length} />
       <p className="sr-only" data-testid="feed-status">
         {blocks.status} · {shown.filter((b) => b.status === "done").length} specimens · {patches.data?.length ?? 0} patch lines
