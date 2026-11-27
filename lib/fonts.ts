@@ -48,16 +48,4 @@ const fonts: Record<FontId, { variable: string }> = {
 /** All font CSS variables, for the <html> element. */
 export const fontVariables = [uiSans.variable, uiMono.variable, ...Object.values(fonts).map((f) => f.variable)].join(" ");
 
-/** Per-font size tweaks: pixel and terminal faces read small or large at the same px size. */
-export const FONT_SCALE: Record<FontId, number> = {
-  sans: 1,
-  geometric: 1,
-  pixel: 0.95,
-  "pixel-bold": 0.72,
-  terminal: 1.3,
-  mono: 0.95,
-  serif: 1.05,
-  rounded: 1,
-  groovy: 1.05,
-  handwritten: 1.35,
-};
+export { FONT_SCALE } from "@/lib/catalog/font-scale";

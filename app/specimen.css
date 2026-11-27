@@ -58,6 +58,12 @@
   box-shadow: var(--fx-sh-edge, 0 0 #0000), var(--fx-sh-drop, 0 0 #0000), var(--fx-sh-inner, 0 0 #0000), var(--fx-sh-glow, 0 0 #0000);
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, filter 120ms ease;
 }
+/* Tone → surface colours. The app also sets these inline; exported code
+   (the Code tab) relies on these rules instead. */
+.specimen .sf[data-tone="primary"] { --fx-bg: var(--primary); --fx-fg: var(--primary-foreground); }
+.specimen .sf[data-tone="accent"] { --fx-bg: var(--accent); --fx-fg: var(--accent-foreground); }
+.specimen .sf[data-tone="muted"] { --fx-bg: var(--muted); --fx-fg: var(--foreground); }
+.specimen .sf[data-tone="surface"] { --fx-bg: var(--card); --fx-fg: var(--card-foreground); }
 .specimen button.sf:not(:disabled),
 .specimen [role="button"].sf { cursor: pointer; }
 .specimen button.sf:not(:disabled):hover { filter: brightness(1.06); }
@@ -560,3 +566,60 @@
 .specimen .sf[class*="fx-pixel"].sp-page, .specimen .sf.fx-bevel-3d .sp-tool, .specimen .sf.fx-bevel-3d.sp-page { border-radius: 0; }
 .specimen-placeholder[data-building] { background: linear-gradient(100deg, color-mix(in oklab, currentColor 4%, transparent) 30%, color-mix(in oklab, currentColor 9%, transparent) 50%, color-mix(in oklab, currentColor 4%, transparent) 70%) 0 0 / 300% 100%; animation: sp-shimmer 1.4s linear infinite; }
 @keyframes sp-shimmer { to { background-position: -150% 0; } }
+
+/* ---- Classes used by exported code (Code tab). The app's parts express the
+   same layout inline; keep both in sync. ------------------------------------ */
+.specimen .sp-label { font-size: 0.6875em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
+.specimen .sp-divider { display: flex; align-items: center; gap: 0.75em; width: 100%; color: var(--muted-foreground); font-size: 0.75em; }
+.specimen .sp-divider > [data-slot="separator"] { flex: 1; border-top: var(--sp-border-width) solid var(--border); min-width: 16px; }
+.specimen .sp-divider-rule { border: 0; border-top: var(--sp-border-width) solid var(--border); width: 100%; margin: 0; }
+.specimen .sf.sp-card { padding: 1.25em; display: flex; flex-direction: column; gap: var(--sp-gap); min-width: 240px; }
+.specimen .sp-card-head { display: flex; flex-direction: column; gap: 0.25em; }
+.specimen .sp-card-title { font-weight: 700; font-size: 1em; }
+.specimen .sp-card-desc { font-size: 0.8125em; color: var(--muted-foreground); }
+.specimen .sf.sp-button { display: inline-flex; align-items: center; justify-content: center; gap: 0.5em; padding: 0.55em 1.1em; font-size: 0.875em; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.specimen .sf.sp-button[data-size="sm"] { padding: 0.375em 0.75em; font-size: 0.8125em; }
+.specimen .sf.sp-button[data-size="lg"] { padding: 0.75em 1.5em; font-size: 1em; }
+.specimen .sf.sp-button[data-variant="ghost"] { background: transparent; border-color: transparent; color: var(--foreground); }
+.specimen .sf.sp-button[data-variant="outline"] { background: transparent; color: var(--foreground); }
+.specimen .sf.sp-button[data-variant="destructive"] { --fx-bg: #dc2626; --fx-fg: #ffffff; }
+.specimen .sf.sp-badge { display: inline-flex; align-items: center; gap: 0.35em; padding: 0.2em 0.65em; font-size: 0.75em; font-weight: 600; line-height: 1.4; --badge: var(--primary); }
+.specimen .sf.sp-badge[data-badge-tone="accent"] { --badge: var(--accent); }
+.specimen .sf.sp-badge[data-badge-tone="muted"] { --badge: var(--muted-foreground); }
+.specimen .sf.sp-badge[data-badge-tone="success"] { --badge: #16a34a; }
+.specimen .sf.sp-badge[data-badge-tone="warning"] { --badge: #d97706; }
+.specimen .sf.sp-badge[data-badge-tone="danger"] { --badge: #dc2626; }
+.specimen .sf.sp-badge[data-badge="solid"] { --fx-bg: var(--badge); --fx-fg: #ffffff; border-color: transparent; }
+.specimen .sf.sp-badge[data-badge="solid"][data-badge-tone="primary"] { --fx-fg: var(--primary-foreground); }
+.specimen .sf.sp-badge[data-badge="soft"] { --fx-bg: color-mix(in oklab, var(--badge) 18%, transparent); --fx-fg: var(--badge); border-color: transparent; }
+.specimen .sf.sp-badge[data-badge="outline"] { --fx-bg: transparent; --fx-fg: var(--badge); border-color: var(--badge); }
+.specimen .sp-input-wrap { position: relative; display: inline-flex; align-items: center; }
+.specimen .sp-input-icon { position: absolute; left: 0.75em; z-index: 1; display: inline-flex; color: var(--muted-foreground); pointer-events: none; }
+.specimen .sf.sp-input { padding: 0.55em 0.8em; font-size: 0.875em; min-width: 220px; outline: none; }
+.specimen .sf.sp-input.sp-input-has-icon { padding-left: 2.3em; }
+.specimen .sp-field { display: flex; flex-direction: column; gap: 0.4em; }
+.specimen .sp-field.sp-center { align-items: center; }
+.specimen .sp-field-label { font-size: 0.8125em; font-weight: 600; }
+.specimen .sp-inline { display: inline-flex; align-items: center; gap: 0.5em; }
+.specimen .sp-end { margin-left: auto; display: inline-flex; }
+.specimen .sp-check-slot { width: 1em; display: inline-flex; }
+.specimen .sp-muted { color: var(--muted-foreground); }
+.specimen .sf.sp-select-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: 0.6em; min-width: 200px; padding: 0.55em 0.8em; font-size: 0.875em; }
+.specimen .sf.sp-select-trigger.sp-small { min-width: 0; padding: 0.375em 0.75em; font-size: 0.8125em; font-weight: 600; }
+.specimen .sf.sp-menu[data-slot$="-content"], .specimen .sf.sp-listbox { min-width: max(220px, var(--anchor-width, 0px)); padding: 0.3em; }
+.specimen .sp-slider-head { display: flex; justify-content: space-between; font-size: 0.8125em; font-weight: 600; }
+.specimen .sp-progress-root { display: flex; flex-direction: column; gap: 0.45em; width: 260px; }
+.specimen .sp-toast-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5em; }
+.specimen .sf.sp-toast { display: flex; align-items: flex-start; gap: 0.75em; padding: 0.9em 1em; width: 340px; }
+.specimen .sp-toast-icon { display: inline-flex; margin-top: 0.1em; color: var(--primary); }
+.specimen .sp-toast-icon[data-toast-tone="success"] { color: #16a34a; }
+.specimen .sp-toast-icon[data-toast-tone="danger"] { color: #dc2626; }
+.specimen .sp-toast-body { display: flex; flex-direction: column; gap: 0.2em; flex: 1; font-size: 0.875em; }
+.specimen .sp-toast-body .sp-muted { font-size: 0.93em; }
+.specimen .sf.sp-dialog { display: flex; flex-direction: column; gap: 0.9em; padding: 1.4em; width: 360px; --fx-sh-drop: 0 24px 48px -16px rgb(0 0 0 / 0.5); }
+.specimen .sp-dialog-title { margin: 0; font-weight: 700; font-size: 1.05em; }
+.specimen .sp-dialog-actions { display: flex; justify-content: flex-end; gap: 0.5em; }
+.specimen .sp-otp-group { display: flex; gap: 0.5em; }
+.specimen .sp-tree-spacer { display: inline-block; width: 1em; }
+.specimen .sp-cal-title { font-weight: 700; font-size: 0.875em; }
+.specimen .sf.sp-select-trigger.sp-menu-trigger { min-width: 0; justify-content: flex-start; gap: 0.5em; padding: 0.55em 0.9em; font-weight: 600; }

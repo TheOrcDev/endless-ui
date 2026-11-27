@@ -50,3 +50,21 @@
 .feed-earlier:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .feed-copy[data-copied="copied"] { color: #4ade80; border-color: color-mix(in oklab, #4ade80 55%, transparent); background: color-mix(in oklab, #4ade80 10%, transparent); }
 .feed-copy[data-copied="failed"] { color: #f87171; border-color: color-mix(in oklab, #f87171 55%, transparent); }
+
+/* ---- Preview / Code switch + code panel -------------------------------- */
+.feed-view { position: relative; display: inline-flex; padding: 0.15rem; border-radius: 0.55rem; border: 1px solid var(--border); background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.feed-view-indicator { position: absolute; top: var(--segmented-control-indicator-top); left: var(--segmented-control-indicator-left); width: var(--segmented-control-indicator-width); height: var(--segmented-control-indicator-height); border-radius: 0.4rem; background: color-mix(in oklab, var(--foreground) 12%, transparent); transition: left 180ms ease, width 180ms ease; }
+.feed-view-item { position: relative; z-index: 1; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); border-radius: 0.4rem; cursor: pointer; }
+.feed-view-item[data-checked] { color: var(--foreground); }
+.feed-view-item:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.code-panel { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #0d0d10; }
+.code-panel-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--border); background: color-mix(in oklab, var(--foreground) 3%, transparent); }
+.code-files { display: flex; gap: 0.2rem; overflow-x: auto; }
+.code-file { padding: 0.3rem 0.65rem; border-radius: 0.45rem; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; color: var(--muted-foreground); cursor: pointer; white-space: nowrap; }
+.code-file[data-selected] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 10%, transparent); }
+.code-file:focus-visible { outline: 2px solid var(--ring); }
+.code-view { position: relative; }
+.code-view[hidden] { display: none; }
+.code-copy { position: absolute; top: 0.6rem; right: 0.75rem; z-index: 1; }
+.code-copy .feed-copy { background: #0d0d10; }
+.code-view pre { margin: 0; max-height: 460px; overflow: auto; padding: 1rem 1.1rem; font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.75rem; line-height: 1.6; color: #e4e4e7; tab-size: 2; }

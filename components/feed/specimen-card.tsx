@@ -1,13 +1,15 @@
 "use client";
 
 import type { Spec } from "@json-render/core";
-import { Button } from "@ui-sdk/react/button";
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control";
 import { toast } from "@ui-sdk/react/toast";
-import { Check, Copy, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { SpecView } from "@/components/specimen/spec-view";
 import { copyPromptFor, uiSdkComponentsIn, uiSdkDocsUrl } from "@/lib/catalog/ui-sdk-map";
+
+import { CodePanel } from "./code-panel";
+import { CopyButton } from "./copy-button";
 
 export interface SpecimenCardProps {
   id: number;
@@ -27,18 +29,8 @@ export interface SpecimenCardProps {
 /** Feed chrome around one specimen. */
 export function SpecimenCard({ id, component, styleLabel, spec, building, prompt, model, buildMs, agentHidden, agent }: SpecimenCardProps) {
   const used = uiSdkComponentsIn(spec);
-  const [copied, setCopied] = useState<"idle" | "copied" | "failed">("idle");
-  useEffect(() => {
-    if (copied === "idle") return;
-    const t = window.setTimeout(() => setCopied("idle"), 2000);
-    return () => window.clearTimeout(t);
-  }, [copied]);
-  const copy = async () => {
-    if (!prompt) return;
-    const ok = await copyText(copyPromptFor(prompt, spec));
-    setCopied(ok ? "copied" : "failed");
-    if (ok) toast.success("Prompt copied", { description: "Paste it into your agent to rebuild this with ui-sdk." });
-  };
+  const [view, setView] = useState<"preview" | "code">("preview");
+  const showCode = view === "code" && !building && !!spec;
   return (
     <article
       className="feed-card"
@@ -48,7 +40,8 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
       aria-label={`${component} in ${styleLabel}`}
       data-block-id={id}
     >
-      <header className="feed-card-head">
+      {/* Chrome controls are UI SDK components too; keep them out of the AI's interaction scripts. */}
+      <header className="feed-card-head" data-agent-hidden="">
         <div className="flex min-w-0 items-baseline gap-2">
           <span className="font-mono text-xs text-muted-foreground">#{id}</span>
           <h2 className="truncate text-sm font-semibold capitalize">{component.replace(/-/g, " ")}</h2>
@@ -64,22 +57,39 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
           {building ? (
             <span className="feed-building">building…</span>
           ) : (
-            prompt && (
-              <Button onClick={copy} className="feed-copy" data-copied={copied === "idle" ? undefined : copied} aria-label={`Copy prompt (#${id})`}>
-                {copied === "copied" ? (
-                  <Check className="size-3.5" aria-hidden="true" />
-                ) : copied === "failed" ? (
-                  <X className="size-3.5" aria-hidden="true" />
-                ) : (
-                  <Copy className="size-3.5" aria-hidden="true" />
-                )}
-                <span aria-live="polite">{copied === "copied" ? "Text copied" : copied === "failed" ? "Copy failed" : "Copy prompt"}</span>
-              </Button>
-            )
+            <>
+              {spec && (
+                <SegmentedControl aria-label={`View for #${id}`} value={view} onValueChange={(v) => v && setView(v as "preview" | "code")} className="feed-view">
+                  <SegmentedControlIndicator className="feed-view-indicator" />
+                  <SegmentedControlItem value="preview" className="feed-view-item">
+                    Preview
+                  </SegmentedControlItem>
+                  <SegmentedControlItem value="code" className="feed-view-item">
+                    Code
+                  </SegmentedControlItem>
+                </SegmentedControl>
+              )}
+              {prompt && (
+                <CopyButton
+                  label="Copy prompt"
+                  ariaLabel={`#${id}`}
+                  getText={() => copyPromptFor(prompt, spec)}
+                  onCopied={() => toast.success("Prompt copied", { description: "Paste it into your agent to rebuild this with ui-sdk." })}
+                />
+              )}
+            </>
           )}
         </div>
       </header>
-      <SpecView spec={spec} loading={building} />
+      {/* Preview stays mounted while the code is shown, so its interactive state survives a switch. */}
+      <div hidden={showCode}>
+        <SpecView spec={spec} loading={building} />
+      </div>
+      {showCode && (
+        <div data-agent-hidden="">
+          <CodePanel spec={spec!} component={component} styleLabel={styleLabel} />
+        </div>
+      )}
       <footer className="feed-card-foot">
         {used.length > 0 && (
           <span className="flex flex-wrap items-center gap-1.5">
@@ -96,26 +106,4 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
       </footer>
     </article>
   );
-}
-
-/** Copy text, falling back to a hidden textarea when the Clipboard API refuses. */
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      return document.execCommand("copy");
-    } catch {
-      return false;
-    } finally {
-      ta.remove();
-    }
-  }
 }
