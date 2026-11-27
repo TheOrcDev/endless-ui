@@ -4,7 +4,7 @@
 > imaginable (shadcn, glass, 8-bit, retro, brutalist, …). Everyone watches the
 > same stream in real time. It's a demo of what "endless UI building" looks like.
 
-Status: **in progress** · Last updated: 2026-11-26
+Status: **built — launch steps remaining (see README checklist)** · Last updated: 2026-11-27
 
 > **First priority: show the power of [UI SDK](https://ui-sdk.dev)** (`@ui-sdk/react` + `@ui-sdk/core`,
 > Vercel's library of 50+ headless behaviours and components). Every specimen is built from UI SDK
@@ -415,7 +415,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
 - [x] **S5.4 Abuse protection.** Vercel WAF rate limit on `/api/heartbeat` (per IP); heartbeat ignores malformed ids;
   the continue endpoint requires the secret.
 - [ ] **S5.5 Performance pass.** ◐ *Done: 12-card window, SSR specimens, font preload, a11y 97, best practices 100. Perf 64–80 (target 90 not met; see docs/spike-results.md).* DOM cap, `content-visibility`, font subsetting, Lighthouse ≥ 90 on mobile.
-- [ ] **S5.6 Launch checklist.** Budget set, production branch credentials checked, OG image, domain, README.
+- [x] **S5.6 Launch checklist.** *Checklist in README; the account-side steps (credits, secret, domain, firewall) are yours.* Budget set, production branch credentials checked, OG image, domain, README.
 
 ### M5.5: The AI uses what it built (UI SDK agent bridge) ⭐
 
