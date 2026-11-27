@@ -414,7 +414,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
   errors, and data transfer. Write the results down; this tells us the real limits before sharing the link widely.
 - [x] **S5.4 Abuse protection.** Vercel WAF rate limit on `/api/heartbeat` (per IP); heartbeat ignores malformed ids;
   the continue endpoint requires the secret.
-- [ ] **S5.5 Performance pass.** DOM cap, `content-visibility`, font subsetting, Lighthouse ≥ 90 on mobile.
+- [ ] **S5.5 Performance pass.** ◐ *Done: 12-card window, SSR specimens, font preload, a11y 97, best practices 100. Perf 64–80 (target 90 not met; see docs/spike-results.md).* DOM cap, `content-visibility`, font subsetting, Lighthouse ≥ 90 on mobile.
 - [ ] **S5.6 Launch checklist.** Budget set, production branch credentials checked, OG image, domain, README.
 
 ### M5.5: The AI uses what it built (UI SDK agent bridge) ⭐

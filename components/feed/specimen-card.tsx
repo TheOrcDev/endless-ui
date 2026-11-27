@@ -57,7 +57,7 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
             <span className="feed-building">building…</span>
           ) : (
             prompt && (
-              <Button onClick={copy} className="feed-copy" aria-label={`Copy the prompt for #${id}`}>
+              <Button onClick={copy} className="feed-copy" aria-label={`Copy prompt (#${id})`}>
                 <Copy className="size-3.5" aria-hidden="true" />
                 Copy prompt
               </Button>

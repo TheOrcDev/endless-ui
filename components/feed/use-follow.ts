@@ -15,6 +15,7 @@ export function useFollow(signal: unknown) {
   const [following, setFollowing] = useState(true);
   const followingRef = useRef(true);
   const programmatic = useRef(false);
+  const firstScroll = useRef(true);
 
   useEffect(() => {
     const onScroll = () => {
@@ -37,7 +38,10 @@ export function useFollow(signal: unknown) {
   }, []);
 
   useLayoutEffect(() => {
-    if (followingRef.current) scrollToBottom(prefersReducedMotion() ? "auto" : "smooth");
+    if (!followingRef.current) return;
+    // Land on the live edge instantly on first load; animate later arrivals.
+    scrollToBottom(firstScroll.current || prefersReducedMotion() ? "auto" : "smooth");
+    firstScroll.current = false;
   }, [signal, scrollToBottom]);
 
   // Specimens mount client-side and grow after the first paint; stay pinned.

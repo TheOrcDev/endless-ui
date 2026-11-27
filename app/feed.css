@@ -42,3 +42,9 @@
 .specimen .agent-touch { animation: agent-touch 1.1s ease-out; border-radius: 8px; }
 @keyframes agent-touch { 0% { box-shadow: 0 0 0 0 rgb(167 139 250 / 0.85); } 100% { box-shadow: 0 0 0 14px rgb(167 139 250 / 0); } }
 @media (prefers-reduced-motion: reduce) { .specimen .agent-touch { animation: none; outline: 2px solid #a78bfa; } }
+
+/* Offscreen cards skip rendering; the newest (and the playing one) never do. */
+.feed-card:not(:last-of-type):not([data-agent-playing]) > .specimen { content-visibility: auto; contain-intrinsic-size: auto 440px; }
+.feed-earlier { align-self: center; margin-top: 0.5rem; padding: 0.45rem 0.9rem; border-radius: 999px; border: 1px solid var(--border); font-size: 0.75rem; font-weight: 600; color: var(--muted-foreground); cursor: pointer; }
+.feed-earlier:hover { color: var(--foreground); border-color: var(--foreground); }
+.feed-earlier:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }

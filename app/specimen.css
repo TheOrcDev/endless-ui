@@ -116,7 +116,7 @@
     var(--background);
 }
 
-.specimen-placeholder { min-height: 260px; border-radius: 14px; background: color-mix(in oklab, currentColor 4%, transparent); }
+.specimen-placeholder { min-height: 380px; border-radius: 14px; background: color-mix(in oklab, currentColor 4%, transparent); }
 
 /* ---- Effect presets: batch 1 ------------------------------------------ */
 

@@ -129,3 +129,26 @@ and sheds load somewhere between 300 and 600. Consequences:
   2 s, so polling viewers cost ~one query per 2 s in total.
 - Before sharing widely: ask Neon about Realtime limits on paid plans, or
   re-run this test on the plan you launch on.
+
+## S5.5 — Performance pass (Lighthouse 12, mobile, local production build)
+
+| Change | Perf | A11y | CLS | LCP |
+|---|---|---|---|---|
+| Baseline (40 client-only specimens) | 67 | 90 | 0.255 | 5.1 s |
+| Render newest 12 first + "Show earlier"; inert modal preview; a11y names | 80 | 93 | 0.061 | 5.1 s |
+| SSR specimens (own spec renderer) | 65 | 97 | 0.349 | 4.5 s |
+| + preload all specimen fonts | 73–75 | 97 | 0.13–0.16 | 5.3 s |
+| + instant first scroll to the live edge | 64–80 | 97 | 0.001–0.47 | 3.8–5.3 s |
+
+Best practices: 100 throughout. **Target ≥ 90 not met.**
+
+Why the numbers swing: the audited tab sends a heartbeat, which wakes the
+generator, so specimens build and land *during* the audit — layout and the
+largest element change by design. With auto-follow disabled CLS is 0.001,
+so remaining CLS comes from following the live edge as content settles.
+LCP (~4–5 s, almost all render delay) is the cost of hydrating a large client
+page under mobile CPU throttling.
+
+Next steps toward 90: code-split specimen parts by component type (dynamic
+import per catalog type, so a page only loads the UI SDK components on it),
+move card chrome to server components, and audit with the generator paused.

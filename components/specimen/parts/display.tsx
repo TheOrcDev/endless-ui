@@ -144,7 +144,7 @@ export function ModalPreview({ title, description, confirmLabel, cancelLabel, de
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.6em" }}>
       {/* In-frame preview keeps the design visible in the feed. */}
-      <div {...s} aria-hidden="true" style={box}>
+      <div {...s} inert style={box}>
         {text("span", "span")}
         <div style={{ display: "flex", justifyContent: "flex-end", gap: "0.5em" }}>
           {cancelLabel && <Button label={cancelLabel} variant="ghost" size="sm" skin={skin} />}

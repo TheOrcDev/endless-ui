@@ -22,15 +22,15 @@ import type { FontId } from "@/lib/catalog/schema-parts";
 const uiSans = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const uiMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
 const spSans = Geist({ subsets: ["latin"], variable: "--sp-font-sans" });
-const spGeometric = Space_Grotesk({ subsets: ["latin"], variable: "--sp-font-geometric", display: "swap", preload: false });
-const spPixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--sp-font-pixel", display: "swap", preload: false });
-const spPixelBold = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--sp-font-pixel-bold", display: "swap", preload: false });
-const spTerminal = VT323({ subsets: ["latin"], weight: "400", variable: "--sp-font-terminal", display: "swap", preload: false });
-const spMono = Geist_Mono({ subsets: ["latin"], variable: "--sp-font-mono", display: "swap", preload: false });
-const spSerif = Playfair_Display({ subsets: ["latin"], variable: "--sp-font-serif", display: "swap", preload: false });
-const spRounded = Nunito({ subsets: ["latin"], variable: "--sp-font-rounded", display: "swap", preload: false });
-const spGroovy = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--sp-font-groovy", display: "swap", preload: false });
-const spHandwritten = Caveat({ subsets: ["latin"], variable: "--sp-font-handwritten", display: "swap", preload: false });
+const spGeometric = Space_Grotesk({ subsets: ["latin"], variable: "--sp-font-geometric", display: "swap", preload: true });
+const spPixel = Silkscreen({ subsets: ["latin"], weight: ["400", "700"], variable: "--sp-font-pixel", display: "swap", preload: true });
+const spPixelBold = Press_Start_2P({ subsets: ["latin"], weight: "400", variable: "--sp-font-pixel-bold", display: "swap", preload: true });
+const spTerminal = VT323({ subsets: ["latin"], weight: "400", variable: "--sp-font-terminal", display: "swap", preload: true });
+const spMono = Geist_Mono({ subsets: ["latin"], variable: "--sp-font-mono", display: "swap", preload: true });
+const spSerif = Playfair_Display({ subsets: ["latin"], variable: "--sp-font-serif", display: "swap", preload: true });
+const spRounded = Nunito({ subsets: ["latin"], variable: "--sp-font-rounded", display: "swap", preload: true });
+const spGroovy = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--sp-font-groovy", display: "swap", preload: true });
+const spHandwritten = Caveat({ subsets: ["latin"], variable: "--sp-font-handwritten", display: "swap", preload: true });
 
 const fonts: Record<FontId, { variable: string }> = {
   sans: spSans,

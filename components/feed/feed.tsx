@@ -17,6 +17,8 @@ import { useHeartbeat } from "./use-heartbeat";
 import { useScriptPlayer } from "./use-script-player";
 import { SpecimenCard } from "./specimen-card";
 
+const INITIAL_VISIBLE = 12;
+
 export interface FeedProps {
   blocksQuery: SealedLiveQuery<FeedBlockRow>;
   patchesQuery: SealedLiveQuery<BuildingPatchRow>;
@@ -50,6 +52,10 @@ export function Feed(props: FeedProps) {
   const last = shown.at(-1);
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
   const viewers = useHeartbeat();
+  // Render only the newest few at first (DOM size, hydration cost, layout shift).
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? shown : shown.slice(-INITIAL_VISIBLE);
+  const hiddenCount = shown.length - visible.length;
   const idle = useIdle(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`, last?.status === "building");
   const armed = useJustFinished(shown, following);
   const player = useScriptPlayer(armed);
@@ -61,7 +67,12 @@ export function Feed(props: FeedProps) {
       <p className="sr-only" data-testid="feed-status">
         {blocks.status} · {shown.filter((b) => b.status === "done").length} specimens · {patches.data?.length ?? 0} patch lines
       </p>
-      {shown.map((b) => {
+      {hiddenCount > 0 && (
+        <button type="button" className="feed-earlier" onClick={() => setExpanded(true)}>
+          Show {hiddenCount} earlier specimen{hiddenCount === 1 ? "" : "s"}
+        </button>
+      )}
+      {visible.map((b) => {
         const building = b.status === "building";
         const partial = partials.get(b.id);
         const spec = building ? (partial && partial.root ? partial : null) : (b.spec as Spec);
