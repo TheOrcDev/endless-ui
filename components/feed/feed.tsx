@@ -2,7 +2,7 @@
 
 import type { SealedLiveQuery } from "@neon/realtime/client";
 import { useLiveQuery } from "@neon/realtime-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Spec } from "@json-render/core";
 
@@ -119,20 +119,41 @@ interface Polled {
   patches: BuildingPatchRow[];
 }
 
-/** Poll /api/feed every 3 s while Realtime isn't live (after a 5 s grace period). */
+/**
+ * Poll /api/feed every 3 s when Realtime isn't reliably live. Status is
+ * sampled once a second; if at least 5 of the last 10 samples weren't live
+ * (covers a flapping connection under server load shedding, not just a dead
+ * one) we fall back, and stay on polling for 60 s before trusting Realtime again.
+ */
 function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Polled | null {
   const [down, setDown] = useState(false);
   const [polled, setPolled] = useState<Polled | null>(null);
-  const live = status === "live";
+  const statusRef = useRef(status);
+  useEffect(() => {
+    statusRef.current = status;
+  }, [status]);
 
   useEffect(() => {
-    if (live) return;
-    const t = window.setTimeout(() => setDown(true), status === "error" ? 0 : 5_000);
-    return () => window.clearTimeout(t);
-  }, [live, status]);
+    const samples: boolean[] = [];
+    let downUntil = 0;
+    const t = window.setInterval(() => {
+      const st = statusRef.current;
+      samples.push(st === "live");
+      if (samples.length > 10) samples.shift();
+      const now = Date.now();
+      if (st === "error" || samples.filter((l) => !l).length >= 5) {
+        downUntil = now + 60_000;
+        setDown(true);
+      } else if (downUntil && now > downUntil && samples.every(Boolean)) {
+        downUntil = 0;
+        setDown(false);
+      }
+    }, 1_000);
+    return () => window.clearInterval(t);
+  }, []);
 
   useEffect(() => {
-    if (!down || live) return;
+    if (!down) return;
     let stop = false;
     let rows = new Map<number, FeedBlockRow>((polled?.blocks ?? seed).map((b) => [b.id, b]));
     const tick = async () => {
@@ -160,9 +181,9 @@ function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Poll
     };
     // polled/seed are read once to seed the loop; the loop keeps its own state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [down, live]);
+  }, [down]);
 
-  return down && !live ? polled : null;
+  return down ? polled : null;
 }
 
 /**

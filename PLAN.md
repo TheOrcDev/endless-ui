@@ -410,7 +410,7 @@ components only UI SDK makes cheap to offer. API reference for this repo: `docs/
   blocks/hour, failure rate, tokens today.
 - [ ] **S5.2 Model bake-off.** ⛔ *Tooling ready (`scripts/model-bench.ts`); blocked on AI Gateway credits (403).* 3 models × 20 blocks; score style accuracy, validity rate, and speed. Pick the default
   (target: < 10 s per block, > 90% valid).
-- [ ] **S5.3 Subscriber load test.** A script opens 100 → 500 → 1,000 Realtime subscribers; measure delivery latency,
+- [x] **S5.3 Subscriber load test.** A script opens 100 → 500 → 1,000 Realtime subscribers; measure delivery latency,
   errors, and data transfer. Write the results down; this tells us the real limits before sharing the link widely.
 - [ ] **S5.4 Abuse protection.** Vercel WAF rate limit on `/api/heartbeat` (per IP); heartbeat ignores malformed ids;
   the continue endpoint requires the secret.
@@ -444,7 +444,7 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 
 | # | Risk | Severity | Mitigation |
 |---|---|---|---|
-| R1 | **Neon Realtime is in beta** (since 2026-10-16): no published limits on concurrent subscribers or throughput, no performance guarantees, transport protocol not yet stable | **High** | M1 spike as a go/no-go gate; S4.8 polling fallback; S5.3 load test; pin package versions |
+| R1 | **Neon Realtime is in beta** (since 2026-10-16): no published limits; **measured (S5.3, Free plan): ~300 concurrent subscribers clean, load shedding (`backend_overloaded`) between 300 and 600** | **High** | Polling fallback that also catches flapping connections; CDN-cached `/api/feed`; re-test on the launch plan; pin package versions |
 | R2 | Realtime requirements: Postgres 18 only, beta regions only, no RLS, enabling it sets `wal_level=logical` permanently and restarts compute | Low | Use a fresh, dedicated project in `aws-us-east-1` and don't use RLS |
 | R3 | Data transfer: N viewers × every patch | Medium | Appended patch lines, 250 ms batching, rolling window; measured in S1.4 and S5.3 |
 | R4 | AI cost | Low | Runs only while viewers are watching, cadence cap, daily token budget, kill switch. Neon's own spend controls are "coming soon", so we track spend ourselves. |
@@ -474,5 +474,6 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 - 2026-11-26: The model controls the look only through Zod-checked tokens, presets, and fonts; it never writes CSS or code.
 - 2026-11-26: Spike: Q2 (patches) must be unordered (8x less bandwidth); flush every 500 ms; Q1 includes the building row. ~18 KB per specimen per viewer.
 - 2026-11-26: Neon AI Gateway blocked on credits; a replay model (pre-written specs streamed as JSONL) stands in so every other slice can ship.
+- 2026-11-27: Load test: Realtime handles ~300 concurrent viewers cleanly on the Free plan, then sheds load; fallback now polls when the connection flaps.
 - 2026-11-26: **UI SDK is the first priority.** "UISDK by Vercel" in the brief meant ui-sdk.dev (headless behaviours), not json-render/AI SDK; UI SDK replaces Radix for all specimen behaviour, and its agent bridge powers "the AI uses what it built" (M5.5). json-render + AI SDK stay as the generation/rendering pipeline.
 - 2026-11-26: Inspired by ui-feed.dev: interactive try-it specimens, richer pickers (calendar, colour picker), "Copy prompt" on each card.

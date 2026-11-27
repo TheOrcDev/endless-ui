@@ -99,3 +99,33 @@ viewer-hour, so cadence is the main lever on egress.
   (target was < 2× the 12 s cadence).
 - With heartbeats stopped, the generator stopped on its own (`no-viewers`)
   ~90 s after the last heartbeat, as designed.
+
+## S5.3 — Subscriber load test
+
+`pnpm tsx scripts/load-test.ts 100 300 600 1000` — N independent Realtime
+clients (one WebSocket each, from one laptop) on the patch stream (Q2), then
+one replay block. Neon Free plan, `@neon/realtime` 0.2.2 (beta).
+
+| Subscribers | Got live | Connect time | Received the block | First patch p50 / p95 | WS traffic for the block |
+|---|---|---|---|---|---|
+| 100 | 100 | 3 s | 100 | 1.29 / 1.29 s | 0.5 MB |
+| 300 | 300 | 5 s | 300 | 1.18 / 1.21 s | 1.4 MB |
+| 600 | 600 | 19–38 s | 87–308 | ~1.1–2.1 s | 0.4–2.4 MB |
+| 1000 | 978 (45 s cap) | 45 s | 495 | 1.28 / 1.61 s | 2.2 MB |
+
+"First patch" includes the replay model's start delay and the 500 ms flush.
+
+Diagnosis at 600 (SDK debug logs): **0 client heartbeat timeouts** (the
+laptop keeps up), but **159 `backend_overloaded`** subscription rejections
+and ~3,000 server-closed connections that the SDK reconnects — documented
+load-shedding behaviour. At the moment the block started, 505–535 of 600
+clients were back in `connecting`.
+
+**Verdict:** this Realtime setup serves **~300 concurrent viewers cleanly**
+and sheds load somewhere between 300 and 600. Consequences:
+- The polling fallback now samples status every second and falls back when
+  ≥5 of the last 10 samples weren't live (handles *flapping*, not only dead
+  connections), staying on polling for 60 s. `/api/feed` is CDN-cached for
+  2 s, so polling viewers cost ~one query per 2 s in total.
+- Before sharing widely: ask Neon about Realtime limits on paid plans, or
+  re-run this test on the plan you launch on.
