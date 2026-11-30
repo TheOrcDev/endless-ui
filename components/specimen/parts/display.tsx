@@ -10,6 +10,7 @@ import { Tooltip as UITooltip, TooltipArrow, TooltipContent, TooltipTrigger } fr
 
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSurface } from "@/lib/catalog/specimen-context";
+import { useSharedState } from "@/lib/state/client";
 
 import { Button } from "./controls";
 import { Icon } from "./icon";
@@ -19,8 +20,9 @@ export function Tabs({ tabs, value, variant, skin }: PropsOf<"Tabs">) {
   const panel = useSurface(skin, "surface");
   const v = variant ?? "pill";
   const initial = tabs.find((t) => t.label === value)?.label ?? tabs[0].label;
+  const [active, setActive] = useSharedState<string | null>("value", initial);
   return (
-    <UITabs defaultValue={initial} className="sp-tabs" data-variant={v} style={{ width: 320 }}>
+    <UITabs value={active} onValueChange={(next, d) => setActive(next as string | null, d)} className="sp-tabs" data-variant={v} style={{ width: 320 }}>
       <TabsList aria-label="Tabs" {...(v === "underline" ? {} : list)} className={`${v === "underline" ? "" : list.className} sp-tabs-list`}>
         {tabs.map((t) => (
           <TabsTab key={t.label} value={t.label} className="sp-tab">
@@ -41,8 +43,9 @@ export function Accordion({ items, open, skin }: PropsOf<"Accordion">) {
   const s = useSurface(skin, "surface");
   // Item values are their titles, so the agent bridge can address them by name.
   const initial = open != null && open < items.length ? [items[open].title] : [];
+  const [expanded, setExpanded] = useSharedState<string[]>("value", initial);
   return (
-    <UIAccordion collapsible defaultValue={initial} aria-label="Questions" {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
+    <UIAccordion collapsible value={expanded} onValueChange={(next, d) => setExpanded(next as string[], d)} aria-label="Questions" {...s} className={`${s.className} sp-accordion`} style={{ ...s.style, width: 320 }}>
       {items.map((it, i) => (
         <AccordionItem key={i} value={it.title} className="sp-acc-item">
           <AccordionHeader style={{ margin: 0 }}>

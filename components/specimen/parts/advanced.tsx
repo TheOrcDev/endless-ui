@@ -32,6 +32,7 @@ import { Fragment } from "react";
 import type { PropsOf } from "@/lib/catalog/defs";
 import { iconLabel } from "@/lib/catalog/icon-labels";
 import { useSurface } from "@/lib/catalog/specimen-context";
+import { useSharedState } from "@/lib/state/client";
 
 import { Icon } from "./icon";
 
@@ -43,6 +44,7 @@ export function Combobox({ label, placeholder, options, value, multiple, skin }:
   const panel = useSurface(skin, "surface");
   const chip = useSurface(skin, "muted");
   const picked = (value ?? []).filter((v) => options.includes(v));
+  const [chosen, setChosen] = useSharedState<string | string[] | null>("value", multiple ? picked : (picked[0] ?? null));
   const list = (
     <ComboboxContent sideOffset={6} {...panel} className={`${panel.className} sp-menu`} style={{ ...panel.style, minWidth: "var(--anchor-width)" }}>
       <ComboboxEmpty className="sp-menu-empty">Nothing matches.</ComboboxEmpty>
@@ -61,7 +63,7 @@ export function Combobox({ label, placeholder, options, value, multiple, skin }:
   const head = label && <ComboboxLabel style={fieldLabel}>{label}</ComboboxLabel>;
   if (multiple) {
     return (
-      <UICombobox multiple defaultValue={picked}>
+      <UICombobox multiple value={Array.isArray(chosen) ? chosen : []} onValueChange={(next, d) => setChosen(next as string[], d)}>
         <div style={{ display: "flex", flexDirection: "column", gap: "0.4em", width: 300 }}>
           {head}
           <div {...box} className={`${box.className} sp-combo-box`}>
@@ -90,7 +92,7 @@ export function Combobox({ label, placeholder, options, value, multiple, skin }:
     );
   }
   return (
-    <UICombobox defaultValue={picked[0] ?? null}>
+    <UICombobox value={Array.isArray(chosen) ? null : chosen} onValueChange={(next, d) => setChosen(next as string | null, d)}>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.4em", width: 260 }}>
         {head}
         <div {...box} className={`${box.className} sp-combo-box`}>
@@ -142,9 +144,10 @@ export function Command({ placeholder, items, skin }: PropsOf<"Command">) {
 
 export function NumberInput({ label, value, min, max, step, unit, skin }: PropsOf<"NumberInput">) {
   const s = useSurface(skin, "surface");
+  const [n, setN] = useSharedState<number | null>("value", value ?? 0);
   return (
     <Field style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
-      <UINumberInput defaultValue={value ?? 0} min={min ?? undefined} max={max ?? undefined} step={step ?? 1} className="sp-number-root">
+      <UINumberInput value={n} onValueChange={(next, d) => setN(next, d)} min={min ?? undefined} max={max ?? undefined} step={step ?? 1} className="sp-number-root">
         {label && (
           <NumberInputScrubArea className="sp-scrub">
             <FieldLabel style={fieldLabel}>{label}</FieldLabel>
@@ -233,9 +236,9 @@ export function Toolbar({ label, items, skin }: PropsOf<"Toolbar">) {
           <Fragment key={i}>
             {it.separatorBefore && <ToolbarSeparator className="sp-toolbar-sep" />}
             {it.toggle ? (
-              <Toggle defaultPressed={it.pressed ?? false} aria-label={it.label ? undefined : name} className="sp-tool">
+              <ToolbarToggle index={i} initial={it.pressed ?? false} aria-label={it.label ? undefined : name}>
                 {content}
-              </Toggle>
+              </ToolbarToggle>
             ) : (
               <ToolbarButton aria-label={it.label ? undefined : name} className="sp-tool">
                 {content}
@@ -248,13 +251,24 @@ export function Toolbar({ label, items, skin }: PropsOf<"Toolbar">) {
   );
 }
 
+/** One toggle in a Toolbar; each shares its own `pressed.<index>` state. */
+function ToolbarToggle({ index, initial, children, ...rest }: { index: number; initial: boolean; children: React.ReactNode; "aria-label"?: string }) {
+  const [pressed, setPressed] = useSharedState<boolean>(`pressed.${index}`, initial);
+  return (
+    <Toggle pressed={pressed} onPressedChange={setPressed} className="sp-tool" {...rest}>
+      {children}
+    </Toggle>
+  );
+}
+
 export function DatePicker({ label, value, skin }: PropsOf<"DatePicker">) {
   const field = useSurface(skin, "surface");
   const panel = useSurface(skin, "surface");
+  const [date, setDate] = useSharedState<string | null>("value", value ?? null);
   return (
     <Field style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
       {label && <FieldLabel style={fieldLabel}>{label}</FieldLabel>}
-      <UIDatePicker defaultValue={value ?? null}>
+      <UIDatePicker value={date} onValueChange={(next, d) => setDate(typeof next === "string" ? next : null, d)}>
         <div {...field} className={`${field.className} sp-combo-box`} style={{ ...field.style, width: 240 }}>
           <DatePickerInput aria-label={label ? undefined : "Date"} className="sp-combo-input" />
           <DatePickerTrigger aria-label="Open calendar" className="sp-icon-btn">
@@ -269,10 +283,11 @@ export function DatePicker({ label, value, skin }: PropsOf<"DatePicker">) {
 
 export function TimeInput({ label, value, hourCycle, skin }: PropsOf<"TimeInput">) {
   const s = useSurface(skin, "surface");
+  const [time, setTime] = useSharedState<string | null>("value", value ?? null);
   return (
     <Field style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
       {label && <FieldLabel style={fieldLabel}>{label}</FieldLabel>}
-      <UITimeInput defaultValue={value ?? null} hourCycle={hourCycle ?? undefined} aria-label={label ? undefined : "Time"} {...s} className={`${s.className} sp-time`} />
+      <UITimeInput value={time} onValueChange={(next, d) => setTime(next, d)} hourCycle={hourCycle ?? undefined} aria-label={label ? undefined : "Time"} {...s} className={`${s.className} sp-time`} />
     </Field>
   );
 }
@@ -281,8 +296,9 @@ export function Pagination({ pageCount, page, skin }: PropsOf<"Pagination">) {
   // State-driven surface: CSS sets --fx-bg per page state, so no inline tone vars.
   const { className, "data-tone": tone } = useSurface(skin, "surface");
   const s = { className, "data-tone": tone };
+  const [current, setCurrent] = useSharedState<number>("page", Math.min(page ?? 1, pageCount));
   return (
-    <UIPagination aria-label="Pagination" pageCount={pageCount} defaultPage={Math.min(page ?? 1, pageCount)} className="sp-pagination">
+    <UIPagination aria-label="Pagination" pageCount={pageCount} page={current} onPageChange={setCurrent} className="sp-pagination">
       <PaginationList className="sp-pagination-list">
         {({ items }) => (
           <>

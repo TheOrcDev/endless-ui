@@ -8,10 +8,10 @@ import { Switch, SwitchThumb } from "@ui-sdk/react/switch";
 import { Listbox as UIListbox, ListboxItem, ListboxItemIndicator } from "@ui-sdk/react/listbox";
 import { Menu as UIMenu, MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
 import { Select, SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
-import { useState } from "react";
 
 import type { PropsOf } from "@/lib/catalog/defs";
 import { useSurface } from "@/lib/catalog/specimen-context";
+import { useSharedState } from "@/lib/state/client";
 
 import { Icon } from "./icon";
 
@@ -21,8 +21,9 @@ export function Dropdown({ label, placeholder, options, value, icon, disabled, s
   const trigger = useSurface(skin, "surface");
   const panel = useSurface(skin, "surface");
   const initial = value && options.includes(value) ? value : null;
+  const [v, setV] = useSharedState<string | null>("value", initial);
   return (
-    <Select items={options} defaultValue={initial} placeholder={placeholder ?? "Select…"} disabled={disabled ?? false}>
+    <Select items={options} value={v} onValueChange={(next, d) => setV(next as string | null, d)} placeholder={placeholder ?? "Select…"} disabled={disabled ?? false}>
       <div style={{ display: "flex", flexDirection: "column", gap: "0.4em" }}>
         {label && <SelectLabel style={fieldLabel}>{label}</SelectLabel>}
         <SelectTrigger
@@ -111,6 +112,7 @@ export function Listbox({ label, items, value, multiple, skin }: PropsOf<"Listbo
   const s = useSurface(skin, "surface");
   const labels = items.map((i) => i.label);
   const initial = value && labels.includes(value) ? value : null;
+  const [v, setV] = useSharedState<string | string[] | null>("value", multiple ? (initial ? [initial] : []) : initial);
   const common = { "aria-label": label ?? "Options", className: `${s.className} sp-menu sp-listbox`, style: { ...s.style, minWidth: 220 } };
   const rows = items.map((item) => (
     <ListboxItem key={item.label} value={item.label} className="sp-menu-item">
@@ -123,11 +125,11 @@ export function Listbox({ label, items, value, multiple, skin }: PropsOf<"Listbo
     </ListboxItem>
   ));
   return multiple ? (
-    <UIListbox multiple defaultValue={initial ? [initial] : []} data-tone={s["data-tone"]} {...common}>
+    <UIListbox multiple value={Array.isArray(v) ? v : []} onValueChange={(next, d) => setV(next as string[], d)} data-tone={s["data-tone"]} {...common}>
       {rows}
     </UIListbox>
   ) : (
-    <UIListbox defaultValue={initial} data-tone={s["data-tone"]} {...common}>
+    <UIListbox value={Array.isArray(v) ? null : v} onValueChange={(next, d) => setV(next as string | null, d)} data-tone={s["data-tone"]} {...common}>
       {rows}
     </UIListbox>
   );
@@ -135,8 +137,9 @@ export function Listbox({ label, items, value, multiple, skin }: PropsOf<"Listbo
 
 export function Toggle({ label, checked, disabled, skin }: PropsOf<"Toggle">) {
   const s = useSurface(skin, "muted");
+  const [on, setOn] = useSharedState<boolean>("checked", checked ?? false);
   const control = (
-    <Switch defaultChecked={checked ?? false} disabled={disabled ?? false} aria-label={label ? undefined : "Toggle"} className={`${s.className} sp-switch`} data-tone={s["data-tone"]}>
+    <Switch checked={on} onCheckedChange={setOn} disabled={disabled ?? false} aria-label={label ? undefined : "Toggle"} className={`${s.className} sp-switch`} data-tone={s["data-tone"]}>
       <SwitchThumb className="sp-switch-thumb" />
     </Switch>
   );
@@ -151,9 +154,10 @@ export function Toggle({ label, checked, disabled, skin }: PropsOf<"Toggle">) {
 
 export function Checkbox({ label, checked, disabled, skin }: PropsOf<"Checkbox">) {
   const s = useSurface(skin, "surface");
+  const [on, setOn] = useSharedState<boolean>("checked", checked ?? false);
   return (
     <label className="sp-choice">
-      <UICheckbox defaultChecked={checked ?? false} disabled={disabled ?? false} className={`${s.className} sp-check`} data-tone={s["data-tone"]}>
+      <UICheckbox checked={on} onCheckedChange={(next, d) => setOn(next === true, d)} disabled={disabled ?? false} className={`${s.className} sp-check`} data-tone={s["data-tone"]}>
         <CheckboxIndicator aria-hidden="true" style={{ display: "inline-flex" }}>
           <Check style={{ width: "0.8em", height: "0.8em" }} strokeWidth={3.5} />
         </CheckboxIndicator>
@@ -167,8 +171,9 @@ export function RadioGroup({ label, options, value, orientation, skin }: PropsOf
   const s = useSurface(skin, "surface");
   const initial = value && options.includes(value) ? value : options[0];
   const horizontal = orientation === "horizontal";
+  const [v, setV] = useSharedState<string | null>("value", initial);
   return (
-    <UIRadioGroup defaultValue={initial} aria-label={label ?? "Options"} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", gap: horizontal ? "1.1em" : "0.6em" }}>
+    <UIRadioGroup value={v} onValueChange={(next, d) => setV(next as string | null, d)} aria-label={label ?? "Options"} style={{ display: "flex", flexDirection: horizontal ? "row" : "column", gap: horizontal ? "1.1em" : "0.6em" }}>
       {options.map((o) => (
         <label key={o} className="sp-choice">
           <Radio value={o} className={`${s.className} sp-radio`} data-tone={s["data-tone"]}>
@@ -184,7 +189,8 @@ export function RadioGroup({ label, options, value, orientation, skin }: PropsOf
 export function Slider({ label, value, showValue, skin }: PropsOf<"Slider">) {
   const track = useSurface(skin, "muted");
   const thumb = useSurface(skin, "surface");
-  const [v, setV] = useState(value ?? 50);
+  // Mid-drag values also stream to everyone watching this card (presence), the release is saved.
+  const [v, setV] = useSharedState<number>("value", value ?? 50, { preview: true, normalize: (x) => (typeof x === "number" ? x : (value ?? 50)) });
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "0.5em", width: 240 }}>
       {(label || showValue) && (
@@ -193,7 +199,7 @@ export function Slider({ label, value, showValue, skin }: PropsOf<"Slider">) {
           {showValue && <span style={{ color: "var(--muted-foreground)", fontVariantNumeric: "tabular-nums" }}>{v}</span>}
         </div>
       )}
-      <UISlider value={v} onValueChange={(n) => setV(Array.isArray(n) ? n[0] : n)} min={0} max={100} step={1} className="sp-slider">
+      <UISlider value={v} onValueChange={(n, d) => setV(Array.isArray(n) ? n[0] : n, d)} min={0} max={100} step={1} className="sp-slider">
         <SliderControl className="sp-slider-control">
           <SliderTrack {...track} className={`${track.className} sp-slider-track`}>
             <SliderIndicator className="sp-slider-range" />

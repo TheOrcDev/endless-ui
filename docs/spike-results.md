@@ -152,3 +152,73 @@ page under mobile CPU throttling.
 Next steps toward 90: code-split specimen parts by component type (dynamic
 import per catalog type, so a page only loads the UI SDK components on it),
 move card chrome to server components, and audit with the generator paused.
+
+## M6.0 — Multiplayer: WebSocket presence spike (2026-11-30)
+
+Question: can live cursors run over WebSockets (Vercel `upgradeWebSocket` from
+`@vercel/functions`) with Postgres `LISTEN/NOTIFY` carrying them between
+server instances, without touching Neon Realtime? See
+[multiplayer-plan.md](./multiplayer-plan.md) §2.
+
+**Setup (local only):** two presence servers (`PORT=3011|3012 pnpm dev:presence`,
+the same hub code as `/api/presence`) on the real Neon `aws-us-east-1` database
+as their bus, and synthetic viewers spread round-robin across both
+(`scripts/presence-load.ts`). Every viewer sits on the **same card** and moves
+at 10 Hz. That's the worst case, since interest management can't filter
+anything. A probe viewer encodes its send time in its x coordinate.
+
+LISTEN/NOTIFY through `@neondatabase/serverless` (`Client` over WebSocket,
+direct URL): 10/10 notifications delivered, **~155 ms** laptop → Neon → laptop.
+That's almost all network distance. On Vercel `iad1`, next to the database, it
+should be a few ms.
+
+| Viewers | Instances | Latency p50 / p95 | Egress per viewer | Online count | Errors |
+|---|---|---|---|---|---|
+| 10 | 2 | 76 / 316 ms | 2.0 KB/s | 10 (exact) | 0 |
+| 50 | 2 | 103 / 334 ms | 7.2 KB/s | 50 (exact) | 0 |
+| 200 | 2 | 9 / 109 ms\* | 7.7 KB/s | 200 (exact) | 0 |
+| 50 | 1 | 43 / 65 ms | 7.9 KB/s | 50 (exact) | 0 |
+
+\* At 200 on one card, each viewer is sent at most 30 cursors per frame, so most
+cross-instance receivers never show the probe. These samples are mostly
+same-instance.
+
+- **Same instance:** under 100 ms, bounded by the 100 ms tick.
+- **Across instances:** adds one NOTIFY trip. From the laptop that's ~155 ms,
+  which explains the ~330 ms p95.
+- **Egress is flat at ~7–8 KB/s per viewer** from 50 viewers up, because of the
+  30-cursors-per-frame cap. On a real wall people spread across cards and only
+  receive cursors on cards they can see.
+- **Socket rotation** (sockets closed every 20 s instead of 280 s, to force
+  it): 2 min × 50 viewers → 250 reconnects, 0 errors, online count steady
+  (the 4 s leave grace hides rotations).
+- **10-minute soak**, 50 viewers, 2 instances, 20 s rotation: **1,450
+  reconnects, 0 errors**, p50 102 / p95 343 ms, 7.2 KB/s per viewer.
+- **First run found a queueing bug:** each `NOTIFY` waits for the previous one,
+  and at ~155 ms per round trip, ticks piled up (p95 ~7.8 s, roster lag). The hub
+  now merges ticks while a publish is in flight (newest cursor per person wins),
+  and the bus drops cursors while reconnecting instead of queueing them.
+
+**Browser checks** (`scripts/check-multiplayer.ts`, three headless Chromes at
+1280/900/1024 px, local dev): 9/9 passed.
+
+- Both tabs see each other online.
+- A's cursor lands at the same relative spot on B's card (30 % × 40 % on both),
+  with A's generated name.
+- A toggle reaches B in **~430–650 ms**: POST → Neon → Realtime, from the laptop.
+- A tab opened later loads the shared value, and flipping it back reaches everyone.
+- B sees A's slider move **while A still holds it**, and the released value is
+  saved.
+
+`scripts/check-shared-script.ts`: two tabs played the AI's shared script with
+**≤ 9 ms skew per step**, and a tab opened after the run showed the values the
+script left, saved by reporter tabs (`set_by = 'ai'`).
+
+**Verdict: ✅ GO (local).**
+
+- Every local criterion passed: p50 < 150 ms, no stuck sockets over 10 minutes
+  including rotations, cursors crossing instances, ≤ 20 KB/s per viewer at 50.
+- Not measured yet: the same on a Vercel preview, since `upgradeWebSocket` only
+  works in the Vercel runtime. That's on the README launch checklist.
+- Not measured: Neon Realtime feed delivery under cursor load. Cursors never use
+  Realtime, so the only shared resource is the Postgres compute (NOTIFY).

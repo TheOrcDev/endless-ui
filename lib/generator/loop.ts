@@ -1,3 +1,5 @@
+import { playScript } from "@/lib/state/script-run";
+
 import { checkBudget } from "./budget";
 import { BLOCK_TIMEOUT_MS, generateBlock, type GenerateResult } from "./generate-block";
 import { housekeeping } from "./housekeeping";
@@ -45,6 +47,8 @@ export async function runLoop(lease: Lease, opts: LoopOptions = {}): Promise<Loo
   const runFor = opts.runForMs ?? (Number(process.env.GENERATOR_RUN_FOR_MS) || LOOP_MAX_DURATION_S * 1000 - 45_000);
   const deadline = Date.now() + runFor;
   const blocks: GenerateResult[] = [];
+  // The AI's script for each finished block plays for everyone while the next one builds.
+  const scripts: Promise<unknown>[] = [];
   let stop: StopReason = "time";
 
   try {
@@ -76,12 +80,16 @@ export async function runLoop(lease: Lease, opts: LoopOptions = {}): Promise<Loo
       blocks.push(r);
       // One structured line per block (searchable in Vercel logs).
       console.log(JSON.stringify({ evt: "block", owner: lease.owner.slice(0, 8), id: r.blockId, status: r.status, component: r.component, style: r.style, model: r.model, ms: r.buildMs, tokens_in: r.tokensIn, tokens_out: r.tokensOut, lines: r.lines, error: r.error, ui_fixed: r.uiRules?.fixed, ui_advisory: r.uiRules?.advisories }));
+      if (r.status === "done" && r.script?.length) {
+        scripts.push(playScript(r.blockId, r.script, { signal: opts.signal }).catch((err) => log(`script for #${r.blockId} failed: ${String(err)}`)));
+      }
       await housekeeping().catch((err) => log(`housekeeping failed: ${String(err)}`));
 
       const wait = Math.max(MIN_GAP_MS, cadenceMs() - (Date.now() - started));
       await sleep(Math.min(wait, Math.max(0, deadline - Date.now())), opts.signal);
     }
   } finally {
+    await Promise.allSettled(scripts);
     await releaseLease(lease).catch(() => {});
   }
   console.log(JSON.stringify({ evt: "loop-stop", owner: lease.owner.slice(0, 8), reason: stop, blocks: blocks.length }));

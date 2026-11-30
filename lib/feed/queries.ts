@@ -2,7 +2,7 @@ import { desc, inArray } from "drizzle-orm";
 
 import { getDb, schema } from "@/lib/db/client";
 
-const { blocks, blockPatches } = schema;
+const { blocks, blockPatches, blockState } = schema;
 
 /** How many specimens (including the one being built) the page keeps live. */
 export const FEED_WINDOW = 40;
@@ -42,5 +42,17 @@ export function buildingPatchesQuery() {
   return getDb().select({ block_id: blockPatches.block_id, seq: blockPatches.seq, line: blockPatches.line }).from(blockPatches);
 }
 
+/**
+ * Q3: shared component state for every block in the window (plus each
+ * block's `$script` run). Small — a few rows per block, pruned by
+ * housekeeping — and UNORDERED like Q2. Clients index it by block and key.
+ */
+export function blockStateQuery() {
+  return getDb()
+    .select({ block_id: blockState.block_id, el_key: blockState.el_key, key: blockState.key, value: blockState.value, set_by: blockState.set_by })
+    .from(blockState);
+}
+
 export type FeedBlockRow = Awaited<ReturnType<typeof feedBlocksQuery>>[number];
 export type BuildingPatchRow = Awaited<ReturnType<typeof buildingPatchesQuery>>[number];
+export type BlockStateLiveRow = Awaited<ReturnType<typeof blockStateQuery>>[number];

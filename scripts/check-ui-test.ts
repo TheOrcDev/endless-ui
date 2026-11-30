@@ -26,6 +26,8 @@ async function main() {
   for (const id of ids) {
     const card = `article[data-block-id="${id}"]`;
     await page.waitForFunction((c) => !document.querySelector(`${c} .feed-test-btn`)?.hasAttribute("disabled"), { timeout: 60_000 }, card);
+    // Centre the card first: near the top, the sticky header covers its buttons and swallows the click.
+    await page.$eval(card, (el) => el.scrollIntoView({ block: "center" }));
     await page.click(`${card} .feed-test-btn`);
     await page.waitForSelector(`${card} .feed-tests`, { timeout: 10_000 });
     await page.waitForFunction((c) => !document.querySelector(`${c} .feed-test-btn`)?.hasAttribute("data-running") && !!document.querySelector(`${c} .feed-tests-summary`), { timeout: 120_000 }, card);

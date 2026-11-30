@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { getAgent } from "@/lib/agent/bridge";
 import type { ScriptStep } from "@/lib/agent/script";
+import type { SharedStateStore } from "@/lib/state/client";
 
 import { flash } from "./agent-highlight";
 
@@ -16,58 +17,96 @@ export interface PlayerState {
   stepCount: number;
 }
 
-const START_DELAY_MS = 1200;
-const STEP_GAP_MS = 900;
+const IDLE: PlayerState = { playingId: null, caption: null, stepIndex: 0, stepCount: 0 };
 
 const fmt = (v: unknown): string =>
   Array.isArray(v) ? v.map(fmt).join(", ") : typeof v === "boolean" ? (v ? "on" : "off") : v == null ? "—" : String(v);
 
 /**
- * Plays a freshly finished specimen's interaction script through UI SDK's
- * agent bridge (`agent.act`), one step at a time. `armed` is the id of a
- * block this viewer just watched finish; viewer interaction cancels it.
+ * Plays the AI's interaction script in step with everyone else. The server
+ * owns the clock (the block's shared `$script` run, via Neon Realtime); when
+ * it moves to step i, this tab performs step i through UI SDK's agent bridge
+ * (`agent.act`). Interacting with the card stops it here at once, and the
+ * person's change (a shared write) stops it for everyone.
+ *
+ * `blocks` are the finished blocks on the page, newest last; `paused` is true
+ * while this tab's own Test UI run owns the agent.
  */
-export function useScriptPlayer(armed: { id: number; script: ScriptStep[] } | null) {
-  const [state, setState] = useState<PlayerState>({ playingId: null, caption: null, stepIndex: 0, stepCount: 0 });
-  const cancelled = useRef(false);
+export function useScriptPlayer(store: SharedStateStore | null, blocks: { id: number; script: ScriptStep[] }[], paused: boolean) {
+  const [state, setState] = useState<PlayerState>(IDLE);
+  useSyncExternalStore(
+    (fn) => store?.subscribeRuns(fn) ?? (() => {}),
+    () => store?.getRunsVersion() ?? 0,
+    () => 0,
+  );
+
+  // The newest block with a run in progress (or just finished, to clear the badge).
+  let target: { id: number; script: ScriptStep[]; status: string; step: number } | null = null;
+  for (let i = blocks.length - 1; i >= 0 && store; i--) {
+    const run = store.run(blocks[i].id);
+    if (run && blocks[i].script.length) {
+      target = { id: blocks[i].id, script: blocks[i].script, status: run.status, step: run.step };
+      break;
+    }
+  }
+
+  const applied = useRef(new Map<number, Set<number>>());
+  const interrupted = useRef(new Set<number>());
+  const queue = useRef(Promise.resolve());
+
+  const id = target?.id ?? null;
+  const status = target?.status ?? null;
+  const step = target?.step ?? -1;
+  const script = target?.script ?? null;
+
+  // A person interacting with the playing card stops the script in this tab immediately.
+  useEffect(() => {
+    if (id == null || (status !== "starting" && status !== "playing")) return;
+    const card = document.querySelector<HTMLElement>(`article[data-block-id="${id}"]`);
+    const stop = (e: Event) => {
+      // Only real input (synthetic agent events aren't trusted).
+      if (e.isTrusted) interrupted.current.add(id);
+    };
+    card?.addEventListener("pointerdown", stop, { capture: true });
+    card?.addEventListener("keydown", stop, { capture: true });
+    return () => {
+      card?.removeEventListener("pointerdown", stop, { capture: true });
+      card?.removeEventListener("keydown", stop, { capture: true });
+    };
+  }, [id, status]);
 
   useEffect(() => {
-    if (!armed || armed.script.length === 0) return;
-    cancelled.current = false;
-    let stop = false;
-    const card = () => document.querySelector<HTMLElement>(`article[data-block-id="${armed.id}"]`);
-    const interrupt = () => (cancelled.current = true);
-    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-    (async () => {
-      setState({ playingId: armed.id, caption: "getting ready…", stepIndex: 0, stepCount: armed.script.length });
-      await sleep(START_DELAY_MS);
-      const el = card();
-      el?.addEventListener("pointerdown", interrupt, { capture: true });
-      el?.addEventListener("keydown", interrupt, { capture: true });
-      const agent = getAgent();
-      for (const [i, step] of armed.script.entries()) {
-        if (stop || cancelled.current) break;
-        const res = await agent.act({ steps: [{ ref: step.ref, action: step.action, args: step.args ?? [] }] });
-        const change = res.ok ? res.steps[0]?.changes?.at(-1) : undefined;
-        const caption = res.ok
-          ? change
-            ? `${change.label ?? step.ref} → ${fmt(change.value)}`
-            : `${step.action} ${step.ref}`
-          : `skipped: ${step.ref}`;
-        if (res.ok) flash(card(), change?.label ?? step.ref);
-        if (!stop) setState((s) => ({ ...s, caption, stepIndex: i + 1 }));
-        await sleep(STEP_GAP_MS);
+    if (id == null || !script) return;
+    const card = () => document.querySelector<HTMLElement>(`article[data-block-id="${id}"]`);
+    if (status === "starting") {
+      if (!paused && !interrupted.current.has(id)) setState({ playingId: id, caption: "getting ready…", stepIndex: 0, stepCount: script.length });
+      return;
+    }
+    if (status === "playing") {
+      if (paused || interrupted.current.has(id)) {
+        setState((s) => (s.playingId === id ? IDLE : s));
+        return;
       }
-      el?.removeEventListener("pointerdown", interrupt, { capture: true });
-      el?.removeEventListener("keydown", interrupt, { capture: true });
-      await sleep(cancelled.current ? 0 : 1200);
-      if (!stop) setState({ playingId: null, caption: null, stepIndex: 0, stepCount: 0 });
-    })();
-    return () => {
-      stop = true;
-    };
-  }, [armed]);
+      const done = applied.current.get(id) ?? new Set<number>();
+      applied.current.set(id, done);
+      if (done.has(step) || step < 0 || step >= script.length) return;
+      done.add(step);
+      const s = script[step];
+      // Steps are queued so a slow act() never overlaps the next one.
+      queue.current = queue.current.then(async () => {
+        if (interrupted.current.has(id)) return;
+        const res = await getAgent().act({ steps: [{ ref: s.ref, action: s.action, args: s.args ?? [] }] });
+        const change = res.ok ? res.steps[0]?.changes?.at(-1) : undefined;
+        const caption = res.ok ? (change ? `${change.label ?? s.ref} → ${fmt(change.value)}` : `${s.action} ${s.ref}`) : `skipped: ${s.ref}`;
+        if (res.ok) flash(card(), change?.label ?? s.ref);
+        setState({ playingId: id, caption, stepIndex: step + 1, stepCount: script.length });
+      });
+      return;
+    }
+    // done or cancelled: let the last caption linger briefly, then clear.
+    const t = setTimeout(() => setState((st) => (st.playingId === id ? IDLE : st)), status === "done" ? 1_200 : 0);
+    return () => clearTimeout(t);
+  }, [id, status, step, script, paused]);
 
   return state;
 }

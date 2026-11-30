@@ -12,6 +12,7 @@ import { copyPromptFor, uiSdkComponentsIn, uiSdkDocsUrl } from "@/lib/catalog/ui
 
 import { CodePanel } from "./code-panel";
 import { CopyButton } from "./copy-button";
+import { CardPeople, CursorLayer } from "./presence/presence";
 import { TestPanel } from "./test-panel";
 import type { UiTestState } from "./use-ui-test";
 
@@ -31,7 +32,7 @@ export interface SpecimenCardProps {
   /** "Test UI": this card's test run (when it's the one shown) and its controls. */
   test?: {
     state: UiTestState | null;
-    /** Another run or the interaction script is using the agent right now. */
+    /** Another Test UI run is using the agent right now. */
     busy: boolean;
     onStart: () => void;
     onStop: () => void;
@@ -61,6 +62,7 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
           <span className="font-mono text-xs text-muted-foreground">#{id}</span>
           <h2 className="truncate text-sm font-semibold capitalize">{component.replace(/-/g, " ")}</h2>
           <span className="truncate text-sm text-muted-foreground">· {styleLabel}</span>
+          <CardPeople blockId={id} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {testing && test?.state && (
@@ -120,7 +122,7 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
       </header>
       {/* Preview stays mounted while the code is shown, so its interactive state survives a switch. */}
       <div hidden={showCode}>
-        <SpecView spec={spec} loading={building} />
+        <SpecView spec={spec} loading={building} blockId={id} />
       </div>
       {test?.state && <TestPanel test={test.state} onDismiss={test.onDismiss} />}
       {showCode && (
@@ -142,6 +144,7 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
         {!building && buildMs != null && <span>built in {(buildMs / 1000).toFixed(1)} s</span>}
         {model && <span>· {model}</span>}
       </footer>
+      <CursorLayer blockId={id} />
     </article>
   );
 }

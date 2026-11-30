@@ -3,6 +3,7 @@ import { desc, eq, inArray, sql } from "drizzle-orm";
 
 import { generationModelId, isReplay, languageModel } from "@/lib/ai/model";
 import { FIXTURE_SPECIMENS, type FixtureSpecimen } from "@/lib/catalog/fixtures/specimens";
+import type { ScriptStep } from "@/lib/agent/script";
 import { getDb, schema } from "@/lib/db/client";
 import { applyUiRules, type UiRulesReport } from "@/lib/ui-rules/rules";
 
@@ -30,6 +31,8 @@ export interface GenerateResult {
   error?: string;
   /** Which UI best-practice rules fixed or flagged the specimen (done blocks only). */
   uiRules?: UiRulesReport;
+  /** The finished specimen's interaction script (done blocks only), played for everyone. */
+  script?: ScriptStep[];
 }
 
 export interface GenerateOptions {
@@ -148,7 +151,7 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
     const label = checked.styleLabel ?? styleLabel;
     const spec = pick ? { ...ruled.spec, brief: briefOf(pick) } : ruled.spec;
     await finish("done", { spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
-    return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, uiRules: ruled.report };
+    return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, uiRules: ruled.report, script: (ruled.spec as { script?: ScriptStep[] }).script ?? [] };
   } catch (err) {
     // streamText reports provider errors (e.g. a gateway 403) via onError; prefer that message.
     const cause = (streamError ?? err) as { statusCode?: number; message?: string };

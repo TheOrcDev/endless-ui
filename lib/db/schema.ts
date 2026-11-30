@@ -52,6 +52,30 @@ export const blockPatches = pgTable(
   (t) => [primaryKey({ columns: [t.block_id, t.seq] })],
 );
 
+/**
+ * Shared component state: the value everyone sees for one control of one
+ * specimen (a switch's `checked`, a select's `value`, ...). Last writer wins.
+ * Read by every viewer through one unordered live query (Q3). Rows go with
+ * their block (cascade) and housekeeping keeps them to the feed window.
+ *
+ * `el_key = '$script'` holds the AI's shared interaction script run for
+ * the block (status, current step, reporters) — see lib/state/script-run.ts.
+ */
+export const blockState = pgTable(
+  "block_state",
+  {
+    block_id: bigint("block_id", { mode: "number" })
+      .notNull()
+      .references(() => blocks.id, { onDelete: "cascade" }),
+    el_key: text("el_key").notNull(),
+    key: text("key").notNull(),
+    value: jsonb("value").notNull(),
+    /** Public id of the person who set it, or "ai". */
+    set_by: text("set_by").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.block_id, t.el_key, t.key] })],
+);
+
 export const generator = pgTable("generator", {
   id: integer("id").primaryKey(),
   lease_until: timestamp("lease_until", { withTimezone: true }).notNull().default(sql`'epoch'`),
@@ -70,3 +94,4 @@ export const heartbeats = pgTable("heartbeats", {
 export type Block = typeof blocks.$inferSelect;
 export type BlockPatch = typeof blockPatches.$inferSelect;
 export type GeneratorRow = typeof generator.$inferSelect;
+export type BlockStateRow = typeof blockState.$inferSelect;
