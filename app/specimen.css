@@ -59,7 +59,7 @@
   background-color: var(--fx-bg);
   background-image: var(--fx-img-tex, none), var(--fx-img-sheen, none);
   color: var(--fx-fg);
-  border: var(--sp-border-width) solid var(--border);
+  border: var(--sp-border-width) var(--sp-border-style, solid) var(--border);
   border-radius: var(--radius);
   box-shadow: var(--fx-sh-edge, 0 0 #0000), var(--fx-sh-drop, 0 0 #0000), var(--fx-sh-inner, 0 0 #0000), var(--fx-sh-glow, 0 0 #0000);
   transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, filter 120ms ease;
@@ -125,6 +125,42 @@
     radial-gradient(1px 1px at 24% 88%, var(--bd-3) 50%, transparent 51%),
     radial-gradient(1px 1px at 52% 8%, var(--bd-3) 50%, transparent 51%),
     radial-gradient(ellipse at 70% 100%, color-mix(in oklab, var(--bd-1) 35%, transparent), transparent 60%),
+    var(--background);
+}
+
+.specimen.bd-stripes {
+  background:
+    repeating-linear-gradient(135deg, color-mix(in oklab, var(--bd-1) 16%, transparent) 0 14px, transparent 14px 28px),
+    var(--background);
+}
+.specimen.bd-checker {
+  background:
+    repeating-conic-gradient(color-mix(in oklab, var(--bd-1) 14%, transparent) 0 25%, transparent 0 50%) 0 0 / 40px 40px,
+    var(--background);
+}
+.specimen.bd-halftone {
+  background:
+    linear-gradient(115deg, var(--background) 15%, transparent 75%),
+    radial-gradient(color-mix(in oklab, var(--bd-1) 55%, transparent) 1.8px, transparent 2.3px) 0 0 / 9px 9px,
+    var(--background);
+}
+.specimen.bd-topo {
+  background:
+    repeating-radial-gradient(ellipse 120% 90% at 18% 30%, transparent 0 16px, color-mix(in oklab, var(--bd-1) 32%, transparent) 16px 17.5px),
+    repeating-radial-gradient(ellipse 90% 120% at 88% 85%, transparent 0 20px, color-mix(in oklab, var(--bd-2) 28%, transparent) 20px 21.5px),
+    var(--background);
+}
+.specimen.bd-aurora {
+  background:
+    radial-gradient(ellipse 70% 45% at 25% 0%, color-mix(in oklab, var(--bd-1) 60%, transparent), transparent 70%),
+    radial-gradient(ellipse 55% 40% at 75% 8%, color-mix(in oklab, var(--bd-2) 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 80% 35% at 50% 100%, color-mix(in oklab, var(--bd-3) 25%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--background) 85%, #000000), var(--background));
+}
+.specimen.bd-sunburst {
+  background:
+    radial-gradient(circle at 50% 115%, transparent 0, var(--background) 80%),
+    repeating-conic-gradient(from 0deg at 50% 115%, color-mix(in oklab, var(--bd-1) 28%, transparent) 0 5deg, transparent 5deg 10deg),
     var(--background);
 }
 
@@ -658,3 +694,51 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---- Effect presets: batch 3 ------------------------------------------ */
+
+/* Gold foil: gilded hairlines; filled (primary/accent) surfaces get metallic leaf. */
+.specimen .sf.fx-gold-foil { border-color: #c9a227; --fx-sh-inner: inset 0 0 0 1px rgb(255 244 193 / 0.35); }
+.specimen .sf.fx-gold-foil:is([data-tone="primary"], [data-tone="accent"]) {
+  --fx-img-sheen: linear-gradient(120deg, #f6e27a 0%, #c9a227 32%, #fff4c1 50%, #b8860b 72%, #f2d36b 100%);
+  color: #2b1d05;
+  border-color: #8a6a12;
+}
+
+/* Gradient border: a primary → accent ring around a solid fill. */
+.specimen .sf.fx-gradient-border {
+  border-color: transparent;
+  border-width: max(2px, var(--sp-border-width));
+  background:
+    linear-gradient(var(--fx-bg), var(--fx-bg)) padding-box,
+    linear-gradient(135deg, var(--primary), var(--accent)) border-box;
+}
+
+/* Sketch: wobbly hand-drawn outlines. */
+.specimen .sf.fx-sketch {
+  border-width: max(2px, var(--sp-border-width));
+  border-color: var(--foreground);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+}
+
+/* Long shadow: a flat stepped shadow trailing down-right. */
+.specimen .sf.fx-long-shadow {
+  --ls: color-mix(in oklab, var(--foreground) 28%, var(--background));
+  --fx-sh-drop: 1px 1px 0 var(--ls), 2px 2px 0 var(--ls), 3px 3px 0 var(--ls), 4px 4px 0 var(--ls), 5px 5px 0 var(--ls), 6px 6px 0 var(--ls), 7px 7px 0 var(--ls), 8px 8px 0 var(--ls), 9px 9px 0 var(--ls), 10px 10px 0 var(--ls);
+}
+.specimen button.sf.fx-long-shadow:not(:disabled):active { transform: translate(3px, 3px); }
+
+/* Emboss: pressed-into-material highlights and letterpress text. */
+.specimen .sf.fx-emboss {
+  --fx-sh-inner: inset 1px 1px 0 rgb(255 255 255 / 0.35), inset -1px -1px 0 rgb(0 0 0 / 0.28);
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.3);
+}
+
+/* Duotone: surfaces tinted between primary and accent, like a two-ink print. */
+.specimen .sf.fx-duotone {
+  --fx-img-tex: linear-gradient(135deg, color-mix(in oklab, var(--primary) 22%, transparent), color-mix(in oklab, var(--accent) 22%, transparent));
+}
+
+/* ---- Token-driven type: textCase + tracking ---------------------------- */
+.specimen-stage { text-transform: var(--sp-text-case, none); letter-spacing: var(--sp-tracking, 0); }
+.specimen-stage :is(input, textarea, [contenteditable]) { text-transform: none; }

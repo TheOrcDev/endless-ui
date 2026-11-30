@@ -12,4 +12,10 @@ export const FONT_SCALE: Record<FontId, number> = {
   rounded: 1,
   groovy: 1.05,
   handwritten: 1.35,
+  condensed: 1.08,
+  slab: 0.98,
+  typewriter: 1,
+  wide: 0.88,
+  "display-serif": 1.02,
+  marker: 1.05,
 };

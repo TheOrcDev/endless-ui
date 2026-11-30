@@ -37,7 +37,13 @@ export const SKIN_DEMOS: Demo[] = [
   { preset: "clay", tokens: { background: "#fde2e4", foreground: "#5b2333", primary: "#ff8fab", primaryForeground: "#5b2333", surface: "#fff0f3", radius: 24, spacing: "airy" }, font: "rounded", backdrop: "solid" },
   { preset: "noise", tokens: { background: "#1c1917", foreground: "#fafaf9", primary: "#f97316", primaryForeground: "#1c1917", surface: "#292524", radius: 8 }, font: "serif", backdrop: "noise", backdropColors: ["#f97316"] },
   { preset: "outline-only", tokens: { background: "#ffffff", foreground: "#0f172a", primary: "#2563eb", primaryForeground: "#ffffff", radius: 4 }, font: "mono", backdrop: "dots", backdropColors: ["#94a3b8"] },
-  { preset: "inset", tokens: { background: "#18181b", foreground: "#e4e4e7", primary: "#a3e635", primaryForeground: "#18181b", surface: "#27272a", radius: 10 }, font: "geometric", backdrop: "solid" },
+  { preset: "inset", tokens: { background: "#18181b", foreground: "#e4e4e7", primary: "#a3e635", primaryForeground: "#18181b", surface: "#27272a", radius: 10 }, font: "geometric", backdrop: "solid" },  // batch 3 (also shows the new fonts, backdrops and type tokens)
+  { preset: "gold-foil", tokens: { background: "#0b0b0d", foreground: "#f5ecd7", primary: "#d4af37", primaryForeground: "#1a1405", surface: "#16151a", border: "#d4af3766", radius: 2, textCase: "uppercase", tracking: "wide" }, font: "display-serif", backdrop: "sunburst", backdropColors: ["#d4af37"] },
+  { preset: "gradient-border", tokens: { background: "#0a0a1a", foreground: "#eef2ff", primary: "#22d3ee", primaryForeground: "#0a0a1a", accent: "#e879f9", surface: "#12122a", radius: 14 }, font: "wide", backdrop: "aurora", backdropColors: ["#22d3ee", "#e879f9", "#4ade80"] },
+  { preset: "sketch", tokens: { background: "#fbfaf5", foreground: "#1f2937", primary: "#2563eb", primaryForeground: "#ffffff", surface: "#ffffff", borderWidth: 2 }, font: "marker", backdrop: "topo", backdropColors: ["#94a3b8", "#93c5fd"] },
+  { preset: "long-shadow", tokens: { background: "#fde68a", foreground: "#111827", primary: "#ef4444", primaryForeground: "#ffffff", surface: "#ffffff", border: "#111827", borderWidth: 2, radius: 6 }, font: "condensed", backdrop: "halftone", backdropColors: ["#ef4444"] },
+  { preset: "emboss", tokens: { background: "#7c5a3a", foreground: "#fff7ed", primary: "#c08a4a", primaryForeground: "#1c1208", surface: "#8b6646", border: "#5a3e26", radius: 6 }, font: "slab", backdrop: "stripes", backdropColors: ["#5a3e26"] },
+  { preset: "duotone", tokens: { background: "#fffdf7", foreground: "#1e1b4b", primary: "#ff48b0", primaryForeground: "#1e1b4b", accent: "#0078bf", surface: "#ffffff", borderStyle: "dashed", borderWidth: 2, radius: 4 }, font: "typewriter", backdrop: "checker", backdropColors: ["#0078bf"] },
 ];
 
 /** Preset combinations (2–3 at once) to check they compose. */
