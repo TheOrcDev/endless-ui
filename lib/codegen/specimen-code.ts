@@ -43,7 +43,7 @@ const NEXT_FONTS: Record<FontId, { name: string; options: string }> = {
 
 const GAP = { none: "0", xs: "0.25em", sm: "0.5em", md: "var(--sp-gap)", lg: "calc(var(--sp-gap) * 1.75)" } as const;
 const ALIGN = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" } as const;
-const JUSTIFY = { start: "flex-start", center: "center", between: "space-between", end: "flex-end" } as const;
+const JUSTIFY = { start: "flex-start", center: "safe center", between: "space-between", end: "safe flex-end" } as const;
 
 class Ctx {
   imports = new Map<string, Set<string>>();
