@@ -109,12 +109,6 @@
 .presence-dots { display: inline-flex; align-items: center; gap: 3px; margin-left: 0.25rem; }
 .presence-dot { width: 8px; height: 8px; border-radius: 999px; box-shadow: 0 0 0 1.5px var(--background); }
 .presence-more { font-size: 0.6875rem; color: var(--muted-foreground); }
-.presence-faces { display: inline-flex; align-items: center; }
-.presence-face { width: 14px; height: 14px; border-radius: 999px; margin-left: -4px; box-shadow: 0 0 0 2px var(--background); }
-.presence-face:first-child { margin-left: 0; }
-.presence-me { box-shadow: 0 0 0 2px var(--background), 0 0 0 3.5px var(--foreground); }
-.presence-you { margin-left: 0.5rem; display: none; }
-@media (min-width: 640px) { .presence-you { display: inline; } }
 .presence-offscreen { position: fixed; left: 50%; translate: -50% 0; z-index: 35; padding: 0.35rem 0.8rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.6); cursor: pointer; }
 .presence-offscreen[data-side="top"] { top: 4.25rem; }
 .presence-offscreen[data-side="bottom"] { bottom: 4.5rem; }

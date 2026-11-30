@@ -223,4 +223,32 @@ describe("Hub", () => {
     expect(sent).toHaveLength(2);
     expect(JSON.parse(sent[1]).c).toEqual([[publicId(A), 1, 4, 4]]);
   });
+
+  it("carries element anchors for cursors, clicks and late viewers", () => {
+    const hub = makeHub();
+    const a = new FakeSock();
+    const b = new FakeSock();
+    const ca = hub.connect(a, A);
+    const cb = hub.connect(b, B);
+    cb.onMessage(msg({ t: "v", ids: [5] }));
+    ca.onMessage(msg({ t: "c", b: 5, x: 1, y: 2, a: "s.0.1~k3@5000,5000" }));
+    ca.onMessage(msg({ t: "d", b: 5, x: 1, y: 2, a: "s.0.1~k3@100,9000" }));
+    hub.tick();
+    expect(b.frames().at(-1)?.c).toEqual([[publicId(A), 5, 1, 2, "s.0.1~k3@5000,5000"]]);
+    expect(b.frames().at(-1)?.d).toEqual([[publicId(A), 5, 1, 2, "s.0.1~k3@100,9000"]]);
+    const late = new FakeSock();
+    hub.connect(late, C).onMessage(msg({ t: "v", ids: [5] }));
+    expect(late.frames().at(-1)?.c).toEqual([[publicId(A), 5, 1, 2, "s.0.1~k3@5000,5000"]]);
+    hub.stop();
+  });
+
+  it("keeps every bus payload under the NOTIFY limit even with long anchors", () => {
+    const sizes: number[] = [];
+    const hub = new Hub({ bus: { publish: (p) => void sizes.push(p.length), subscribe: () => () => {} }, instanceId: "i1" });
+    const long = `s${".12".repeat(40)}~abc@10000,10000`;
+    for (let i = 0; i < 300; i++) hub.connect(new FakeSock(), `viewer-${String(i).padStart(8, "0")}`).onMessage(msg({ t: "c", b: 1, x: 1, y: 1, a: long }));
+    hub.tick();
+    expect(sizes.length).toBeGreaterThan(5);
+    expect(Math.max(...sizes)).toBeLessThan(8000);
+  });
 });

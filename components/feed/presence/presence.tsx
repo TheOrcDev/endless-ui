@@ -3,6 +3,7 @@
 import { createContext, type ReactNode, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { viewerId } from "@/lib/client/viewer";
+import { anchorFor, resolveAnchor } from "@/lib/presence/anchor";
 import { identityFor } from "@/lib/presence/identity";
 import { fromCardCoords, toCardCoords } from "@/lib/presence/protocol";
 import type { SharedStateStore } from "@/lib/state/client";
@@ -56,27 +57,23 @@ export function PresenceProvider({ url, enabled, store, children }: { url: strin
   useEffect(() => {
     if (!client || !enabled) return;
     let last: { x: number; y: number } | null = null;
-    const report = () => {
-      if (!last) return;
-      const hit = blockOf(document.elementFromPoint(last.x, last.y));
-      if (!hit) return client.move(0, 0, 0);
-      const { x, y } = toCardCoords(last.x, last.y, hit.card.getBoundingClientRect());
-      client.move(hit.id, x, y);
+    // The element under the pointer anchors the position (same control on every screen);
+    // the card-relative position is the fallback when someone else's DOM differs.
+    const send = (target: Element | null, cx: number, cy: number, press = false) => {
+      const hit = blockOf(target);
+      if (!hit) return press ? undefined : client.move(0, 0, 0);
+      const { x, y } = toCardCoords(cx, cy, hit.card.getBoundingClientRect());
+      const a = target ? anchorFor(hit.card, target, cx, cy) : null;
+      if (press) client.press(hit.id, x, y, a);
+      else client.move(hit.id, x, y, a);
     };
+    const report = () => last && send(document.elementFromPoint(last.x, last.y), last.x, last.y);
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       last = { x: e.clientX, y: e.clientY };
-      const hit = blockOf(e.target as Element);
-      if (!hit) return client.move(0, 0, 0);
-      const { x, y } = toCardCoords(e.clientX, e.clientY, hit.card.getBoundingClientRect());
-      client.move(hit.id, x, y);
+      send(document.elementFromPoint(e.clientX, e.clientY), e.clientX, e.clientY);
     };
-    const onDown = (e: PointerEvent) => {
-      const hit = blockOf(e.target as Element);
-      if (!hit) return;
-      const { x, y } = toCardCoords(e.clientX, e.clientY, hit.card.getBoundingClientRect());
-      client.press(hit.id, x, y);
-    };
+    const onDown = (e: PointerEvent) => send(document.elementFromPoint(e.clientX, e.clientY), e.clientX, e.clientY, true);
     const hide = () => {
       last = null;
       client.move(0, 0, 0);
@@ -178,6 +175,20 @@ export function usePeopleOn(blockId: number): string[] {
 
 // ---- drawing ----------------------------------------------------------------
 
+/**
+ * Where to draw a remote pointer inside a card's overlay: on the anchored
+ * element when this screen has it, else at the card-relative fallback.
+ */
+function place(layer: HTMLElement, x: number, y: number, a?: string): { left: number; top: number } {
+  const card = layer.parentElement;
+  const hit = a && card ? resolveAnchor(card, a) : null;
+  if (hit) {
+    const r = layer.getBoundingClientRect();
+    return { left: hit.x - r.left, top: hit.y - r.top };
+  }
+  return fromCardCoords(x, y, { width: layer.clientWidth, height: layer.clientHeight });
+}
+
 /** Everyone else's cursors and click ripples on one card. Decorative: hidden from assistive tech. */
 export function CursorLayer({ blockId }: { blockId: number }) {
   const client = usePresenceClient();
@@ -186,10 +197,10 @@ export function CursorLayer({ blockId }: { blockId: number }) {
 
   useEffect(() => {
     if (!client) return;
-    return client.subscribeDowns(blockId, ([pid, , x, y]) => {
+    return client.subscribeDowns(blockId, ([pid, , x, y, a]) => {
       const el = layer.current;
       if (!el) return;
-      const { left, top } = fromCardCoords(x, y, { width: el.clientWidth, height: el.clientHeight });
+      const { left, top } = place(el, x, y, a);
       const r = document.createElement("span");
       r.className = "presence-ripple";
       r.style.cssText = `left:${left}px;top:${top}px;--c:${identityFor(pid).color}`;
@@ -221,7 +232,7 @@ function Cursor({ pid, client, layer }: { pid: string; client: PresenceClient; l
       const box = layer.current;
       const node = el.current;
       if (!c || !box || !node) return;
-      const target = fromCardCoords(c.x, c.y, { width: box.clientWidth, height: box.clientHeight });
+      const target = place(box, c.x, c.y, c.a);
       // Ease toward the latest sample (frames arrive ~10/s); snap on big jumps or reduced motion.
       if (!pos || reduce || Math.hypot(target.left - pos.left, target.top - pos.top) > 600) pos = target;
       else pos = { left: pos.left + (target.left - pos.left) * 0.35, top: pos.top + (target.top - pos.top) * 0.35 };
@@ -310,22 +321,5 @@ export function OffscreenPeople() {
         </button>
       )}
     </>
-  );
-}
-
-/** Up to five online people as overlapping dots, plus "you". */
-export function OnlineFaces() {
-  const p = usePresence();
-  if (!p || p.status !== "open" || !p.me) return null;
-  const others = p.roster.ids.filter((id) => id !== p.me).slice(0, 5);
-  const me = identityFor(p.me);
-  return (
-    <span className="presence-faces" title={`You are ${me.name}`}>
-      {others.map((id) => (
-        <span key={id} className="presence-face" style={{ background: identityFor(id).color }} title={identityFor(id).name} aria-hidden="true" />
-      ))}
-      <span className="presence-face presence-me" style={{ background: me.color }} aria-hidden="true" />
-      <span className="presence-you">you’re {me.name}</span>
-    </span>
   );
 }

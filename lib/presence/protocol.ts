@@ -3,8 +3,10 @@
  * who's online). Compact JSON with one-letter keys. Every inbound message
  * is parsed strictly; anything unexpected is dropped.
  *
- * Coordinates are relative to a specimen card, in basis points (0..10000),
- * because every viewer's feed has a different width and scroll position.
+ * Positions are sent two ways: relative to the card (basis points,
+ * 0..10000) as a fallback, and as an element anchor (lib/presence/anchor.ts:
+ * the element under the pointer and the spot inside it), which lands on the
+ * same control on every screen even though cards lay out differently.
  */
 import { PUBLIC_ID } from "./identity";
 
@@ -12,14 +14,18 @@ export const COORD_MAX = 10_000;
 export const MAX_INTEREST = 40;
 export const ELEMENT_KEY = /^[\w.:-]{1,64}$/;
 export const STATE_KEY = /^(value|checked|page|pressed\.\d{1,2})$/;
+/** Element anchor: `<s|c><.index>*~<tagHash>@<x>,<y>` (see anchor.ts). */
+export const ANCHOR = /^[cs](\.\d{1,3}){0,40}~[0-9a-z]{1,7}@\d{1,5},\d{1,5}$/;
+export const MAX_ANCHOR = 200;
+const isAnchor = (a: unknown): a is string => typeof a === "string" && a.length <= MAX_ANCHOR && ANCHOR.test(a);
 
 // ---- client → server ------------------------------------------------------
 
 export type ClientMsg =
-  /** Cursor moved over card `b` (b = 0: cursor left every card). */
-  | { t: "c"; b: number; x: number; y: number }
+  /** Cursor moved over card `b` (b = 0: cursor left every card); `a` = element anchor. */
+  | { t: "c"; b: number; x: number; y: number; a?: string }
   /** Pointer pressed at a point on card `b` (a click ripple for everyone). */
-  | { t: "d"; b: number; x: number; y: number }
+  | { t: "d"; b: number; x: number; y: number; a?: string }
   /** The cards this tab can currently see; only their cursors are forwarded. */
   | { t: "v"; ids: number[] }
   /** Mid-drag value of a control (not persisted; the commit goes to /api/state). */
@@ -42,10 +48,12 @@ export function parseClientMsg(raw: string): ClientMsg | null {
     case "c":
       if (o.b === 0) return { t: "c", b: 0, x: 0, y: 0 };
       if (!isBlockId(o.b) || !isCoord(o.x) || !isCoord(o.y)) return null;
-      return { t: "c", b: o.b, x: o.x, y: o.y };
+      if (o.a !== undefined && !isAnchor(o.a)) return null;
+      return o.a ? { t: "c", b: o.b, x: o.x, y: o.y, a: o.a } : { t: "c", b: o.b, x: o.x, y: o.y };
     case "d":
       if (!isBlockId(o.b) || o.b === 0 || !isCoord(o.x) || !isCoord(o.y)) return null;
-      return { t: "d", b: o.b, x: o.x, y: o.y };
+      if (o.a !== undefined && !isAnchor(o.a)) return null;
+      return o.a ? { t: "d", b: o.b, x: o.x, y: o.y, a: o.a } : { t: "d", b: o.b, x: o.x, y: o.y };
     case "v":
       if (!Array.isArray(o.ids) || o.ids.length > MAX_INTEREST || !o.ids.every(isBlockId)) return null;
       return { t: "v", ids: o.ids as number[] };
@@ -64,8 +72,8 @@ export function parseClientMsg(raw: string): ClientMsg | null {
 
 // ---- server → client ------------------------------------------------------
 
-/** [publicId, blockId, x, y] — blockId 0 hides that cursor. */
-export type CursorTuple = [string, number, number, number];
+/** [publicId, blockId, x, y, anchor?] — blockId 0 hides that cursor. */
+export type CursorTuple = [string, number, number, number] | [string, number, number, number, string];
 /** [publicId, blockId, elementKey, stateKey, value] */
 export type DragTuple = [string, number, string, string, number | string];
 
