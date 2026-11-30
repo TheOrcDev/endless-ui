@@ -15,6 +15,7 @@ import { renewQuery } from "./renew";
 import { useFollow } from "./use-follow";
 import { useHeartbeat } from "./use-heartbeat";
 import { useScriptPlayer } from "./use-script-player";
+import { useUiTest } from "./use-ui-test";
 import { SpecimenCard } from "./specimen-card";
 
 const INITIAL_VISIBLE = 12;
@@ -58,9 +59,12 @@ export function Feed(props: FeedProps) {
   const hiddenCount = shown.length - visible.length;
   const idle = useIdle(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`, last?.status === "building");
   const armed = useJustFinished(shown, following);
-  const player = useScriptPlayer(armed);
-  // The bridge only sees one specimen at a time: the one playing, else the newest.
-  const agentFocus = player.playingId ?? last?.id ?? null;
+  const tester = useUiTest();
+  const testingId = tester.state.running ? tester.state.blockId : null;
+  // A viewer's test run owns the agent: a block finishing meanwhile skips its script.
+  const player = useScriptPlayer(testingId === null ? armed : null);
+  // The bridge only sees one specimen at a time: the one under test, else the one playing, else the newest.
+  const agentFocus = testingId ?? player.playingId ?? last?.id ?? null;
   return (
     <div className="flex flex-col gap-6 pb-10">
       <LiveHeader status={blocks.status} viewers={viewers} count={shown.filter((b) => b.status === "done").length} />
@@ -90,6 +94,13 @@ export function Feed(props: FeedProps) {
             buildMs={b.build_ms}
             agentHidden={b.id !== agentFocus}
             agent={player.playingId === b.id ? player : null}
+            test={{
+              state: tester.state.blockId === b.id ? tester.state : null,
+              busy: testingId !== null || player.playingId !== null,
+              onStart: () => void tester.start(b.id),
+              onStop: tester.stop,
+              onDismiss: tester.dismiss,
+            }}
           />
         );
       })}
