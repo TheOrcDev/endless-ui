@@ -15,6 +15,8 @@
  */
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 
+import { identityFor } from "../lib/presence/identity";
+
 const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = process.env.BASE ?? "http://localhost:3000";
 
@@ -32,9 +34,9 @@ const check = (step: string, ok: boolean, detail = "") => {
   console.log(`${ok ? "✓" : "✗"} ${step}${detail ? ` — ${detail}` : ""}`);
 };
 
-async function open(browser: Browser, width: number): Promise<Page> {
+async function open(browser: Browser, width: number, height = 900): Promise<Page> {
   const page = await browser.newPage();
-  await page.setViewport({ width, height: 900 });
+  await page.setViewport({ width, height });
   page.on("pageerror", (e) => console.log(`[pageerror ${width}]`, (e as Error).message.split("\n")[0]));
   await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await page.waitForFunction(() => document.querySelector('[data-testid="feed-status"]')?.textContent?.startsWith("live"), { timeout: 60_000 });
@@ -46,10 +48,11 @@ const onlineCount = (p: Page) => p.$eval(".live-header", (h) => Number(/(\d+) on
 async function main() {
   const browsers = await Promise.all([0, 1, 2].map(() => puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] })));
   try {
-    const [a, b] = await Promise.all([open(browsers[0], 1280), open(browsers[1], 900)]);
+    // Different widths and heights: the same card lays out differently, so cursors must follow elements, not card fractions.
+    const [a, b] = await Promise.all([open(browsers[0], 1280, 900), open(browsers[1], 760, 640)]);
 
     // 1. Presence
-    await Promise.all([a, b].map((p) => p.waitForFunction(() => Number(/(\d+) online/.exec(document.querySelector(".live-header")?.textContent ?? "")?.[1] ?? 0) >= 2 && !!document.querySelector(".presence-faces"), { timeout: 20_000 }).catch(() => null)));
+    await Promise.all([a, b].map((p) => p.waitForFunction(() => Number(/(\d+) online/.exec(document.querySelector(".live-header")?.textContent ?? "")?.[1] ?? 0) >= 2, { timeout: 20_000 }).catch(() => null)));
     const [na, nb] = await Promise.all([onlineCount(a), onlineCount(b)]);
     check("both tabs see each other online", na >= 2 && nb >= 2, `A sees ${na}, B sees ${nb}`);
 
@@ -99,9 +102,37 @@ async function main() {
       where = `B draws it at ${(rel.x * 100).toFixed(0)}% × ${(rel.y * 100).toFixed(0)}% (A at ${fx * 100}% × ${fy * 100}%)`;
       check("B sees A's cursor on the same card, same spot", Math.abs(rel.x - fx) < 0.04 && Math.abs(rel.y - fy) < 0.04, where);
     } else check("B sees A's cursor on the same card, same spot", false, "no cursor drawn within 5 s");
+    // 2b. Pointing at a control: B's cursor tip must land on the same spot of the same control.
+    const ctrl = `${card} .specimen ${target.sel}`;
+    for (const [px, py] of [
+      [0.5, 0.5],
+      [0.2, 0.8],
+    ]) {
+      const r = (await (await a.$$(ctrl))[target.index].boundingBox())!;
+      await a.mouse.move(r.x + r.width * px - 30, r.y + r.height * py - 20);
+      await a.mouse.move(r.x + r.width * px, r.y + r.height * py, { steps: 4 });
+      await new Promise((res) => setTimeout(res, 900)); // a tick, the bus and the easing
+      const miss = await b.evaluate(
+        (sel, i, c, fx2, fy2) => {
+          const el = document.querySelectorAll<HTMLElement>(sel)[i as number];
+          const cur = document.querySelector<HTMLElement>(`${c} .presence-cursor`);
+          if (!el || !cur) return null;
+          const er = el.getBoundingClientRect();
+          const cr = cur.getBoundingClientRect();
+          return Math.hypot(cr.left - (er.left + er.width * (fx2 as number)), cr.top - (er.top + er.height * (fy2 as number)));
+        },
+        ctrl,
+        target.index,
+        card,
+        px,
+        py,
+      );
+      check(`B's cursor lands on the control A points at (${px * 100}% × ${py * 100}% of it)`, miss !== null && miss <= 3, miss === null ? "no cursor" : `${miss.toFixed(1)} px off`);
+    }
     const name = seen ? await b.$eval(`${card} .presence-name`, (e) => e.textContent) : null;
-    const me = await a.$eval(".presence-you", (e) => e.textContent).catch(() => null);
-    check("the cursor carries A's generated name", !!name && !!me && me.includes(name), `B shows "${name}", A is "${me}"`);
+    const myId = await a.evaluate(() => (window as unknown as { __endlessPresence?: { me: string | null } }).__endlessPresence?.me ?? null);
+    const me = myId ? identityFor(myId).name : null;
+    check("the cursor carries A's generated name", !!name && name === me, `B shows "${name}", A is "${me}"`);
 
     // 3. Shared state
     const read = (p: Page) => p.$$eval(`${card} .specimen ${target.sel}`, (els, attr, i) => els[i as number]?.getAttribute(attr as string), target.read, target.index);
@@ -140,7 +171,7 @@ async function main() {
     // 6. Live drag (M6.4): while A holds a slider thumb, B already sees it move; the release is saved.
     const sliderCard = await a.evaluate(() => {
       const cards = [...document.querySelectorAll<HTMLElement>("article[data-block-id]:not([data-building])")].reverse();
-      return cards.find((c) => c.querySelector(".specimen [role='slider']:not([aria-disabled='true'])") && !c.querySelector(".specimen [role='slider'] ~ [role='slider']"))?.dataset.blockId ?? null;
+      return cards.find((c) => c.querySelector(".specimen [role='slider'][aria-valuenow]:not([aria-disabled='true'])") && !c.querySelector(".specimen [role='slider'] ~ [role='slider']"))?.dataset.blockId ?? null;
     });
     if (sliderCard) {
       const sc = `article[data-block-id="${sliderCard}"]`;
@@ -148,22 +179,22 @@ async function main() {
       await b
         .waitForFunction((id) => (window as unknown as { __endlessPresence?: { interest: number[] } }).__endlessPresence?.interest.includes(Number(id)), { timeout: 3_000 }, sliderCard)
         .catch(() => new Promise((r) => setTimeout(r, 800)));
-      const thumb = (await a.$(`${sc} .specimen [role='slider']`))!;
+      const thumb = (await a.$(`${sc} .specimen [role='slider'][aria-valuenow]`))!;
       const tb = (await thumb.boundingBox())!;
-      const start = await b.$eval(`${sc} .specimen [role='slider']`, (e) => e.getAttribute("aria-valuenow"));
+      const start = await b.$eval(`${sc} .specimen [role='slider'][aria-valuenow]`, (e) => e.getAttribute("aria-valuenow"));
       await a.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2);
       await a.mouse.down();
       const goRight = Number(start) < 50;
       for (let i = 1; i <= 8; i++) await a.mouse.move(tb.x + tb.width / 2 + (goRight ? 1 : -1) * i * 12, tb.y + tb.height / 2, { steps: 2 });
       const mid = await b
-        .waitForFunction((sel, was) => document.querySelector(sel)?.getAttribute("aria-valuenow") !== was, { timeout: 3_000, polling: 25 }, `${sc} .specimen [role='slider']`, start)
-        .then(() => b.$eval(`${sc} .specimen [role='slider']`, (e) => e.getAttribute("aria-valuenow")))
+        .waitForFunction((sel, was) => document.querySelector(sel)?.getAttribute("aria-valuenow") !== was, { timeout: 3_000, polling: 25 }, `${sc} .specimen [role='slider'][aria-valuenow]`, start)
+        .then(() => b.$eval(`${sc} .specimen [role='slider'][aria-valuenow]`, (e) => e.getAttribute("aria-valuenow")))
         .catch(() => null);
       check("B sees A's slider move mid-drag", mid !== null, `B: ${start} → ${mid} while A still holds it`);
       await a.mouse.up();
-      const final = await a.$eval(`${sc} .specimen [role='slider']`, (e) => e.getAttribute("aria-valuenow"));
+      const final = await a.$eval(`${sc} .specimen [role='slider'][aria-valuenow]`, (e) => e.getAttribute("aria-valuenow"));
       await new Promise((r) => setTimeout(r, 2_000));
-      const cFinal = await c.$eval(`${sc} .specimen [role='slider']`, (e) => e.getAttribute("aria-valuenow")).catch(() => null);
+      const cFinal = await c.$eval(`${sc} .specimen [role='slider'][aria-valuenow]`, (e) => e.getAttribute("aria-valuenow")).catch(() => null);
       // ±1: a colour picker's hue slider round-trips through the saved hex value.
       check("the released value is saved for everyone", cFinal !== null && Math.abs(Number(cFinal) - Number(final)) <= 1, `A let go at ${final}; C reads ${cFinal}`);
     } else console.log("  (no single-slider card on the wall: skipped the drag check)");

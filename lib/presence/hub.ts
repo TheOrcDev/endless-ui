@@ -49,6 +49,16 @@ export interface HubOptions {
   log?: (msg: string) => void;
 }
 
+/** Where someone's pointer is: card-relative fallback plus the element anchor. */
+interface Cursor {
+  b: number;
+  x: number;
+  y: number;
+  a?: string;
+}
+
+const tuple = (pid: string, c: Cursor): CursorTuple => (c.a ? [pid, c.b, c.x, c.y, c.a] : [pid, c.b, c.x, c.y]);
+
 interface Conn {
   id: number;
   pid: string;
@@ -56,7 +66,7 @@ interface Conn {
   interest: Set<number>;
   /** Remote cursors this socket currently shows (so moving off-screen can hide them). */
   shown: Set<string>;
-  cursor: { b: number; x: number; y: number } | null;
+  cursor: Cursor | null;
   dirty: boolean;
   downs: CursorTuple[];
   drags: DragTuple[];
@@ -81,7 +91,7 @@ export class Hub {
   private nextId = 1;
   private remote = new Map<string, { ids: Set<string>; at: number }>();
   /** Latest known cursor of every online person (local and remote). */
-  private lastCursor = new Map<string, { b: number; x: number; y: number; at: number }>();
+  private lastCursor = new Map<string, Cursor & { at: number }>();
   private leaving = new Map<string, ReturnType<typeof setTimeout>>();
   private left: string[] = [];
   private timers: ReturnType<typeof setInterval>[] = [];
@@ -176,11 +186,11 @@ export class Hub {
     if (!m) return;
     switch (m.t) {
       case "c":
-        conn.cursor = m.b === 0 ? { b: 0, x: 0, y: 0 } : { b: m.b, x: m.x, y: m.y };
+        conn.cursor = m.b === 0 ? { b: 0, x: 0, y: 0 } : { b: m.b, x: m.x, y: m.y, a: m.a };
         conn.dirty = true;
         break;
       case "d":
-        if (conn.downs.length < 5) conn.downs.push([conn.pid, m.b, m.x, m.y]);
+        if (conn.downs.length < 5) conn.downs.push(tuple(conn.pid, m));
         break;
       case "v": {
         const before = conn.interest;
@@ -191,7 +201,7 @@ export class Hub {
           if (pid === conn.pid || cur.b === 0) continue;
           if (conn.shown.size >= MAX_CURSORS_PER_FRAME) break;
           if (conn.interest.has(cur.b) && !before.has(cur.b) && now - cur.at < this.o.ttlMs * 4) {
-            c.push([pid, cur.b, cur.x, cur.y]);
+            c.push(tuple(pid, cur));
             conn.shown.add(pid);
           }
         }
@@ -233,7 +243,7 @@ export class Hub {
     const now = this.o.now();
     for (const conn of this.conns.values()) {
       if (conn.dirty && conn.cursor) {
-        c.push([conn.pid, conn.cursor.b, conn.cursor.x, conn.cursor.y]);
+        c.push(tuple(conn.pid, conn.cursor));
         this.lastCursor.set(conn.pid, { ...conn.cursor, at: now });
         conn.dirty = false;
       }
@@ -282,7 +292,7 @@ export class Hub {
     else this.remote.set(m.i, { ids: new Set((m.c ?? []).map((t) => t[0])), at: now });
     const c = m.c ?? [];
     for (const t of c) {
-      this.lastCursor.set(t[0], { b: t[1], x: t[2], y: t[3], at: now });
+      this.lastCursor.set(t[0], { b: t[1], x: t[2], y: t[3], a: t[4], at: now });
       this.remote.get(m.i)!.ids.add(t[0]);
     }
     const l = (m.l ?? []).filter((pid) => !this.hasLocal(pid));
@@ -422,15 +432,29 @@ export function mergeBusMsgs(a: BusMsg, b: BusMsg): BusMsg {
 export function splitBusMsg(m: BusMsg): string[] {
   const whole = JSON.stringify(m);
   if (whole.length <= MAX_BUS_BYTES) return [whole];
-  const parts: BusMsg[] = [];
+  const out: string[] = [];
+  // Fill each payload up to the byte limit (tuples vary in size: anchors are up to 200 chars).
   const push = <K extends "c" | "d" | "g" | "l">(k: K, list: NonNullable<BusMsg[K]>) => {
-    for (let i = 0; i < list.length; i += 80) parts.push({ i: m.i, [k]: list.slice(i, i + 80) } as BusMsg);
+    let chunk: unknown[] = [];
+    let size = 0;
+    const flush = () => {
+      if (chunk.length) out.push(JSON.stringify({ i: m.i, [k]: chunk }));
+      chunk = [];
+      size = 0;
+    };
+    for (const item of list) {
+      const n = JSON.stringify(item).length + 1;
+      if (size + n > MAX_BUS_BYTES - 64) flush();
+      chunk.push(item);
+      size += n;
+    }
+    flush();
   };
   if (m.c?.length) push("c", m.c);
   if (m.d?.length) push("d", m.d);
   if (m.g?.length) push("g", m.g);
   if (m.l?.length) push("l", m.l);
   // A roster replaces the instance's whole list, so it goes once (truncated if huge).
-  if (m.r) parts.push({ i: m.i, r: m.r.slice(0, 400) });
-  return parts.map((p) => JSON.stringify(p));
+  if (m.r) out.push(JSON.stringify({ i: m.i, r: m.r.slice(0, 400) }));
+  return out;
 }

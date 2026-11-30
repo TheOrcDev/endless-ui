@@ -51,6 +51,11 @@ describe("protocol", () => {
     expect(parseClientMsg('{"t":"g","b":3,"e":"cp","k":"value","v":"#aabbcc"}')).not.toBeNull();
     expect(parseClientMsg('{"t":"g","b":3,"e":"x","k":"label","v":1}')).toBeNull();
     expect(parseClientMsg('{"t":"x"}')).toBeNull();
+    // Element anchors (lib/presence/anchor.ts)
+    expect(parseClientMsg('{"t":"c","b":3,"x":10,"y":20,"a":"s.0.2.1~k3@5000,2500"}')).toEqual({ t: "c", b: 3, x: 10, y: 20, a: "s.0.2.1~k3@5000,2500" });
+    expect(parseClientMsg('{"t":"d","b":3,"x":10,"y":20,"a":"c~0@1,2"}')).toEqual({ t: "d", b: 3, x: 10, y: 20, a: "c~0@1,2" });
+    expect(parseClientMsg('{"t":"c","b":3,"x":10,"y":20,"a":"<script>"}')).toBeNull();
+    expect(parseClientMsg(JSON.stringify({ t: "c", b: 3, x: 1, y: 1, a: `s${".1".repeat(41)}~a@1,1` }))).toBeNull();
     expect(parseClientMsg("x".repeat(2000))).toBeNull();
   });
 });

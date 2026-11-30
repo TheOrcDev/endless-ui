@@ -6,8 +6,11 @@ export type PresenceStatus = "idle" | "connecting" | "open" | "down";
 
 export interface RemoteCursor {
   b: number;
+  /** Card-relative fallback position (basis points). */
   x: number;
   y: number;
+  /** Element anchor (lib/presence/anchor.ts): lands on the same control on every screen. */
+  a?: string;
   /** When this cursor last moved (ms). */
   at: number;
 }
@@ -136,7 +139,7 @@ export class PresenceClient {
     }
     const now = Date.now();
     const touched = new Set<number>();
-    for (const [pid, b, x, y] of m.c ?? []) {
+    for (const [pid, b, x, y, a] of m.c ?? []) {
       if (pid === this.me) continue;
       const before = this.cursors.get(pid);
       if (b === 0) {
@@ -148,7 +151,7 @@ export class PresenceClient {
       }
       if (before && before.b !== b) touched.add(before.b);
       if (!before || before.b !== b) touched.add(b);
-      this.cursors.set(pid, { b, x, y, at: now });
+      this.cursors.set(pid, { b, x, y, a, at: now });
     }
     for (const pid of m.l ?? []) {
       const before = this.cursors.get(pid);
@@ -185,9 +188,9 @@ export class PresenceClient {
     this.raw({ t: "v", ids: next });
   }
 
-  /** Cursor over card `b` at basis-point coords; `b = 0` hides it. Throttled. */
-  move(b: number, x: number, y: number) {
-    this.pendingMove = b === 0 ? { t: "c", b: 0, x: 0, y: 0 } : { t: "c", b, x, y };
+  /** Cursor over card `b` at basis-point coords (plus its element anchor); `b = 0` hides it. Throttled. */
+  move(b: number, x: number, y: number, a?: string | null) {
+    this.pendingMove = b === 0 ? { t: "c", b: 0, x: 0, y: 0 } : a ? { t: "c", b, x, y, a } : { t: "c", b, x, y };
     const wait = SEND_EVERY_MS - (Date.now() - this.lastSentAt);
     if (wait <= 0) return this.flushMove();
     this.moveTimer ??= setTimeout(() => {
@@ -207,8 +210,8 @@ export class PresenceClient {
     }
   }
 
-  press(b: number, x: number, y: number) {
-    this.raw({ t: "d", b, x, y });
+  press(b: number, x: number, y: number, a?: string | null) {
+    this.raw(a ? { t: "d", b, x, y, a } : { t: "d", b, x, y });
   }
 
   drag(b: number, e: string, k: string, v: number | string) {

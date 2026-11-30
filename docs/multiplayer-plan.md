@@ -154,14 +154,26 @@ Housekeeping deletes rows for blocks older than the 40-block window, and `on del
 ### Coordinates
 
 The feed has different widths and scroll positions on every screen, so viewport coordinates are
-useless. Anchor each cursor to a card:
+useless. Card fractions aren't enough either: the same card lays out differently on each screen
+(width, height, wrapping), and a pointer on a button landed 12–100 px away on someone else's
+screen. So each cursor and click is **anchored to the element under the pointer**
+(`lib/presence/anchor.ts`):
+
+- The anchor is the element's child-index path from the specimen root (or the card root for its
+  chrome), a short hash of the tags on that path, and the spot inside the element in basis
+  points, e.g. `s.0.2.1~k3@5000,2500`.
+- Every viewer renders the same spec into the same DOM shape, so the path finds the same
+  element. The cursor then lands on the same spot of it: 0–0.5 px off in
+  `scripts/check-multiplayer.ts`, at 1280×900 vs 760×640.
+- When the DOM differs (a popup open on one screen only), the tag hash doesn't match, and the
+  card-relative position is used instead.
 
 Wire format (`lib/presence/protocol.ts`, compact JSON):
 
 ```ts
 // client → server
-{ t: "c", b, x, y }        // cursor over card b; x, y in basis points (0..10000); b = 0 hides it
-{ t: "d", b, x, y }        // pointer pressed (click ripple for everyone)
+{ t: "c", b, x, y, a? }    // cursor over card b; x, y = card fallback (0..10000); a = element anchor; b = 0 hides it
+{ t: "d", b, x, y, a? }    // pointer pressed (click ripple for everyone)
 { t: "v", ids: number[] }  // cards this tab can see (≤ 40)
 { t: "g", b, e, k, v }     // mid-drag value of element e, state key k (number or #hex)
 // server → client
@@ -173,8 +185,6 @@ Wire format (`lib/presence/protocol.ts`, compact JSON):
 - Send at most 15 Hz, only when the pointer moved (or the page scrolled under it).
 - The server batches per 100 ms tick.
 - Pointer outside any card: send `b: 0` and hide the cursor.
-- v2: anchor to the element under the pointer (`el_key` + offset) so it lands exactly on the same
-  control when layouts differ.
 
 ### Rendering (`components/feed/presence/presence.tsx`)
 
@@ -183,9 +193,10 @@ Wire format (`lib/presence/protocol.ts`, compact JSON):
 - `transform` only, interpolated on `requestAnimationFrame` (lerp toward the latest sample). Snap
   instead when `prefers-reduced-motion` is set.
 - Name label shown next to the arrow. The cursor fades after 6 s idle and is removed on disconnect.
-- Click ripples: pointerdown broadcasts `a: "down"` so others see where someone clicked.
-- Off-screen people: "↑ 3 above" and "↓ 2 below" chips at the viewport edges. Avatar stack in each
-  card header and in `live-header.tsx`, which replaces the heartbeat count with exact presence.
+- Click ripples: pointerdown sends `t: "d"` (anchored too), so others see where someone clicked.
+- Off-screen people: "↑ 3 above" and "↓ 2 below" chips at the viewport edges, plus coloured dots
+  next to each card's title for who's on it. The header's "N online" uses the exact presence
+  count when the socket is up.
 - Touch devices don't stream moves. They send taps as ripples only.
 - Your own cursor is never drawn. Hidden tabs stop sending (`visibilitychange`).
 

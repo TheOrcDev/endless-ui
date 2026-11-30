@@ -222,3 +222,9 @@ script left, saved by reporter tabs (`set_by = 'ai'`).
   works in the Vercel runtime. That's on the README launch checklist.
 - Not measured: Neon Realtime feed delivery under cursor load. Cursors never use
   Realtime, so the only shared resource is the Postgres compute (NOTIFY).
+
+**Follow-up (2026-11-30): element anchors.** Real use showed cursors landing
+up to ~100 px from the button being clicked, because each screen lays out the
+same card differently. Cursors and clicks are now anchored to the element under
+the pointer. With A at 1280×900 and B at 760×640, B's cursor lands **0–0.5 px**
+from the spot A points at (it was 12–14 px off on the same pair of screens).
