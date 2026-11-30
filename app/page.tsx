@@ -20,7 +20,10 @@ function presenceUrl(): string | null {
 async function LiveFeed() {
   // Request time only: sealed queries are short-lived bearer tokens — never prerender them.
   await connection();
-  const { blocks, patches, state, blocksQuery, patchesQuery, stateQuery } = await loadFeed();
+  const { blocks, patches, state, blocksQuery, patchesQuery, stateQuery } = await loadFeed().catch((err) => {
+    console.error("[feed] failed to load the wall", err);
+    throw err;
+  });
   return (
     <RealtimeRoot key={blocksQuery.queryFingerprint} url={realtimeUrl()}>
       <Feed

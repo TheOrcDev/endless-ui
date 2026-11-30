@@ -107,6 +107,7 @@ default; `MULTIPLAYER=off` turns the wall back to watch-only.
 ### Launch checklist
 
 - [ ] **AI Gateway credits** on the Neon org (Billing page) — until then the gateway returns 403 and only `replay` works.
+- [ ] Apply pending drizzle migrations to production Neon (`pnpm db:migrate` with `DATABASE_URL_UNPOOLED`) whenever a PR adds files under `drizzle/`. Shipping the SQL in git does not create the tables; a missing table (for example `block_state`) 500s the homepage.
 - [ ] Run `pnpm tsx scripts/model-bench.ts 10 <candidates>` and set `GENERATION_MODEL` to the winner (< 10 s/block, > 90 % valid).
 - [ ] Set `DAILY_TOKEN_BUDGET` to what you're happy to spend per day.
 - [ ] Set `GENERATOR_SECRET` (random, 32+ chars) in Vercel.
