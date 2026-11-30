@@ -24,11 +24,17 @@
   z-index: 1;
   display: flex;
   min-height: 260px;
+  /* Tall specimens scroll inside the frame; the backdrop on .specimen stays put. */
+  max-height: 720px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 35%, transparent) transparent;
   padding: 2.25rem 1.5rem;
   gap: var(--sp-gap);
 }
-.specimen-stage.layout-center { flex-direction: column; align-items: center; justify-content: center; }
-.specimen-stage.layout-row { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; }
+/* `safe` keeps the start of overflowing content reachable instead of centring it off-screen. */
+.specimen-stage.layout-center { flex-direction: column; align-items: safe center; justify-content: safe center; }
+.specimen-stage.layout-row { flex-direction: row; flex-wrap: wrap; align-items: safe center; justify-content: safe center; }
 .specimen-stage.layout-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
