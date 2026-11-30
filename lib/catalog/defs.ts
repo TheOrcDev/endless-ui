@@ -71,12 +71,13 @@ export const defs = {
       label: label.nullish(),
       icon: icon.nullish(),
       iconPosition: z.enum(["start", "end"]).nullish(),
+      iconOnly: z.boolean().nullish(),
       variant: z.enum(["primary", "secondary", "outline", "ghost", "destructive"]).nullish(),
       size: z.enum(["sm", "md", "lg"]).nullish(),
       disabled: z.boolean().nullish(),
       skin,
     }),
-    description: "A clickable button. Needs a label, an icon, or both (icon-only buttons are square).",
+    description: "A clickable button with a label and optional icon. For a square icon-only button set iconOnly=true; the label is still required and becomes its accessible name.",
   },
   ButtonGroup: {
     props: z.object({ attached: z.boolean().nullish() }),
@@ -164,7 +165,7 @@ export const defs = {
       orientation: z.enum(["vertical", "horizontal"]).nullish(),
       skin,
     }),
-    description: "A group of radio buttons; `value` (one of `options`) is pre-selected.",
+    description: "A group of radio buttons; `value` (one of `options`) is pre-selected. `label` names the group (screen readers).",
   },
   Slider: {
     props: z.object({ label: label.nullish(), value: z.number().min(0).max(100).nullish(), showValue: z.boolean().nullish(), skin }),
@@ -255,8 +256,8 @@ export const defs = {
     description: "A star/heart rating control. Viewers can click to rate.",
   },
   SegmentedControl: {
-    props: z.object({ options: z.array(label).min(2).max(5), value: label.nullish(), skin }),
-    description: "A segmented single-choice control (like iOS). Viewers can switch segments.",
+    props: z.object({ label: label.nullish(), options: z.array(label).min(2).max(5), value: label.nullish(), skin }),
+    description: "A segmented single-choice control (like iOS). Viewers can switch segments. `label` names the group (screen readers).",
   },
 
   // ---- UI SDK power components ------------------------------------------

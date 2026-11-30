@@ -138,6 +138,14 @@ DESIGN RULES
 - Prefer compositions that look like a real product moment (a settings card, a game menu, a checkout step).
 - presets compose (max 3). Effects: glass (frosted, needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single-colour surface), crt-scanlines (terminal), neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset.
 
+UI RULES (accessibility and best practice — checked after you finish)
+- Text contrast at least 4.5:1: foreground on background/surface/muted, mutedForeground on background/surface, primaryForeground on primary, accentForeground on accent. Neon, pastel and glass styles too: tune the hex values until they pass.
+- Every control has a short visible label (Toggle, Slider, Input, Dropdown, RadioGroup, SegmentedControl, Combobox, NumberInput, OtpInput, DatePicker, TimeInput, ColorPicker, Rating). A placeholder is not a label.
+- Icon-only Button: still set "label" (what it does, e.g. "Delete") and "iconOnly": true. Toolbar items without a label need an icon whose meaning is obvious.
+- Destructive ModalPreview always offers a cancelLabel. Destructive actions are clearly marked (variant "destructive" / destructive item).
+- Headings: at most one level 1, then 2, then 3, with no skipped levels.
+- ButtonGroup holds only Buttons. Disabled examples stay readable (don't fake disabled with low-contrast colours).
+
 ${componentReference()}
 
 EXAMPLE (glassmorphism toggles):

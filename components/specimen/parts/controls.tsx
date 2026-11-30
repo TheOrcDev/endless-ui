@@ -5,6 +5,7 @@ import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input as UIInput } from "@ui-sdk/react/input";
 
 import type { PropsOf } from "@/lib/catalog/defs";
+import { iconLabel } from "@/lib/catalog/icon-labels";
 import type { Tone } from "@/lib/catalog/schema-parts";
 import { useSurface } from "@/lib/catalog/specimen-context";
 
@@ -23,11 +24,13 @@ const BUTTON_SIZE = {
   lg: { padding: "0.75em 1.5em", fontSize: "1em", square: "3em" },
 } as const;
 
-export function Button({ label, icon, iconPosition, variant, size, disabled, skin, onPress }: PropsOf<"Button"> & { onPress?: () => void }) {
+export function Button({ label, icon, iconPosition, iconOnly: iconOnlyProp, variant, size, disabled, skin, onPress }: PropsOf<"Button"> & { onPress?: () => void }) {
   const v = variant ?? "primary";
   const s = useSurface(skin, BUTTON_TONE[v]);
   const sz = BUTTON_SIZE[size ?? "md"];
-  const iconOnly = !label && !!icon;
+  // Icon-only buttons keep their label as the accessible name (older specs without one fall back to the icon's purpose).
+  const iconOnly = !!icon && (!!iconOnlyProp || !label);
+  const name = label ?? iconLabel(icon) ?? undefined;
   const variantStyle: React.CSSProperties =
     v === "ghost"
       ? { background: "transparent", borderColor: "transparent", color: "var(--foreground)" }
@@ -41,7 +44,7 @@ export function Button({ label, icon, iconPosition, variant, size, disabled, ski
     <UIButton
       disabled={disabled ?? false}
       onClick={onPress}
-      aria-label={iconOnly ? icon : undefined}
+      aria-label={iconOnly ? name : undefined}
       {...s}
       data-variant={v}
       style={{
@@ -61,7 +64,7 @@ export function Button({ label, icon, iconPosition, variant, size, disabled, ski
       }}
     >
       {iconPosition !== "end" && iconEl}
-      {label}
+      {!iconOnly && label}
       {iconPosition === "end" && iconEl}
     </UIButton>
   );

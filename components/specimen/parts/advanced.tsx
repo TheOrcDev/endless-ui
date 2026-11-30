@@ -30,6 +30,7 @@ import { Calendar as CalendarIcon, Check, ChevronDown, ChevronLeft, ChevronRight
 import { Fragment } from "react";
 
 import type { PropsOf } from "@/lib/catalog/defs";
+import { iconLabel } from "@/lib/catalog/icon-labels";
 import { useSurface } from "@/lib/catalog/specimen-context";
 
 import { Icon } from "./icon";
@@ -221,7 +222,7 @@ export function Toolbar({ label, items, skin }: PropsOf<"Toolbar">) {
   return (
     <UIToolbar aria-label={label ?? "Toolbar"} {...s} className={`${s.className} sp-toolbar`}>
       {items.map((it, i) => {
-        const name = it.label ?? it.icon ?? `Tool ${i + 1}`;
+        const name = it.label ?? iconLabel(it.icon) ?? `Tool ${i + 1}`;
         const content = (
           <>
             {it.icon && <Icon name={it.icon} size="1em" />}

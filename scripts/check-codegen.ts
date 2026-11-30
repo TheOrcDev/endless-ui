@@ -10,13 +10,15 @@ import { join } from "node:path";
 async function main() {
   const { FIXTURE_SPECIMENS } = await import("../lib/catalog/fixtures/specimens");
   const { specimenToCode } = await import("../lib/codegen/specimen-code");
+  const { applyUiRules } = await import("../lib/ui-rules/rules");
   const dir = join(process.cwd(), "app/dev/codegen");
   const gen = join(dir, "generated");
   mkdirSync(gen, { recursive: true });
   copyFileSync(join(process.cwd(), "app/specimen.css"), join(gen, "specimen.css"));
   const names: { name: string; file: string; style: string }[] = [];
   for (const f of FIXTURE_SPECIMENS) {
-    const code = specimenToCode(f.spec, { component: f.component, styleLabel: f.styleLabel });
+    // Published specs pass through the UI rules first, so export what viewers actually get.
+    const code = specimenToCode(applyUiRules(f.spec).spec, { component: f.component, styleLabel: f.styleLabel });
     const file = `${code.componentName}.tsx`;
     writeFileSync(join(gen, file), code.tsx);
     names.push({ name: code.componentName, file, style: f.style });
