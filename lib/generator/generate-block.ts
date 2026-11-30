@@ -8,9 +8,9 @@ import { applyUiRules, type UiRulesReport } from "@/lib/ui-rules/rules";
 
 import { addUsageSql } from "./budget";
 import { COMPONENT_BY_ID } from "./deck/components";
-import { pickNext, type RecentBlock, type Rng } from "./deck/pick";
+import { type Pick, pickNext, type RecentBlock, type Rng } from "./deck/pick";
 import { writePatchesFromStream } from "./patch-writer";
-import { buildCopyPrompt, buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
+import { briefOf, buildCopyPrompt, buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
 import { validateSpec } from "./validate";
 
 export const BLOCK_TIMEOUT_MS = 45_000;
@@ -44,7 +44,13 @@ export interface GenerateOptions {
 
 async function recentBlocks(limit = 30): Promise<RecentBlock[]> {
   return getDb()
-    .select({ component: schema.blocks.component, style: schema.blocks.style })
+    .select({
+      component: schema.blocks.component,
+      style: schema.blocks.style,
+      // The picker's brief lives in the stored spec (no extra columns needed).
+      composition: sql<string | null>`${schema.blocks.spec}->'brief'->>'composition'`,
+      subject: sql<string | null>`${schema.blocks.spec}->'brief'->>'subject'`,
+    })
     .from(schema.blocks)
     .where(inArray(schema.blocks.status, ["building", "done"]))
     .orderBy(desc(schema.blocks.id))
@@ -76,6 +82,7 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
   let copyPrompt: string;
   let userPrompt: string;
   let fixture: FixtureSpecimen | undefined;
+  let pick: Pick | undefined;
   if (isReplay(modelId)) {
     fixture = pickFixture(recent, rng);
     component = fixture.component;
@@ -85,6 +92,7 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
     userPrompt = `COMPONENT — ${COMPONENT_BY_ID.get(fixture.component)?.name ?? fixture.component}\nSTYLE — ${fixture.styleLabel}`;
   } else {
     const p = pickNext(recent, rng);
+    pick = p;
     component = p.component.id;
     style = p.styleId;
     styleLabel = p.styleLabel;
@@ -138,7 +146,8 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
     // Auto-fix UI best-practice violations (contrast, accessible names, …) before publishing.
     const ruled = applyUiRules(checked.spec);
     const label = checked.styleLabel ?? styleLabel;
-    await finish("done", { spec: ruled.spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
+    const spec = pick ? { ...ruled.spec, brief: briefOf(pick) } : ruled.spec;
+    await finish("done", { spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
     return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, uiRules: ruled.report };
   } catch (err) {
     // streamText reports provider errors (e.g. a gateway 403) via onError; prefer that message.
