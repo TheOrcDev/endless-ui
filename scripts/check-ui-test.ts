@@ -2,7 +2,7 @@
  * "Test UI" check: click Test UI on each card and report what the agent's
  * test run found. Defaults to the dev fixtures page; point it at the live
  * feed to test real blocks (it never sends anything but page loads).
- *   BASE=http://localhost:4417 tsx scripts/check-ui-test.ts [path] [maxCards]
+ *   BASE=http://localhost:4417 [ONLY=12,13] tsx scripts/check-ui-test.ts [path] [maxCards]
  */
 import puppeteer from "puppeteer-core";
 
@@ -18,7 +18,10 @@ async function main() {
   page.on("pageerror", (e) => console.log("[pageerror]", (e as Error).message.split("\n")[0]));
   await page.goto(base + path, { waitUntil: "networkidle2", timeout: 120_000 });
   await page.waitForSelector("article[data-block-id] .feed-test-btn", { timeout: 60_000 });
-  const ids = (await page.$$eval("article[data-block-id]", (els) => els.map((e) => e.getAttribute("data-block-id")!))).reverse().slice(0, maxCards);
+  const all = (await page.$$eval("article[data-block-id]", (els) => els.map((e) => e.getAttribute("data-block-id")!))).reverse();
+  // ONLY=1101,1100 tests just those cards.
+  const only = process.env.ONLY?.split(",").map((x) => x.trim());
+  const ids = (only ? all.filter((id) => only.includes(id)) : all).slice(0, maxCards);
   const totals = { pass: 0, fail: 0, warn: 0 };
   for (const id of ids) {
     const card = `article[data-block-id="${id}"]`;
