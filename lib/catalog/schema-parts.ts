@@ -14,6 +14,13 @@ export const FONTS = [
   "rounded",
   "groovy",
   "handwritten",
+  // batch 2
+  "condensed",
+  "slab",
+  "typewriter",
+  "wide",
+  "display-serif",
+  "marker",
 ] as const;
 export const font = z.enum(FONTS);
 export type FontId = (typeof FONTS)[number];
@@ -35,12 +42,19 @@ export const PRESETS = [
   "noise",
   "outline-only",
   "inset",
+  // batch 3
+  "gold-foil",
+  "gradient-border",
+  "sketch",
+  "long-shadow",
+  "emboss",
+  "duotone",
 ] as const;
 export const preset = z.enum(PRESETS);
 export type PresetId = (typeof PRESETS)[number];
 export const presets = z.array(preset).max(3);
 
-export const BACKDROPS = ["solid", "gradient", "mesh", "grid", "dots", "scanlines", "noise", "starfield"] as const;
+export const BACKDROPS = ["solid", "gradient", "mesh", "grid", "dots", "scanlines", "noise", "starfield", "stripes", "checker", "halftone", "topo", "aurora", "sunburst"] as const;
 export const backdrop = z.enum(BACKDROPS);
 export type BackdropId = (typeof BACKDROPS)[number];
 
@@ -70,6 +84,9 @@ export const tokens = z.object({
   radius: z.number().min(0).max(32).nullish(),
   borderWidth: z.number().min(0).max(6).nullish(),
   spacing: z.enum(["tight", "normal", "airy"]).nullish(),
+  borderStyle: z.enum(["solid", "dashed", "dotted", "double"]).nullish(),
+  textCase: z.enum(["normal", "uppercase"]).nullish(),
+  tracking: z.enum(["tight", "normal", "wide"]).nullish(),
 });
 export type Tokens = z.infer<typeof tokens>;
 

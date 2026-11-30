@@ -137,15 +137,16 @@ DESIGN RULES
 - Show the requested component in 2–4 variants or states, arranged the way the COMPOSITION asks. Use Label captions ("Default", "Hover", "Disabled") only when the composition says so. Keep it to one focused component family; supporting elements are fine.
 - Set the Specimen's "layout" to the one the COMPOSITION names.
 - All copy (titles, labels, options, values) comes from the SUBJECT, specific and concrete — never generic "Settings", "Studio" or "Dashboard" filler.
-- presets compose (max 3). Effects: glass (frosted, needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single-colour surface), crt-scanlines (terminal), neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset.
+- presets compose (max 3): glass (needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single colour), crt-scanlines, neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset, gold-foil, gradient-border, sketch (hand-drawn), long-shadow, emboss, duotone (two-ink).
+- More character: halftone/topo/aurora/sunburst backdrops; tokens.borderStyle dashed (stitching), dotted (perforation), double (frames); textCase "uppercase" + tracking "wide" for signage.
 
 UI RULES (accessibility and best practice — checked after you finish)
-- Text contrast at least 4.5:1: foreground on background/surface/muted, mutedForeground on background/surface, primaryForeground on primary, accentForeground on accent. Neon, pastel and glass styles too: tune the hex values until they pass.
-- Every control has a short visible label (Toggle, Slider, Input, Dropdown, RadioGroup, SegmentedControl, Combobox, NumberInput, OtpInput, DatePicker, TimeInput, ColorPicker, Rating). A placeholder is not a label.
-- Icon-only Button: still set "label" (what it does, e.g. "Delete") and "iconOnly": true. Toolbar items without a label need an icon whose meaning is obvious.
-- Destructive ModalPreview always offers a cancelLabel. Destructive actions are clearly marked (variant "destructive" / destructive item).
+- Text contrast ≥ 4.5:1 for every text/surface token pair (incl. primaryForeground on primary, accentForeground on accent), even in neon, pastel and glass styles.
+- Every input-like control has a short visible label; a placeholder is not a label.
+- Icon-only Button: set "label" (what it does, e.g. "Delete") and "iconOnly": true.
+- A destructive ModalPreview always has a cancelLabel.
 - Headings: at most one level 1, then 2, then 3, with no skipped levels.
-- ButtonGroup holds only Buttons. Disabled examples stay readable (don't fake disabled with low-contrast colours).
+- ButtonGroup holds only Buttons; disabled examples stay readable.
 
 ${componentReference()}
 

@@ -2,6 +2,7 @@ import { FONT_SCALE } from "./font-scale";
 import type { FontId, Tokens } from "./schema-parts";
 
 const GAP: Record<NonNullable<Tokens["spacing"]>, string> = { tight: "0.5rem", normal: "0.875rem", airy: "1.375rem" };
+const TRACKING: Record<NonNullable<Tokens["tracking"]>, string> = { tight: "-0.02em", normal: "0", wide: "0.08em" };
 
 function mix(a: string, b: string, pct: number) {
   return `color-mix(in oklab, ${a} ${pct}%, ${b})`;
@@ -65,6 +66,9 @@ export function tokensToVars(t: Tokens, font: FontId, backdropColors: readonly s
     "--radius": `${t.radius ?? 10}px`,
     "--sp-border-width": `${t.borderWidth ?? 1}px`,
     "--sp-gap": GAP[t.spacing ?? "normal"],
+    "--sp-border-style": t.borderStyle ?? "solid",
+    "--sp-text-case": t.textCase === "uppercase" ? "uppercase" : "none",
+    "--sp-tracking": TRACKING[t.tracking ?? "normal"],
     ...(opts.fontVar === false ? {} : { "--sp-font": `var(--sp-font-${font})` }),
     "--sp-font-scale": String(FONT_SCALE[font]),
     "--bd-1": backdropColors[0] ?? t.primary,

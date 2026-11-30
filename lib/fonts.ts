@@ -1,13 +1,19 @@
 import {
   Caveat,
+  Fraunces,
   Geist,
   Geist_Mono,
   Nunito,
+  Oswald,
+  Permanent_Marker,
   Playfair_Display,
   Press_Start_2P,
+  Roboto_Slab,
   Shrikhand,
   Silkscreen,
   Space_Grotesk,
+  Special_Elite,
+  Unbounded,
   VT323,
 } from "next/font/google";
 
@@ -31,6 +37,13 @@ const spSerif = Playfair_Display({ subsets: ["latin"], variable: "--sp-font-seri
 const spRounded = Nunito({ subsets: ["latin"], variable: "--sp-font-rounded", display: "swap", preload: true });
 const spGroovy = Shrikhand({ subsets: ["latin"], weight: "400", variable: "--sp-font-groovy", display: "swap", preload: true });
 const spHandwritten = Caveat({ subsets: ["latin"], variable: "--sp-font-handwritten", display: "swap", preload: true });
+// Batch 2 isn't preloaded: each file downloads the first time a specimen uses it.
+const spCondensed = Oswald({ subsets: ["latin"], variable: "--sp-font-condensed", display: "swap", preload: false });
+const spSlab = Roboto_Slab({ subsets: ["latin"], variable: "--sp-font-slab", display: "swap", preload: false });
+const spTypewriter = Special_Elite({ subsets: ["latin"], weight: "400", variable: "--sp-font-typewriter", display: "swap", preload: false });
+const spWide = Unbounded({ subsets: ["latin"], variable: "--sp-font-wide", display: "swap", preload: false });
+const spDisplaySerif = Fraunces({ subsets: ["latin"], variable: "--sp-font-display-serif", display: "swap", preload: false });
+const spMarker = Permanent_Marker({ subsets: ["latin"], weight: "400", variable: "--sp-font-marker", display: "swap", preload: false });
 
 const fonts: Record<FontId, { variable: string }> = {
   sans: spSans,
@@ -43,6 +56,12 @@ const fonts: Record<FontId, { variable: string }> = {
   rounded: spRounded,
   groovy: spGroovy,
   handwritten: spHandwritten,
+  condensed: spCondensed,
+  slab: spSlab,
+  typewriter: spTypewriter,
+  wide: spWide,
+  "display-serif": spDisplaySerif,
+  marker: spMarker,
 };
 
 /** All font CSS variables, for the <html> element. */

@@ -33,6 +33,12 @@ const NEXT_FONTS: Record<FontId, { name: string; options: string }> = {
   rounded: { name: "Nunito", options: `subsets: ["latin"]` },
   groovy: { name: "Shrikhand", options: `subsets: ["latin"], weight: "400"` },
   handwritten: { name: "Caveat", options: `subsets: ["latin"]` },
+  condensed: { name: "Oswald", options: `subsets: ["latin"]` },
+  slab: { name: "Roboto_Slab", options: `subsets: ["latin"]` },
+  typewriter: { name: "Special_Elite", options: `subsets: ["latin"], weight: "400"` },
+  wide: { name: "Unbounded", options: `subsets: ["latin"]` },
+  "display-serif": { name: "Fraunces", options: `subsets: ["latin"]` },
+  marker: { name: "Permanent_Marker", options: `subsets: ["latin"], weight: "400"` },
 };
 
 const GAP = { none: "0", xs: "0.25em", sm: "0.5em", md: "var(--sp-gap)", lg: "calc(var(--sp-gap) * 1.75)" } as const;
