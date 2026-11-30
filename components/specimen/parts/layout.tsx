@@ -40,7 +40,8 @@ const HEADING_SIZE = { 1: "1.75em", 2: "1.3em", 3: "1.05em" } as const;
 
 export function Heading({ text, level }: PropsOf<"Heading">) {
   const l = level ?? 2;
-  const Tag = (`h${l}` as "h1" | "h2" | "h3");
+  // `level` sets the visual size; the tag nests under the page <h1> and the card's <h2>.
+  const Tag = (`h${l + 2}` as "h3" | "h4" | "h5");
   return <Tag style={{ fontSize: HEADING_SIZE[l], fontWeight: 700, lineHeight: 1.2, margin: 0 }}>{text}</Tag>;
 }
 

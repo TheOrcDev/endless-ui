@@ -183,7 +183,7 @@ export function Stepper({ steps, current, skin }: PropsOf<"Stepper">) {
       {steps.map((st, i) => {
         const state = i < cur ? "done" : i === cur ? "current" : "todo";
         return (
-          <li key={i} className="sp-step" data-state={state}>
+          <li key={i} className="sp-step" data-state={state} aria-current={state === "current" ? "step" : undefined}>
             <span {...dot} className={`${dot.className} sp-step-dot`} data-state={state}>
               {state === "done" ? <Check style={{ width: "0.8em", height: "0.8em" }} strokeWidth={3} /> : i + 1}
             </span>

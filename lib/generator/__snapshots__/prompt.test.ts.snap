@@ -25,6 +25,14 @@ DESIGN RULES
 - Prefer compositions that look like a real product moment (a settings card, a game menu, a checkout step).
 - presets compose (max 3). Effects: glass (frosted, needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single-colour surface), crt-scanlines (terminal), neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset.
 
+UI RULES (accessibility and best practice — checked after you finish)
+- Text contrast at least 4.5:1: foreground on background/surface/muted, mutedForeground on background/surface, primaryForeground on primary, accentForeground on accent. Neon, pastel and glass styles too: tune the hex values until they pass.
+- Every control has a short visible label (Toggle, Slider, Input, Dropdown, RadioGroup, SegmentedControl, Combobox, NumberInput, OtpInput, DatePicker, TimeInput, ColorPicker, Rating). A placeholder is not a label.
+- Icon-only Button: still set "label" (what it does, e.g. "Delete") and "iconOnly": true. Toolbar items without a label need an icon whose meaning is obvious.
+- Destructive ModalPreview always offers a cancelLabel. Destructive actions are clearly marked (variant "destructive" / destructive item).
+- Headings: at most one level 1, then 2, then 3, with no skipped levels.
+- ButtonGroup holds only Buttons. Disabled examples stay readable (don't fake disabled with low-contrast colours).
+
 TYPES
 Hex = "#RRGGBB" or "#RRGGBBAA"
 Tokens = { background: Hex, foreground: Hex, primary: Hex, primaryForeground?: Hex, surface?: Hex, muted?: Hex, mutedForeground?: Hex, accent?: Hex, accentForeground?: Hex, border?: Hex, radius?: number 0–32, borderWidth?: number 0–6, spacing?: "tight"|"normal"|"airy" }
@@ -51,8 +59,8 @@ COMPONENTS (props; "?" = optional)
   A horizontal rule, optionally with a centred label.
 - Card { title?: string≤80, description?: string≤160, skin?: Skin }
   A surface container with optional title/description. Children render inside.
-- Button { label?: string≤30, icon?: Icon, iconPosition?: "start"|"end", variant?: "primary"|"secondary"|"outline"|"ghost"|"destructive", size?: "sm"|"md"|"lg", disabled?: boolean, skin?: Skin }
-  A clickable button. Needs a label, an icon, or both (icon-only buttons are square).
+- Button { label?: string≤30, icon?: Icon, iconPosition?: "start"|"end", iconOnly?: boolean, variant?: "primary"|"secondary"|"outline"|"ghost"|"destructive", size?: "sm"|"md"|"lg", disabled?: boolean, skin?: Skin }
+  A clickable button with a label and optional icon. For a square icon-only button set iconOnly=true; the label is still required and becomes its accessible name.
 - ButtonGroup { attached?: boolean }
   Groups Button children. attached=true joins them into one segmented bar.
 - Badge { label: string≤30, icon?: Icon, variant?: "solid"|"soft"|"outline", tone?: "primary"|"accent"|"muted"|"success"|"warning"|"danger", skin?: Skin }
@@ -70,7 +78,7 @@ COMPONENTS (props; "?" = optional)
 - Checkbox { label: string≤30, checked?: boolean, disabled?: boolean, skin?: Skin }
   A checkbox with a label. Viewers can tick it.
 - RadioGroup { label?: string≤30, options: string≤30[] (2–5), value?: string≤30, orientation?: "vertical"|"horizontal", skin?: Skin }
-  A group of radio buttons; \`value\` (one of \`options\`) is pre-selected.
+  A group of radio buttons; \`value\` (one of \`options\`) is pre-selected. \`label\` names the group (screen readers).
 - Slider { label?: string≤30, value?: number 0–100, showValue?: boolean, skin?: Skin }
   A 0–100 slider. Viewers can drag it.
 - Tabs { tabs: { label: string≤30, content: string≤160 }[] (2–5), value?: string≤30, variant?: "underline"|"pill"|"boxed", skin?: Skin }
@@ -95,8 +103,8 @@ COMPONENTS (props; "?" = optional)
   A one-time-code input with one box per digit. Viewers can type digits.
 - Rating { max: int 3–10, value: number 0–10, icon?: "star"|"heart"|"zap", label?: string≤30, skin?: Skin }
   A star/heart rating control. Viewers can click to rate.
-- SegmentedControl { options: string≤30[] (2–5), value?: string≤30, skin?: Skin }
-  A segmented single-choice control (like iOS). Viewers can switch segments.
+- SegmentedControl { label?: string≤30, options: string≤30[] (2–5), value?: string≤30, skin?: Skin }
+  A segmented single-choice control (like iOS). Viewers can switch segments. \`label\` names the group (screen readers).
 - Combobox { label?: string≤30, placeholder?: string≤80, options: string≤30[] (2–10), value?: string≤30[] (0–5), multiple?: boolean, skin?: Skin }
   A searchable combobox. With multiple=true it shows removable chips for each \`value\`. Viewers can type to filter and pick.
 - Command { placeholder?: string≤80, items: { label: string≤30, icon?: Icon, shortcut?: string≤8, group?: string≤30 }[] (2–8), skin?: Skin }

@@ -7,11 +7,43 @@ function mix(a: string, b: string, pct: number) {
   return `color-mix(in oklab, ${a} ${pct}%, ${b})`;
 }
 
+export type ResolvedColors = {
+  background: string;
+  foreground: string;
+  surface: string;
+  muted: string;
+  mutedForeground: string;
+  primary: string;
+  primaryForeground: string;
+  accent: string;
+  accentForeground: string;
+  border: string;
+};
+
+/**
+ * Fill in every optional colour token the way the frame renders it. `mixer`
+ * decides how a fallback blend is expressed: a CSS color-mix() string for the
+ * frame, or a computed hex for contrast checks (lib/ui-rules).
+ */
+export function resolveColors(t: Tokens, mixer: (a: string, b: string, pct: number) => string = mix): ResolvedColors {
+  return {
+    background: t.background,
+    foreground: t.foreground,
+    surface: t.surface ?? mixer(t.foreground, t.background, 6),
+    muted: t.muted ?? mixer(t.foreground, t.background, 10),
+    mutedForeground: t.mutedForeground ?? mixer(t.foreground, t.background, 62),
+    primary: t.primary,
+    primaryForeground: t.primaryForeground ?? t.background,
+    accent: t.accent ?? t.primary,
+    accentForeground: t.accentForeground ?? t.primaryForeground ?? t.background,
+    border: t.border ?? mixer(t.foreground, t.background, 18),
+  };
+}
+
 /** Map design tokens onto the shadcn CSS variables (+ our own) for this frame only. */
 export function tokensToVars(t: Tokens, font: FontId, backdropColors: readonly string[], opts: { fontVar?: boolean } = {}): Record<string, string> {
-  const surface = t.surface ?? mix(t.foreground, t.background, 6);
-  const muted = t.muted ?? mix(t.foreground, t.background, 10);
-  const accent = t.accent ?? t.primary;
+  const c = resolveColors(t);
+  const { surface, muted, accent } = c;
   const vars: Record<string, string> = {
     "--background": t.background,
     "--foreground": t.foreground,
@@ -20,15 +52,15 @@ export function tokensToVars(t: Tokens, font: FontId, backdropColors: readonly s
     "--popover": surface,
     "--popover-foreground": t.foreground,
     "--primary": t.primary,
-    "--primary-foreground": t.primaryForeground ?? t.background,
+    "--primary-foreground": c.primaryForeground,
     "--secondary": muted,
     "--secondary-foreground": t.foreground,
     "--muted": muted,
-    "--muted-foreground": t.mutedForeground ?? mix(t.foreground, t.background, 62),
+    "--muted-foreground": c.mutedForeground,
     "--accent": accent,
-    "--accent-foreground": t.accentForeground ?? t.primaryForeground ?? t.background,
-    "--border": t.border ?? mix(t.foreground, t.background, 18),
-    "--input": t.border ?? mix(t.foreground, t.background, 18),
+    "--accent-foreground": c.accentForeground,
+    "--border": c.border,
+    "--input": c.border,
     "--ring": t.primary,
     "--radius": `${t.radius ?? 10}px`,
     "--sp-border-width": `${t.borderWidth ?? 1}px`,

@@ -1,5 +1,6 @@
 import type { Spec, UIElement } from "@json-render/core";
 
+import { iconLabel } from "@/lib/catalog/icon-labels";
 import type { FontId, PresetId, Skin, Tone } from "@/lib/catalog/schema-parts";
 import { tokensToVars } from "@/lib/catalog/tokens-css";
 
@@ -98,7 +99,9 @@ function gen(type: string, p: P, kids: Lines, ctx: Ctx): Lines {
     case "Heading": {
       const level = (p.level as number) ?? 2;
       const size = { 1: "1.75em", 2: "1.3em", 3: "1.05em" }[level as 1 | 2 | 3];
-      return [`<h${level} style={${JSON.stringify({ fontSize: size, fontWeight: 700, lineHeight: 1.2, margin: 0 })}}>${txt(p.text)}</h${level}>`];
+      // `level` is visual size; tags start at h2 so the component nests under the page's own h1.
+      const tag = `h${level + 1}`;
+      return [`<${tag} style={${JSON.stringify({ fontSize: size, fontWeight: 700, lineHeight: 1.2, margin: 0 })}}>${txt(p.text)}</${tag}>`];
     }
     case "Text": {
       const color = p.tone === "muted" ? "var(--muted-foreground)" : p.tone === "accent" ? "var(--accent)" : "inherit";
@@ -120,8 +123,10 @@ function gen(type: string, p: P, kids: Lines, ctx: Ctx): Lines {
       const v = (p.variant as string) ?? "primary";
       const tone: Tone = { primary: "primary", secondary: "muted", outline: "surface", ghost: "surface", destructive: "accent" }[v] as Tone;
       const icon = ctx.icon(p.icon);
-      const body = p.iconPosition === "end" ? [txt(p.label), icon] : [icon, txt(p.label)];
-      return el("Button", [ctx.surface(p.skin, tone, "sp-button"), `data-variant=${q(v)}`, `data-size=${q(p.size ?? "md")}`, p.disabled ? "disabled" : "", !p.label && p.icon ? `aria-label=${q(p.icon)}` : ""], body.filter(Boolean));
+      const iconOnly = !!icon && (!!p.iconOnly || !p.label);
+      const text = iconOnly ? "" : txt(p.label);
+      const body = p.iconPosition === "end" ? [text, icon] : [icon, text];
+      return el("Button", [ctx.surface(p.skin, tone, "sp-button"), `data-variant=${q(v)}`, `data-size=${q(p.size ?? "md")}`, iconOnly ? `data-icon-only` : "", p.disabled ? "disabled" : "", iconOnly ? `aria-label=${q(p.label ?? iconLabel(p.icon) ?? "Button")}` : ""], body.filter(Boolean));
     }
     case "ButtonGroup":
       return el("div", [`role="group"`, `className=${q(p.attached ? "btn-group btn-group-attached" : "btn-group")}`], kids);
@@ -286,7 +291,7 @@ function gen(type: string, p: P, kids: Lines, ctx: Ctx): Lines {
       const cur = Math.min(Number(p.current ?? 0), steps.length - 1);
       return el("ol", [`className="sp-stepper"`], steps.flatMap((st, i) => {
         const state = i < cur ? "done" : i === cur ? "current" : "todo";
-        return el("li", [`className="sp-step"`, `data-state=${q(state)}`], [`<span ${ctx.surface(p.skin, "surface", "sp-step-dot")} data-state=${q(state)}>${state === "done" ? `<Check aria-hidden="true" size="0.8em" strokeWidth={3} />` : i + 1}</span>`, `<span className="sp-step-label">${txt(st)}</span>`]);
+        return el("li", [`className="sp-step"`, `data-state=${q(state)}`, state === "current" ? `aria-current="step"` : ""], [`<span ${ctx.surface(p.skin, "surface", "sp-step-dot")} data-state=${q(state)}>${state === "done" ? `<Check aria-hidden="true" size="0.8em" strokeWidth={3} />` : i + 1}</span>`, `<span className="sp-step-label">${txt(st)}</span>`]);
       }));
     }
     case "Calendar": {
@@ -332,7 +337,7 @@ function gen(type: string, p: P, kids: Lines, ctx: Ctx): Lines {
     case "SegmentedControl": {
       ctx.use("@ui-sdk/react/segmented-control", "SegmentedControl", "SegmentedControlIndicator", "SegmentedControlItem");
       const options = (p.options as string[]) ?? [];
-      return el("SegmentedControl", [`aria-label="Options"`, `defaultValue=${q(typeof p.value === "string" && options.includes(p.value) ? p.value : options[0])}`, ctx.surface(p.skin, "muted", "sp-segmented")], [`<SegmentedControlIndicator className="sp-segment-indicator" />`, ...options.map((o) => `<SegmentedControlItem value=${q(o)} className="sp-segment">${txt(o)}</SegmentedControlItem>`)]);
+      return el("SegmentedControl", [`aria-label=${q(p.label ?? "Options")}`, `defaultValue=${q(typeof p.value === "string" && options.includes(p.value) ? p.value : options[0])}`, ctx.surface(p.skin, "muted", "sp-segmented")], [`<SegmentedControlIndicator className="sp-segment-indicator" />`, ...options.map((o) => `<SegmentedControlItem value=${q(o)} className="sp-segment">${txt(o)}</SegmentedControlItem>`)]);
     }
     case "Combobox": {
       ctx.use("@ui-sdk/react/combobox", "Combobox", "ComboboxContent", "ComboboxEmpty", "ComboboxInput", "ComboboxItem", "ComboboxItemIndicator", "ComboboxList", "ComboboxTrigger", ...(p.label ? ["ComboboxLabel"] : []));
@@ -416,7 +421,7 @@ function gen(type: string, p: P, kids: Lines, ctx: Ctx): Lines {
       ctx.use("@ui-sdk/react/toolbar", "Toolbar");
       const items = (p.items as P[]) ?? [];
       return el("Toolbar", [`aria-label=${q(p.label ?? "Toolbar")}`, ctx.surface(p.skin, "muted", "sp-toolbar")], items.flatMap((it, i) => {
-        const name = (it.label ?? it.icon ?? `Tool ${i + 1}`) as string;
+        const name = (it.label ?? iconLabel(it.icon) ?? `Tool ${i + 1}`) as string;
         const sep = it.separatorBefore ? (ctx.use("@ui-sdk/react/toolbar", "ToolbarSeparator"), [`<ToolbarSeparator className="sp-toolbar-sep" />`]) : [];
         const body = [ctx.icon(it.icon), ...(it.label ? [`<span>${txt(it.label)}</span>`] : [])].filter(Boolean);
         if (it.toggle) {

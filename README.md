@@ -29,6 +29,11 @@ viewer tabs ── heartbeat ──▶ /api/heartbeat ── wakes ──▶ gen
   (`data-agent-hidden`). You'll see "✦ AI is trying it — Wi-Fi → off".
 - **json-render + AI SDK** — the model only emits catalog components with
   Zod-validated props as JSONL patches; it never writes code or CSS.
+- **UI rules** (`lib/ui-rules`) — every specimen passes shadscan-style
+  best-practice checks before it's published: WCAG 4.5:1 text contrast (fixed
+  with the smallest in-style colour shift), named icon-only buttons, a cancel
+  path on destructive dialogs; unlabeled controls and heading skips are logged
+  as advisories. The Code tab exports the fixed spec.
 - **Neon Realtime** streams the in-flight patches and finished specimens to every
   viewer; a CDN-cached polling fallback takes over if Realtime is unavailable.
 - **Generation only runs while someone is watching**, at most one block every

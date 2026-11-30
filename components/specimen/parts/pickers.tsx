@@ -136,11 +136,11 @@ export function Rating({ max, value, icon, label }: PropsOf<"Rating">) {
   );
 }
 
-export function SegmentedControl({ options, value, skin }: PropsOf<"SegmentedControl">) {
+export function SegmentedControl({ label, options, value, skin }: PropsOf<"SegmentedControl">) {
   const s = useSurface(skin, "muted");
   const initial = value && options.includes(value) ? value : options[0];
   return (
-    <UISegmented aria-label="Options" defaultValue={initial} {...s} className={`${s.className} sp-segmented`}>
+    <UISegmented aria-label={label ?? "Options"} defaultValue={initial} {...s} className={`${s.className} sp-segmented`}>
       <SegmentedControlIndicator className="sp-segment-indicator" />
       {options.map((o) => (
         <SegmentedControlItem key={o} value={o} className="sp-segment">

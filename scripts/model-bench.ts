@@ -25,12 +25,13 @@ async function main() {
   const { buildUserPrompt, SYSTEM_PROMPT } = await import("../lib/generator/prompt");
   const { compileLines } = await import("../lib/ai/spec-stream");
   const { validateSpec } = await import("../lib/generator/validate");
+  const { applyUiRules, summarizeReport } = await import("../lib/ui-rules/rules");
 
   const rows: Record<string, unknown>[] = [];
   for (const model of models) {
     const rng = mulberry32(42); // same prompts for every model
     const history: { component: string; style: string }[] = [];
-    const results: { ok: boolean; ms: number; ttft: number; out: number; scriptSteps: number; error?: string }[] = [];
+    const results: { ok: boolean; ms: number; ttft: number; out: number; scriptSteps: number; uiFixed: number; uiAdvisory: number; uiNote?: string; error?: string }[] = [];
     for (let i = 0; i < runs; i++) {
       const pick = pickNext(history, rng);
       history.unshift({ component: pick.component.id, style: pick.styleId });
@@ -47,13 +48,14 @@ async function main() {
         const usage = await res.usage;
         const lines = text.split("\n").map((l) => l.trim()).filter((l) => l.startsWith("{"));
         const v = validateSpec(compileLines(lines));
-        results.push({ ok: v.ok, ms: Date.now() - t0, ttft, out: usage.outputTokens ?? 0, scriptSteps: v.ok ? v.script.length : 0, error: v.ok ? undefined : v.errors[0] });
+        const ui = v.ok ? applyUiRules(v.spec).report : null;
+        results.push({ ok: v.ok, ms: Date.now() - t0, ttft, out: usage.outputTokens ?? 0, scriptSteps: v.ok ? v.script.length : 0, uiFixed: ui?.fixed.length ?? 0, uiAdvisory: ui?.advisories.length ?? 0, uiNote: ui ? summarizeReport(ui) : undefined, error: v.ok ? undefined : v.errors[0] });
       } catch (err) {
         const cause = (streamError ?? err) as { statusCode?: number; message?: string };
-        results.push({ ok: false, ms: Date.now() - t0, ttft, out: 0, scriptSteps: 0, error: `${cause.statusCode ?? ""} ${String(cause.message ?? cause)}`.trim().slice(0, 200) });
+        results.push({ ok: false, ms: Date.now() - t0, ttft, out: 0, scriptSteps: 0, uiFixed: 0, uiAdvisory: 0, error: `${cause.statusCode ?? ""} ${String(cause.message ?? cause)}`.trim().slice(0, 200) });
       }
       const r = results.at(-1)!;
-      console.log(`${model} #${i + 1} ${pick.component.id}/${pick.styleId}: ${r.ok ? "valid" : "INVALID"} ${r.ms} ms (ttft ${r.ttft} ms)${r.error ? ` — ${r.error}` : ""}`);
+      console.log(`${model} #${i + 1} ${pick.component.id}/${pick.styleId}: ${r.ok ? "valid" : "INVALID"} ${r.ms} ms (ttft ${r.ttft} ms)${r.error ? ` — ${r.error}` : ""}${r.uiNote ? ` [ui rules — ${r.uiNote}]` : ""}`);
       if (r.error?.includes("not enabled on this account") || r.error?.includes("403")) break; // no gateway access
     }
     const ok = results.filter((r) => r.ok);
@@ -66,6 +68,8 @@ async function main() {
       avgTtftMs: avg(ok.map((r) => r.ttft)),
       tokPerSec: avg(ok.map((r) => (r.out / Math.max(1, r.ms - r.ttft)) * 1000)),
       avgScriptSteps: avg(ok.map((r) => r.scriptSteps)),
+      uiFixedBlocks: ok.filter((r) => r.uiFixed > 0).length,
+      uiAdvisoryBlocks: ok.filter((r) => r.uiAdvisory > 0).length,
     });
   }
   console.table(rows);

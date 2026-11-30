@@ -623,3 +623,32 @@
 .specimen .sp-tree-spacer { display: inline-block; width: 1em; }
 .specimen .sp-cal-title { font-weight: 700; font-size: 0.875em; }
 .specimen .sf.sp-select-trigger.sp-menu-trigger { min-width: 0; justify-content: flex-start; gap: 0.5em; padding: 0.55em 0.9em; font-weight: 600; }
+
+/* ---- UI rules (lib/ui-rules): shared by the live frame and the Code tab ---- */
+
+/* Icon-only buttons are square (the label stays as aria-label). */
+.specimen .sf.sp-button[data-icon-only] { padding: 0; width: 2.5em; height: 2.5em; }
+.specimen .sf.sp-button[data-icon-only][data-size="sm"] { width: 2em; height: 2em; }
+.specimen .sf.sp-button[data-icon-only][data-size="lg"] { width: 3em; height: 3em; }
+
+/* focus-visible-not-suppressed: unset controls keep a visible keyboard focus ring. */
+.sp-datepicker-panel button:focus-visible,
+.specimen .sf.sp-color-input:focus-visible,
+.specimen .sf.sp-token-editor:focus-visible,
+.sp-number-input:focus-visible,
+.sp-chip-x:focus-visible,
+.sp-cal-nav:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* pointer-target-size-passes: small icon controls get at least a 24×24px target (WCAG 2.5.8). */
+.sp-icon-btn, .sp-cal-nav, .sp-rating-btn { box-sizing: border-box; min-width: 24px; min-height: 24px; align-items: center; justify-content: center; }
+.sp-chip-x { position: relative; }
+.sp-chip-x::after { content: ""; position: absolute; inset: -5px; }
+
+/* animations-respect-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .specimen *, .specimen *::before, .specimen *::after, .specimen-placeholder {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

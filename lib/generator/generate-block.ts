@@ -4,6 +4,7 @@ import { desc, eq, inArray, sql } from "drizzle-orm";
 import { generationModelId, isReplay, languageModel } from "@/lib/ai/model";
 import { FIXTURE_SPECIMENS, type FixtureSpecimen } from "@/lib/catalog/fixtures/specimens";
 import { getDb, schema } from "@/lib/db/client";
+import { applyUiRules, type UiRulesReport } from "@/lib/ui-rules/rules";
 
 import { addUsageSql } from "./budget";
 import { COMPONENT_BY_ID } from "./deck/components";
@@ -27,6 +28,8 @@ export interface GenerateResult {
   buildMs: number;
   lines: number;
   error?: string;
+  /** Which UI best-practice rules fixed or flagged the specimen (done blocks only). */
+  uiRules?: UiRulesReport;
 }
 
 export interface GenerateOptions {
@@ -132,9 +135,11 @@ export async function generateBlock(opts: GenerateOptions = {}): Promise<Generat
       await finish("failed", { error, tokens_in: tokensIn, tokens_out: tokensOut });
       return { blockId, status: "failed", component, style, styleLabel, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, error };
     }
+    // Auto-fix UI best-practice violations (contrast, accessible names, …) before publishing.
+    const ruled = applyUiRules(checked.spec);
     const label = checked.styleLabel ?? styleLabel;
-    await finish("done", { spec: checked.spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
-    return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines };
+    await finish("done", { spec: ruled.spec, style_label: label, tokens_in: tokensIn, tokens_out: tokensOut });
+    return { blockId, status: "done", component, style, styleLabel: label, model: modelId, tokensIn, tokensOut, buildMs: Date.now() - started, lines: written.lines, uiRules: ruled.report };
   } catch (err) {
     // streamText reports provider errors (e.g. a gateway 403) via onError; prefer that message.
     const cause = (streamError ?? err) as { statusCode?: number; message?: string };
