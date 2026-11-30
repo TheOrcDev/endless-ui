@@ -32,7 +32,7 @@ export type ScriptStep = z.infer<typeof scriptStep>;
 export const MAX_SCRIPT_STEPS = 6;
 
 /** Default accessible names our components give the bridge when no label is set. */
-const DEFAULT_NAMES: Record<string, string[]> = {
+export const DEFAULT_NAMES: Record<string, string[]> = {
   Tabs: ["Tabs"],
   Calendar: ["Calendar"],
   Rating: ["Rating"],
