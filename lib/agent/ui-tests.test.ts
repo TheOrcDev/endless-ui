@@ -20,6 +20,7 @@ function fakeBridge(components: AgentComponent[], opts: { clamp?: boolean; broke
         if (s.action === "open") c.value = [...((c.value as unknown[]) ?? []), a];
         if (s.action === "next") c.month = "1976-08";
         if (s.action === "previous") c.month = "1976-07";
+        if (s.action === "clear") c.value = "";
         if (s.action === "decrement") c.value = (c.value as number) - ((c.step as number) ?? 1);
         if (s.action === "setValue") {
           const max = c.max as number | undefined;
@@ -33,8 +34,17 @@ function fakeBridge(components: AgentComponent[], opts: { clamp?: boolean; broke
       return [];
     },
     async restore() {
-      state = structuredClone(start);
-      return [];
+      // Like UI SDK's history: redacted (secret) fields can't be put back.
+      const missed: unknown[] = [];
+      state = state.map((c) => {
+        const orig = start.find((o) => o.ref === c.ref)!;
+        if (c.value === "[redacted]") {
+          missed.push({ ref: c.ref, key: "value" });
+          return c;
+        }
+        return structuredClone(orig);
+      });
+      return missed;
     },
   };
   return { io, get };
@@ -91,6 +101,19 @@ describe("running the plan", () => {
     expect(results.find((r) => r.id === "c3-range")!.detail).toMatch(/stepped down to 142/);
     expect(results.find((r) => r.id === "c6-type")!.detail).toMatch(/redacted/);
     expect(results.find((r) => r.id === "c9-month")!.detail).toMatch(/1976-07 → 1976-08 → back/);
+  });
+
+  it("cleans up secret fields itself, since history can't restore them", async () => {
+    const results = await run([otp]);
+    expect(results.find((r) => r.id === "restore")).toMatchObject({ status: "pass" });
+  });
+
+  it("fails the restore check when a control is left changed", async () => {
+    const { io, get } = fakeBridge([sw]);
+    const restore = planTests([sw]).at(-1)!;
+    get("c1")!.checked = false;
+    io.restore = async () => [];
+    expect((await restore.run(io)).status).toBe("fail");
   });
 
   it("catches a control that ignores the agent", async () => {

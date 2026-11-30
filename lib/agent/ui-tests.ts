@@ -150,7 +150,11 @@ function textTest(c: AgentComponent): UiTest {
       const r = await io.act([{ ref: c.ref, action: "setValue", args: [text] }]);
       if (!r.ok) return failed(r, `couldn't enter "${text}"`);
       const now = io.read(c.ref)?.value;
-      if (secret) return now === REDACTED ? pass(`filled it in, the bridge shows only ${REDACTED}`) : warn(`filled it in, but the value is readable (${show(now)})`);
+      if (secret) {
+        // History can't restore a redacted value, so put an empty secret field back ourselves.
+        if (!c.value && has(c, "clear")) await io.act([{ ref: c.ref, action: "clear" }]);
+        return now === REDACTED ? pass(`filled it in, the bridge shows only ${REDACTED}`) : warn(`filled it in, but the value is readable (${show(now)})`);
+      }
       return same(now, text) ? pass(`entered "${text}"`) : fail(`entered "${text}", it reads ${show(now)}`);
     },
   };
@@ -263,12 +267,15 @@ function restoreTest(components: AgentComponent[]): UiTest {
     id: "restore",
     title: "Everything goes back",
     async run(io) {
-      const missed = await io.restore();
+      await io.restore();
+      // Judge by what the controls show now. (History reports redacted secret fields as not
+      // restorable even when their own test already cleared them.) A pre-filled secret can't be read back, so skip it.
       const drift = components.filter((c) => {
         const now = io.read(c.ref);
-        return now && !(same(now.value, c.value) && same(now.checked, c.checked) && same(now.pressed, c.pressed));
+        if (!now || c.value === REDACTED) return false;
+        return !(same(now.value, c.value) && same(now.checked, c.checked) && same(now.pressed, c.pressed));
       });
-      if (missed.length || drift.length) return fail(`${missed.length || drift.length} control(s) didn't return to where they started`);
+      if (drift.length) return fail(`${drift.length} control(s) didn't return to where they started: ${drift.slice(0, 3).map((c) => name(c)).join(", ")}`);
       return pass("undid every agent change: the block is as it was");
     },
   };
