@@ -35,12 +35,14 @@
 /* `safe` keeps the start of overflowing content reachable instead of centring it off-screen. */
 .specimen-stage.layout-center { flex-direction: column; align-items: safe center; justify-content: safe center; }
 .specimen-stage.layout-row { flex-direction: row; flex-wrap: wrap; align-items: safe center; justify-content: safe center; }
-.specimen-stage.layout-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  align-items: center;
-  justify-items: center;
-}
+/*
+ * "Grid": cells share each line evenly, but never shrink below their content
+ * (a calendar card needs ~330px) or stretch past it. A CSS grid with
+ * minmax(220px, 1fr) tracks picks its column count from the width alone and
+ * let wide content spill over the next cell.
+ */
+.specimen-stage.layout-grid { flex-direction: row; flex-wrap: wrap; align-items: safe center; align-content: safe center; justify-content: safe center; }
+.specimen-stage.layout-grid > * { flex: 1 1 0; max-width: max-content; }
 
 
 /* ---- Surfaces ---------------------------------------------------------- */
@@ -610,12 +612,14 @@
 @keyframes sp-shimmer { to { background-position: -150% 0; } }
 
 /* ---- Classes used by exported code (Code tab). The app's parts express the
-   same layout inline; keep both in sync. ------------------------------------ */
+   same layout inline (except .sp-card, which both use); keep them in sync. --- */
 .specimen .sp-label { font-size: 0.6875em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground); }
 .specimen .sp-divider { display: flex; align-items: center; gap: 0.75em; width: 100%; color: var(--muted-foreground); font-size: 0.75em; }
 .specimen .sp-divider > [data-slot="separator"] { flex: 1; border-top: var(--sp-border-width) solid var(--border); min-width: 16px; }
 .specimen .sp-divider-rule { border: 0; border-top: var(--sp-border-width) solid var(--border); width: 100%; margin: 0; }
-.specimen .sf.sp-card { padding: 1.25em; display: flex; flex-direction: column; gap: var(--sp-gap); min-width: 240px; }
+.specimen .sf.sp-card { box-sizing: border-box; padding: 1.25em; display: flex; flex-direction: column; gap: var(--sp-gap); }
+/* At least 240px wide without a min-width: an explicit min-width lets flex/grid squeeze a card below its content (a calendar then spills over the next card). */
+.specimen .sf.sp-card::after { content: ""; flex: none; width: calc(240px - 2.5em); height: 0; margin-top: calc(-1 * var(--sp-gap)); }
 .specimen .sp-card-head { display: flex; flex-direction: column; gap: 0.25em; }
 .specimen .sp-card-title { font-weight: 700; font-size: 1em; }
 .specimen .sp-card-desc { font-size: 0.8125em; color: var(--muted-foreground); }

@@ -7,7 +7,8 @@ import { useSurface } from "@/lib/catalog/specimen-context";
 
 const GAP = { none: "0", xs: "0.25em", sm: "0.5em", md: "var(--sp-gap)", lg: "calc(var(--sp-gap) * 1.75)" } as const;
 const ALIGN = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" } as const;
-const JUSTIFY = { start: "flex-start", center: "center", between: "space-between", end: "flex-end" } as const;
+// `safe`: when a row is wider than its box, keep its start visible instead of centring it off the left edge.
+const JUSTIFY = { start: "flex-start", center: "safe center", between: "space-between", end: "safe flex-end" } as const;
 
 type WithChildren<P> = P & { children?: React.ReactNode };
 
@@ -55,7 +56,8 @@ export function Text({ text, tone, size }: PropsOf<"Text">) {
 export function Card({ title, description, skin, children }: WithChildren<PropsOf<"Card">>) {
   const s = useSurface(skin, "surface");
   return (
-    <div {...s} style={{ ...s.style, padding: "1.25em", display: "flex", flexDirection: "column", gap: "var(--sp-gap)", minWidth: 240 }}>
+    // Layout comes from .sp-card in specimen.css (shared with the Code tab): ≥ 240px, never narrower than its content.
+    <div {...s} className={`${s.className} sp-card`}>
       {(title || description) && (
         <div style={{ display: "flex", flexDirection: "column", gap: "0.25em" }}>
           {title && <div style={{ fontWeight: 700, fontSize: "1em" }}>{title}</div>}
