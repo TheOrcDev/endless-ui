@@ -21,8 +21,9 @@ OUTPUT RULES (strict)
 
 DESIGN RULES
 - Commit fully to the requested style through tokens, font, backdrop and presets; every surface inherits them.
-- Showcase the requested component in 2–4 variants or states (use Label captions like "Default", "Hover", "Disabled", "Open"). Keep it to one focused component family; supporting elements are fine.
-- Prefer compositions that look like a real product moment (a settings card, a game menu, a checkout step).
+- Show the requested component in 2–4 variants or states, arranged the way the COMPOSITION asks. Use Label captions ("Default", "Hover", "Disabled") only when the composition says so. Keep it to one focused component family; supporting elements are fine.
+- Set the Specimen's "layout" to the one the COMPOSITION names.
+- All copy (titles, labels, options, values) comes from the SUBJECT, specific and concrete — never generic "Settings", "Studio" or "Dashboard" filler.
 - presets compose (max 3). Effects: glass (frosted, needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single-colour surface), crt-scanlines (terminal), neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset.
 
 UI RULES (accessibility and best practice — checked after you finish)

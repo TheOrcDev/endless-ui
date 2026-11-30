@@ -134,8 +134,9 @@ OUTPUT RULES (strict)
 
 DESIGN RULES
 - Commit fully to the requested style through tokens, font, backdrop and presets; every surface inherits them.
-- Showcase the requested component in 2–4 variants or states (use Label captions like "Default", "Hover", "Disabled", "Open"). Keep it to one focused component family; supporting elements are fine.
-- Prefer compositions that look like a real product moment (a settings card, a game menu, a checkout step).
+- Show the requested component in 2–4 variants or states, arranged the way the COMPOSITION asks. Use Label captions ("Default", "Hover", "Disabled") only when the composition says so. Keep it to one focused component family; supporting elements are fine.
+- Set the Specimen's "layout" to the one the COMPOSITION names.
+- All copy (titles, labels, options, values) comes from the SUBJECT, specific and concrete — never generic "Settings", "Studio" or "Dashboard" filler.
 - presets compose (max 3). Effects: glass (frosted, needs a vivid backdrop), pixel-border + pixel-shadow (8-bit), hard-offset-shadow (brutalism), neumorphic (pale single-colour surface), crt-scanlines (terminal), neon-glow (dark bg + bright primary), bevel-3d (90s desktop), paper, chrome-gradient (Y2K), clay, noise, outline-only, inset.
 
 UI RULES (accessibility and best practice — checked after you finish)
@@ -157,21 +158,39 @@ ${specToJsonl(EXAMPLE.spec).trim()}`;
 
 function styleBlock(p: Pick): string {
   const [a, b] = p.styles;
-  const describe = (s: typeof a) =>
-    `${s.name}: ${s.brief}\nPalette: ${s.palette}. Suggested fonts: ${s.fonts.join(", ")}. Suggested presets: ${s.presets.join(", ") || "none"}. Suggested backdrops: ${s.backdrops.join(", ")}.`;
-  if (p.mode === "remix") return `STYLE — a remix of two styles, blended into one coherent look:\nA) ${describe(a)}\nB) ${describe(b)}`;
+  const describe = (s: typeof a, i: number) =>
+    `${s.name}: ${s.brief}\nPalette: ${p.palettes[i] ?? s.palettes[0]}. Suggested fonts: ${s.fonts.join(", ")}. Suggested presets: ${s.presets.join(", ") || "none"}. Suggested backdrops: ${s.backdrops.join(", ")}.`;
+  if (p.mode === "remix") return `STYLE — a remix of two styles, blended into one coherent look:\nA) ${describe(a, 0)}\nB) ${describe(b, 1)}`;
   if (p.mode === "invent")
-    return `STYLE — INVENT a brand-new named visual style (not a common one). Loosely inspired by, but clearly different from:\n${describe(a)}\nBefore line 1, output: {"op":"add","path":"/meta","value":{"styleLabel":"<your style name, max 32 chars>"}}`;
-  return `STYLE — ${describe(a)}`;
+    return `STYLE — INVENT a brand-new named visual style (not a common one). Loosely inspired by, but clearly different from:\n${describe(a, 0)}\nBefore line 1, output: {"op":"add","path":"/meta","value":{"styleLabel":"<your style name, max 32 chars>"}}`;
+  return `STYLE — ${describe(a, 0)}`;
 }
 
 export function buildUserPrompt(p: Pick): string {
-  return `COMPONENT — ${p.component.name}: ${p.component.brief}\nFocus on: ${p.component.focus.join(", ")}.\n\n${styleBlock(p)}\n\nBuild the specimen now.`;
+  const c = p.composition;
+  return [
+    `COMPONENT — ${p.component.name}: ${p.component.brief}\nFocus on: ${p.component.focus.join(", ")}.`,
+    styleBlock(p),
+    `COMPOSITION — ${c.name}: ${c.brief}\nSpecimen layout: "${c.layout}". ${c.captions ? "Caption each variant with a Label." : "No variant captions."}`,
+    `SUBJECT — ${p.subject}. Every title, label, option and value belongs to it.`,
+    ...(p.twist ? [`TWIST — ${p.twist}`] : []),
+    "Build the specimen now.",
+  ].join("\n\n");
+}
+
+/** Stored with the spec so the picker can avoid repeating compositions and subjects. */
+export function briefOf(p: Pick) {
+  return { composition: p.composition.id, subject: p.subject, twist: p.twist, palettes: p.palettes };
 }
 
 /** Short, human-readable brief shown behind "Copy prompt". */
 export function buildCopyPrompt(p: Pick, styleLabel = p.styleLabel): string {
-  const style = p.mode === "remix" ? `${p.styles[0].name} blended with ${p.styles[1].name}` : styleLabel;
+  const style =
+    p.mode === "remix"
+      ? `a ${p.styles[0].name} style blended with ${p.styles[1].name}`
+      : p.mode === "invent" && styleLabel === p.styleLabel
+        ? `a newly invented style loosely based on ${p.styles[0].name}`
+        : `a ${styleLabel} style`;
   const look = p.styles.map((s) => s.brief.replace(/\.$/, "")).join("; ");
-  return `Design a ${p.component.name.toLowerCase()} UI specimen in a ${style} style. ${look}. ${p.component.brief}`;
+  return `Design a ${p.component.name.toLowerCase()} UI specimen for ${p.subject}, laid out as a ${p.composition.name.toLowerCase()}, in ${style}. ${look}. ${p.component.brief}`;
 }
