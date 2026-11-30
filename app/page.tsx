@@ -4,15 +4,35 @@ import { Suspense } from "react";
 import { Feed } from "@/components/feed/feed";
 import { RealtimeRoot } from "@/components/feed/realtime-root";
 import { loadFeed } from "@/lib/feed/live";
+import { multiplayerEnabled } from "@/lib/presence/server";
 import { realtimeUrl } from "@/lib/realtime/server";
+
+/**
+ * Where the browser opens the presence socket. Production: this site's
+ * /api/presence. `next dev` can't upgrade WebSockets, so development uses the
+ * local presence server (`pnpm dev:presence`) unless PRESENCE_URL says otherwise.
+ */
+function presenceUrl(): string | null {
+  if (process.env.PRESENCE_URL) return process.env.PRESENCE_URL;
+  return process.env.NODE_ENV === "development" ? "ws://localhost:3001/api/presence" : null;
+}
 
 async function LiveFeed() {
   // Request time only: sealed queries are short-lived bearer tokens — never prerender them.
   await connection();
-  const { blocks, patches, blocksQuery, patchesQuery } = await loadFeed();
+  const { blocks, patches, state, blocksQuery, patchesQuery, stateQuery } = await loadFeed();
   return (
     <RealtimeRoot key={blocksQuery.queryFingerprint} url={realtimeUrl()}>
-      <Feed blocksQuery={blocksQuery} patchesQuery={patchesQuery} initialBlocks={blocks} initialPatches={patches} />
+      <Feed
+        blocksQuery={blocksQuery}
+        patchesQuery={patchesQuery}
+        stateQuery={stateQuery}
+        initialBlocks={blocks}
+        initialPatches={patches}
+        initialState={state}
+        multiplayer={multiplayerEnabled()}
+        presenceUrl={presenceUrl()}
+      />
     </RealtimeRoot>
   );
 }

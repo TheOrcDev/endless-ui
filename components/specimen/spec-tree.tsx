@@ -4,6 +4,8 @@ import type { Spec } from "@json-render/core";
 import type { ComponentRegistry } from "@json-render/react";
 import type { ReactNode } from "react";
 
+import { ElementKeyContext } from "@/lib/state/client";
+
 const noop = () => {};
 const handle = { emit: noop, shouldPreventDefault: false, bound: false };
 const on = () => handle;
@@ -24,10 +26,13 @@ export function SpecTree({ spec, registry, loading }: { spec: Spec; registry: Co
     const C = registry[el.type];
     if (!C) return null;
     const children = (el.children ?? []).map(render);
+    // The element key addresses this control's shared state (lib/state/client.tsx).
     return (
-      <C key={key} element={el} emit={noop} on={on} loading={loading}>
-        {children.length ? children : undefined}
-      </C>
+      <ElementKeyContext.Provider key={key} value={key}>
+        <C element={el} emit={noop} on={on} loading={loading}>
+          {children.length ? children : undefined}
+        </C>
+      </ElementKeyContext.Provider>
     );
   };
   return <>{render(spec.root)}</>;

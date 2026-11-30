@@ -2,17 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-const KEY = "endless-ui:viewer";
-const INTERVAL_MS = 45_000;
+import { viewerId } from "@/lib/client/viewer";
 
-function viewerId() {
-  let id = sessionStorage.getItem(KEY);
-  if (!id) {
-    id = crypto.randomUUID().replace(/-/g, "");
-    sessionStorage.setItem(KEY, id);
-  }
-  return id;
-}
+const INTERVAL_MS = 45_000;
 
 /** Tell the server this tab is watching (wakes the generator) and read the viewer count. */
 export function useHeartbeat() {

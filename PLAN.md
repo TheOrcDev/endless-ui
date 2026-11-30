@@ -4,7 +4,7 @@
 > imaginable (shadcn, glass, 8-bit, retro, brutalist, …). Everyone watches the
 > same stream in real time. It's a demo of what "endless UI building" looks like.
 
-Status: **built — launch steps remaining (see README checklist)** · Last updated: 2026-11-27
+Status: **built — launch steps remaining (see README checklist)** · Last updated: 2026-11-30 (multiplayer: [docs/multiplayer-plan.md](./docs/multiplayer-plan.md))
 
 > **First priority: show the power of [UI SDK](https://ui-sdk.dev)** (`@ui-sdk/react` + `@ui-sdk/core`,
 > Vercel's library of 50+ headless behaviours and components). Every specimen is built from UI SDK
@@ -26,7 +26,7 @@ machine's network, so its details are based on a public description; check them 
 | Decision | Choice |
 |---|---|
 | Audience model | **One shared stream.** Every visitor sees the same components being built at the same moment. |
-| Interaction | **Watch-only.** No prompts, votes, or accounts. Viewers can click the generated components (dropdowns open, toggles toggle), but that state stays in their own browser. |
+| Interaction | **Multiplayer, no steering** (changed 2026-11-30). No prompts, votes, or accounts. When someone flips a toggle or picks a tab in a specimen, everyone sees it (shared component state), and everyone sees the live cursors of everyone online. Free text stays in each viewer's own browser. See [docs/multiplayer-plan.md](./docs/multiplayer-plan.md). |
 | Content | **Component specimens**: dropdowns, buttons, toggles, sliders, tabs, inputs, cards, … |
 | Style range | Starts from shadcn and spreads in every direction: glass, retro, 8-bit, brutalism, Y2K, terminal, neumorphism, vaporwave, Win95 bevel, paper, clay, and AI-invented remixes. |
 | Flow | Top to bottom. New specimens appear at the bottom and the page follows them. |
@@ -118,6 +118,15 @@ create table heartbeats (
   viewer_id text primary key,                 -- random id kept in sessionStorage
   seen_at   timestamptz not null
 );
+
+create table block_state (                    -- shared component state (M6), last writer wins
+  block_id bigint not null references blocks(id) on delete cascade,
+  el_key   text  not null,                    -- spec element key; '$script' = the AI's shared script run
+  key      text  not null,                    -- 'value' | 'checked' | 'page' | 'pressed.<i>'
+  value    jsonb not null,
+  set_by   text  not null,                    -- public id of the person, or 'ai'
+  primary key (block_id, el_key, key)
+);
 ```
 
 ### Live queries (sealed on the server)
@@ -130,6 +139,9 @@ from blocks where status in ('building', 'done') order by id desc limit 40;
 -- Q2: in-flight patch lines. NO ORDER BY — ordered append-only live queries
 -- cost ~8x more bandwidth (see docs/spike-results.md); the client sorts by seq.
 select block_id, seq, line from block_patches;
+
+-- Q3: shared component state for the window (M6). Unordered too; housekeeping prunes it.
+select block_id, el_key, key, value, set_by from block_state;
 ```
 
 > Realtime limitation: live queries can't use `now()` or other non-deterministic
@@ -299,6 +311,10 @@ docs/spike-results.md
 | `GENERATION_MODEL` | Default model id from the Neon gateway catalog |
 | `DAILY_TOKEN_BUDGET` | Hard daily cap on tokens |
 | `GENERATION_CADENCE_MS` | Default `12000` |
+| `DATABASE_URL_UNPOOLED` | Direct connection for the presence bus (Postgres `LISTEN/NOTIFY` between instances) |
+| `MULTIPLAYER` | `off` = watch-only kill switch (no shared state, no cursors). Default on |
+| `PRESENCE_URL` | Override the presence socket URL (dev default: `ws://localhost:3001/api/presence`) |
+| `PRESENCE_ALLOWED_ORIGINS` | Extra origins allowed to open presence sockets (comma-separated) |
 
 ---
 
@@ -431,7 +447,19 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 - [x] **A4 Visible agent.** `onValueChange` / `subscribe` with `source === "agent"` drives an "✦ AI is trying it" badge
   and a highlight ring on the component being operated. Viewers can interrupt by interacting.
 
-### M6: Later / nice-to-have (not committed)
+### M6: Multiplayer — shared interactions + live cursors ⭐ (2026-11-30)
+
+Plan, design and decisions: [docs/multiplayer-plan.md](./docs/multiplayer-plan.md). Measurements: `docs/spike-results.md` § M6.0.
+
+- [x] **M6.0 WebSocket spike** — Vercel WebSocket route + Postgres `LISTEN/NOTIFY` between instances (local GO; confirm on a preview deploy).
+- [x] **M6.1 Identity + presence** — generated names/colours, exact online count, socket rotation before `maxDuration`.
+- [x] **M6.2 Live cursors** — card-anchored, eased, click ripples, people-above/below chips, interest management, caps.
+- [x] **M6.3 Shared component state** — `block_state` + live query Q3, `/api/state` validated against the spec, 18 controlled component types, **the AI's script plays once for everyone** (server clock).
+- [x] **M6.4 Live drag echo** — slider and colour-picker drags stream mid-drag; the release is saved.
+- [x] **M6.5 Guards** — rate limits, origin check, `MULTIPLAYER=off`, no free text shared, overlay hidden from assistive tech.
+- [x] **M6.6 Load test** — `scripts/presence-load.ts` (10/50/200 viewers, 2 instances, socket rotation, 10-minute soak).
+
+### M7: Later / nice-to-have (not committed)
 
 - Model rotation, with "built by X" shown on each card
 - "Eras": the deck leans toward one style family for 10 minutes at a time
@@ -458,6 +486,9 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 | R12 | Neon compute stays awake while anyone is subscribed | Low | Expected and accepted for a demo; it scales to zero when nobody's watching |
 | R13 | **UI SDK is in beta** (`0.1.0-beta.13`): APIs may change | Medium | Pin the exact version; keep each component wrapper thin; the shipped Markdown docs are the source of truth |
 | R14 | Agent-bridge labels must be unique within a specimen | Low | `data-agent-hidden` on every other specimen while a script plays; validator rejects duplicate labels referenced by a script |
+| R15 | **WebSockets in Next.js on Vercel** rely on `upgradeWebSocket()` from `@vercel/functions` (only the Vercel runtime can upgrade; `next dev`/`next start` can't) | Medium | Local dev runs the same hub in `scripts/presence-server.ts`; the socket is optional (no cursors, everything else works); `MULTIPLAYER=off` kill switch |
+| R16 | Cursor fan-out is N² | Medium | Only cursors on cards a viewer can see, ≤ 30 per frame, 10 Hz ticks, publishes coalesce when the bus is slow — ~7 KB/s per viewer even with 200 on one card |
+| R17 | Shared state is open to anyone (no accounts) | Low | Values must be ones the specimen offers (checked against its spec); no free text; per-IP and per-viewer rate limits; rolling window |
 
 ## 13. Open questions
 
@@ -477,3 +508,4 @@ viewer's browser right after the specimen finishes — "watch the AI try its own
 - 2026-11-27: Load test: Realtime handles ~300 concurrent viewers cleanly on the Free plan, then sheds load; fallback now polls when the connection flaps.
 - 2026-11-26: **UI SDK is the first priority.** "UISDK by Vercel" in the brief meant ui-sdk.dev (headless behaviours), not json-render/AI SDK; UI SDK replaces Radix for all specimen behaviour, and its agent bridge powers "the AI uses what it built" (M5.5). json-render + AI SDK stay as the generation/rendering pipeline.
 - 2026-11-26: Inspired by ui-feed.dev: interactive try-it specimens, richer pickers (calendar, colour picker), "Copy prompt" on each card.
+- 2026-11-30: **Multiplayer.** Shared component state goes through Neon Realtime (a `block_state` live query); cursors go over WebSockets (Vercel `upgradeWebSocket` + Postgres `LISTEN/NOTIFY`), because Neon Realtime has no broadcast and cursor traffic would compete with the feed. Text stays local, names are generated, and the AI's script plays once, shared, driven by the generator.

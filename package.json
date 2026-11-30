@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:presence": "tsx scripts/presence-server.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -25,6 +26,7 @@
     "@neondatabase/serverless": "^1.2.1",
     "@ui-sdk/core": "0.1.0-beta.13",
     "@ui-sdk/react": "0.1.0-beta.13",
+    "@vercel/functions": "^3.11.4",
     "ai": "^7.0.177",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

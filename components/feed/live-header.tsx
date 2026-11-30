@@ -1,5 +1,7 @@
 "use client";
 
+import { OnlineFaces } from "./presence/presence";
+
 export function LiveHeader({ status, viewers, count }: { status: string; viewers: number | null; count: number }) {
   const live = status === "live" || status === "polling";
   return (
@@ -13,7 +15,8 @@ export function LiveHeader({ status, viewers, count }: { status: string; viewers
           <span className="live-dot" data-live={live ? "" : undefined} aria-hidden="true" />
           {status === "polling" ? "live (polling)" : live ? "live" : status}
         </span>
-        {viewers != null && <span>{viewers} watching</span>}
+        <OnlineFaces />
+        {viewers != null && <span>{viewers} online</span>}
         <span className="hidden sm:inline">{count} on the wall</span>
       </div>
     </header>

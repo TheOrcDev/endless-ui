@@ -8,9 +8,13 @@ import type { Spec } from "@json-render/core";
 
 import type { ScriptStep } from "@/lib/agent/script";
 import { compileLines } from "@/lib/ai/spec-stream";
-import type { BuildingPatchRow, FeedBlockRow } from "@/lib/feed/queries";
+import { viewerId } from "@/lib/client/viewer";
+import type { BlockStateLiveRow, BuildingPatchRow, FeedBlockRow } from "@/lib/feed/queries";
+import { publicId } from "@/lib/presence/identity";
+import { SharedStateContext, SharedStateStore, type StateRow } from "@/lib/state/client";
 
 import { LiveHeader } from "./live-header";
+import { OffscreenPeople, PresenceProvider, usePresence } from "./presence/presence";
 import { renewQuery } from "./renew";
 import { useFollow } from "./use-follow";
 import { useHeartbeat } from "./use-heartbeat";
@@ -25,19 +29,49 @@ export interface FeedProps {
   patchesQuery: SealedLiveQuery<BuildingPatchRow>;
   initialBlocks: FeedBlockRow[];
   initialPatches: BuildingPatchRow[];
+  /** Shared component state (Q3). */
+  stateQuery: SealedLiveQuery<BlockStateLiveRow>;
+  initialState: BlockStateLiveRow[];
+  /** Shared state + live cursors (env MULTIPLAYER, default on). */
+  multiplayer: boolean;
+  /** Presence socket URL; null = this site's /api/presence. */
+  presenceUrl: string | null;
 }
 
 export function Feed(props: FeedProps) {
+  const [store] = useState(() => {
+    const s = new SharedStateStore({ viewerId, myPid: () => publicId(viewerId()), writes: props.multiplayer });
+    s.setRows(props.initialState as StateRow[]);
+    return s;
+  });
+  return (
+    <SharedStateContext.Provider value={store}>
+      <PresenceProvider url={props.presenceUrl} enabled={props.multiplayer} store={store}>
+        <FeedInner {...props} store={store} />
+      </PresenceProvider>
+    </SharedStateContext.Provider>
+  );
+}
+
+function FeedInner(props: FeedProps & { store: SharedStateStore }) {
+  const { store } = props;
   const [blocksQuery] = useState(props.blocksQuery);
   const [patchesQuery] = useState(props.patchesQuery);
+  const [stateQuery] = useState(props.stateQuery);
   const renewBlocks = useCallback(() => renewQuery<FeedBlockRow>("blocks"), []);
   const renewPatches = useCallback(() => renewQuery<BuildingPatchRow>("patches"), []);
+  const renewState = useCallback(() => renewQuery<BlockStateLiveRow>("state"), []);
   const liveBlocks = useLiveQuery(blocksQuery, { initialData: props.initialBlocks, refreshQuery: renewBlocks });
   const livePatches = useLiveQuery(patchesQuery, { initialData: props.initialPatches, refreshQuery: renewPatches });
+  const liveState = useLiveQuery(stateQuery, { initialData: props.initialState, refreshQuery: renewState });
   // If Realtime can't get live, fall back to polling the cached /api/feed.
   const polled = usePollingFallback(liveBlocks.status, liveBlocks.data ?? props.initialBlocks);
   const blocks = polled ? { status: "polling", data: polled.blocks } : liveBlocks;
   const patches = polled ? { data: polled.patches } : livePatches;
+  const stateRows = polled ? polled.state : liveState.data;
+  useEffect(() => {
+    if (stateRows) store.setRows(stateRows as StateRow[]);
+  }, [store, stateRows]);
   // Patch lines arrive unordered (cheaper live query); group by block, sort by seq.
   const partials = useMemo(() => {
     const byBlock = new Map<number, BuildingPatchRow[]>();
@@ -52,17 +86,20 @@ export function Feed(props: FeedProps) {
   const shown = rows.filter((b) => (b.status === "done" && b.spec) || b.status === "building");
   const last = shown.at(-1);
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
-  const viewers = useHeartbeat();
+  const heartbeatViewers = useHeartbeat();
+  const presence = usePresence();
+  // Exact count from the presence socket when it's up; the heartbeat estimate otherwise.
+  const viewers = presence?.status === "open" && presence.roster.n > 0 ? presence.roster.n : heartbeatViewers;
   // Render only the newest few at first (DOM size, hydration cost, layout shift).
   const [expanded, setExpanded] = useState(false);
   const visible = expanded ? shown : shown.slice(-INITIAL_VISIBLE);
   const hiddenCount = shown.length - visible.length;
   const idle = useIdle(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`, last?.status === "building");
-  const armed = useJustFinished(shown, following);
+  const scripted = shown.filter((b) => b.status === "done").map((b) => ({ id: b.id, script: (b.spec as { script?: ScriptStep[] } | null)?.script ?? [] }));
   const tester = useUiTest();
   const testingId = tester.state.running ? tester.state.blockId : null;
-  // A viewer's test run owns the agent: a block finishing meanwhile skips its script.
-  const player = useScriptPlayer(testingId === null ? armed : null);
+  // A viewer's test run owns the agent: the shared script pauses in this tab until it ends.
+  const player = useScriptPlayer(store, scripted, testingId !== null);
   // The bridge only sees one specimen at a time: the one under test, else the one playing, else the newest.
   const agentFocus = testingId ?? player.playingId ?? last?.id ?? null;
   return (
@@ -96,7 +133,8 @@ export function Feed(props: FeedProps) {
             agent={player.playingId === b.id ? player : null}
             test={{
               state: tester.state.blockId === b.id ? tester.state : null,
-              busy: testingId !== null || player.playingId !== null,
+              // The shared script plays for everyone every few seconds; a test may start anyway (the script pauses in this tab).
+              busy: testingId !== null,
               onStart: () => void tester.start(b.id),
               onStop: tester.stop,
               onDismiss: tester.dismiss,
@@ -115,6 +153,7 @@ export function Feed(props: FeedProps) {
           <span className="live-dot" aria-hidden="true" /> Waking up the generator…
         </p>
       )}
+      <OffscreenPeople />
       {!following && (
         <button type="button" onClick={jumpToLive} className="jump-to-live">
           ↓ Jump to live
@@ -139,6 +178,7 @@ function useIdle(signal: string, building: boolean, afterMs = 20_000) {
 interface Polled {
   blocks: FeedBlockRow[];
   patches: BuildingPatchRow[];
+  state: BlockStateLiveRow[];
 }
 
 /**
@@ -189,7 +229,7 @@ function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Poll
           for (const b of data.blocks) rows.set(b.id, b);
           const window_ = [...rows.values()].sort((a, b) => b.id - a.id).slice(0, 40);
           rows = new Map(window_.map((b) => [b.id, b]));
-          if (!stop) setPolled({ blocks: window_, patches: data.patches });
+          if (!stop) setPolled({ blocks: window_, patches: data.patches, state: data.state ?? [] });
         }
       } catch {
         // keep trying
@@ -206,22 +246,4 @@ function usePollingFallback(status: string, seed: readonly FeedBlockRow[]): Poll
   }, [down]);
 
   return down ? polled : null;
-}
-
-/**
- * The block this viewer just watched go from building to done (with a
- * script), while following the live edge. Blocks already done on load
- * never play. Uses React's "adjust state while rendering" pattern.
- */
-function useJustFinished(shown: FeedBlockRow[], following: boolean) {
-  const last = shown.at(-1);
-  const [prev, setPrev] = useState<{ id: number; status: string } | null>(null);
-  const [armed, setArmed] = useState<{ id: number; script: ScriptStep[] } | null>(null);
-  if (last && (prev?.id !== last.id || prev?.status !== last.status)) {
-    const finishedLive = prev?.id === last.id && prev.status === "building" && last.status === "done";
-    const script = (last.spec as { script?: ScriptStep[] } | null)?.script ?? [];
-    if (finishedLive && following && script.length) setArmed({ id: last.id, script });
-    setPrev({ id: last.id, status: last.status });
-  }
-  return armed;
 }
