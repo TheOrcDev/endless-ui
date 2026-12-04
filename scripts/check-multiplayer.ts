@@ -43,7 +43,7 @@ async function open(browser: Browser, width: number, height = 900): Promise<Page
   return page;
 }
 
-const onlineCount = (p: Page) => p.$eval(".live-header", (h) => Number(/(\d+) online/.exec(h.textContent ?? "")?.[1] ?? 0));
+const onlineCount = (p: Page) => p.$eval(".site-nav", (h) => Number(/(\d+) online/.exec(h.textContent ?? "")?.[1] ?? 0));
 
 async function main() {
   const browsers = await Promise.all([0, 1, 2].map(() => puppeteer.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox"] })));
@@ -52,7 +52,7 @@ async function main() {
     const [a, b] = await Promise.all([open(browsers[0], 1280, 900), open(browsers[1], 760, 640)]);
 
     // 1. Presence
-    await Promise.all([a, b].map((p) => p.waitForFunction(() => Number(/(\d+) online/.exec(document.querySelector(".live-header")?.textContent ?? "")?.[1] ?? 0) >= 2, { timeout: 20_000 }).catch(() => null)));
+    await Promise.all([a, b].map((p) => p.waitForFunction(() => Number(/(\d+) online/.exec(document.querySelector(".site-nav")?.textContent ?? "")?.[1] ?? 0) >= 2, { timeout: 20_000 }).catch(() => null)));
     const [na, nb] = await Promise.all([onlineCount(a), onlineCount(b)]);
     check("both tabs see each other online", na >= 2 && nb >= 2, `A sees ${na}, B sees ${nb}`);
 

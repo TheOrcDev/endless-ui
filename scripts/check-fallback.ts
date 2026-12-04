@@ -33,7 +33,7 @@ async function main() {
   const status = () => page.$eval('[data-testid="feed-status"]', (e) => e.textContent ?? "");
   const lastId = () => page.$$eval("article[data-block-id]", (els) => Number(els.at(-1)?.getAttribute("data-block-id") ?? 0));
   await new Promise((r) => setTimeout(r, 7_000));
-  console.log("after 7 s:", await status(), "| header:", await page.$eval(".live-header", (e) => e.textContent));
+  console.log("after 7 s:", await status(), "| header:", await page.$eval(".site-nav", (e) => e.textContent));
   const before = await lastId();
 
   const { generateBlock } = await import("../lib/generator/generate-block");

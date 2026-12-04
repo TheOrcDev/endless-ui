@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { Feed } from "@/components/feed/feed";
+import { SiteNav } from "@/components/site-nav";
 import { RealtimeRoot } from "@/components/feed/realtime-root";
 import { loadFeed } from "@/lib/feed/live";
 import { multiplayerEnabled } from "@/lib/presence/server";
@@ -42,7 +43,11 @@ async function LiveFeed() {
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 pb-6">
+    <>
+    <SiteNav />
+    {/* pt-20: clears the fixed 56px nav with the usual gap. */}
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-6 pt-20 pb-6">
+      <h1 className="sr-only">Endless UI: AI builds UI components with ui-sdk, forever.</h1>
       <Suspense fallback={<p className="py-4 text-sm text-muted-foreground">Connecting to the wall…</p>}>
         <LiveFeed />
       </Suspense>
@@ -62,5 +67,6 @@ export default function Home() {
         </a>
       </footer>
     </main>
+    </>
   );
 }

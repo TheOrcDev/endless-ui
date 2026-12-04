@@ -138,3 +138,61 @@
     @apply font-sans;
   }
 }
+
+/* ---- Neon Labs nav (ported from copybook.dev) -------------------------- */
+:root {
+  --labs-divider: #00a36c;
+  --labs-divider-glow: rgb(0 163 108 / 0.25);
+  --labs-divider-glow-lit: rgb(0 163 108 / 0.45);
+  --neon-logo: #37c38f;
+}
+.dark {
+  --labs-divider: #00e599;
+  --labs-divider-glow: rgb(0 229 153 / 0.45);
+  --labs-divider-glow-lit: rgb(0 229 153 / 0.7);
+  --neon-logo: #34d59a;
+}
+@theme inline {
+  --color-neon-logo: var(--neon-logo);
+}
+@theme {
+  --color-brand-neon: #00e599;
+  /* Other Neon Labs projects' marks, for the project menu. */
+  --color-brand-pglite: #f6f95c;
+  --color-brand-pglite-surface: #131517;
+  --text-eyebrow: 11px;
+  --text-eyebrow--line-height: 1.45;
+  --text-eyebrow--letter-spacing: 0.8px;
+  --text-nav: 13px;
+  --text-nav--line-height: 1.4;
+}
+@utility eyebrow {
+  color: var(--muted-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  line-height: var(--text-eyebrow--line-height);
+  text-transform: uppercase;
+}
+/*
+ * The line between the Neon mark and the project name: 1px of Neon green
+ * that fades out at both ends, with a faint glow that follows the gradient.
+ */
+@utility labs-divider {
+  background: linear-gradient(to bottom, transparent, var(--labs-divider) 35%, var(--labs-divider) 65%, transparent);
+  filter: drop-shadow(0 0 3px var(--labs-divider-glow));
+  flex-shrink: 0;
+  height: 20px;
+  opacity: 0.8;
+  transition: filter 200ms ease, opacity 200ms ease;
+  width: 1px;
+}
+/* A little brighter while the pointer is on the lockup. */
+@utility labs-divider-lit {
+  filter: drop-shadow(0 0 5px var(--labs-divider-glow-lit));
+  opacity: 1;
+}
+/* Anchored scrolls (jump to a card) land below the fixed nav. */
+html {
+  scroll-padding-top: 4.5rem;
+}
