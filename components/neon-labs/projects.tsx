@@ -44,8 +44,9 @@ export const NEON_LABS_PROJECTS = [
     description: "AI builds UI components, forever",
     href: "https://endless-ui-flame.vercel.app",
     id: "endless-ui",
-    // Tall and narrow, so it's sized by height (a touch taller than the 18px Neon mark, on the same centre line).
-    mark: () => <EndlessUIMark className="h-5.5 w-auto" />,
+    // Tall and narrow, so it's sized by height: a touch taller than the 18px Neon mark, nudged
+    // down 2px so their tops line up and the fading tail hangs below.
+    mark: () => <EndlessUIMark className="h-5.5 w-auto translate-y-0.5" />,
     name: "Endless UI",
   },
 ] as const satisfies readonly LabsProject[];
