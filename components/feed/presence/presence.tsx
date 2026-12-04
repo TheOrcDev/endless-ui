@@ -282,7 +282,7 @@ export function OffscreenPeople() {
       let below = 0;
       let up: { id: number; d: number } | null = null;
       let down: { id: number; d: number } | null = null;
-      const header = document.querySelector(".live-header")?.getBoundingClientRect().bottom ?? 0;
+      const header = document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 0;
       const byBlock = new Map<number, number>();
       for (const c of client.cursors.values()) byBlock.set(c.b, (byBlock.get(c.b) ?? 0) + 1);
       for (const [b, n] of byBlock) {
