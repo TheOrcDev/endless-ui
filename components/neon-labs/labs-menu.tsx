@@ -20,25 +20,19 @@ const popoverClass =
 const panelClass =
   "bg-background text-foreground border-border relative w-(--anchor-width) border-b after:bg-background/60 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-screen after:content-[''] data-ending-style:-translate-y-1 data-starting-style:-translate-y-1";
 
-const ProjectLink = ({ homeHref, isCurrent, layout, project }: { homeHref: string; isCurrent: boolean; layout: "panel" | "popover"; project: LabsProject }) => {
+const ProjectLink = ({ layout, project }: { layout: "panel" | "popover"; project: LabsProject }) => {
   const isPanel = layout === "panel";
   return (
     <MenuItem
-      aria-current={isCurrent ? "page" : undefined}
       className={cn(itemClass, isPanel && "px-3 py-3 sm:w-64 xl:w-80")}
       label={project.name}
-      render={isCurrent ? <a href={homeHref} /> : <a href={project.href} {...externalProps} />}
+      render={<a href={project.href} {...externalProps} />}
     >
-      {/* Right-aligned, so a narrow mark sits as close to its name as the square ones. */}
-      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-end">{project.mark("size-5")}</span>
+      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center">{project.mark("size-5")}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn("flex items-center gap-1.5 font-medium", isPanel ? "text-base" : "text-sm")}>
           {project.name}
-          {isCurrent ? (
-            <span className="bg-muted text-muted-foreground rounded-sm px-1.5 py-px text-xs font-normal">Current</span>
-          ) : (
-            <ArrowUpRight aria-hidden="true" className="text-muted-foreground size-3" />
-          )}
+          <ArrowUpRight aria-hidden="true" className="text-muted-foreground size-3" />
         </span>
         <span className={cn("text-muted-foreground", isPanel ? "text-sm" : "text-xs")}>{project.description}</span>
       </span>
@@ -46,12 +40,11 @@ const ProjectLink = ({ homeHref, isCurrent, layout, project }: { homeHref: strin
   );
 };
 
-/** The chevron and the list of Neon Labs projects it opens (UI SDK Menu). */
+/** The chevron and the other Neon Labs projects it opens (UI SDK Menu); the lockup already names this one. */
 export const LabsMenu = ({
   anchor,
   current,
   fullWidth,
-  homeHref,
   hoverProps,
   onOpenChange,
   open,
@@ -61,15 +54,14 @@ export const LabsMenu = ({
   current: LabsProjectId;
   /** Spans the header the lockup sits in instead of hanging under it. */
   fullWidth: boolean;
-  homeHref: string;
   /** Keeps a hover-opened menu open while the pointer is over it. */
   hoverProps: { onPointerEnter: PointerEventHandler; onPointerLeave: PointerEventHandler };
   onOpenChange: (open: boolean, details: { reason: string }) => void;
   open: boolean;
 }) => {
   const layout = fullWidth ? "panel" : "popover";
-  const projects = NEON_LABS_PROJECTS.map((project) => (
-    <ProjectLink homeHref={homeHref} isCurrent={project.id === current} key={project.id} layout={layout} project={project} />
+  const projects = NEON_LABS_PROJECTS.filter((project) => project.id !== current).map((project) => (
+    <ProjectLink key={project.id} layout={layout} project={project} />
   ));
   const neonLink = (
     <MenuItem
