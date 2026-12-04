@@ -1,3 +1,5 @@
+<img src="app/icon.svg" alt="" width="72" height="72">
+
 # Endless UI
 
 A live, shared wall where AI builds UI components without end — shadcn, glass,

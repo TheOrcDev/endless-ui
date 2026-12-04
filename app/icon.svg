@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-42 0 208 208" fill="#196cff">
+  <rect x="0" y="0" width="19" height="19"/>
+  <rect x="0" y="21" width="19" height="19"/>
+  <rect x="0" y="42" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="0" y="63" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="0" y="84" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="0" y="105" width="19" height="19" fill-opacity="0.1"/>
+  <rect x="21" y="0" width="19" height="19"/>
+  <rect x="21" y="21" width="19" height="19"/>
+  <rect x="21" y="42" width="19" height="19"/>
+  <rect x="21" y="63" width="19" height="19"/>
+  <rect x="21" y="84" width="19" height="19"/>
+  <rect x="21" y="105" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="21" y="126" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="21" y="147" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="21" y="168" width="19" height="19" fill-opacity="0.1"/>
+  <rect x="42" y="0" width="19" height="19"/>
+  <rect x="42" y="21" width="19" height="19"/>
+  <rect x="42" y="42" width="19" height="19"/>
+  <rect x="42" y="63" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="42" y="84" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="42" y="105" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="42" y="126" width="19" height="19" fill-opacity="0.1"/>
+  <rect x="63" y="0" width="19" height="19"/>
+  <rect x="63" y="21" width="19" height="19"/>
+  <rect x="63" y="42" width="19" height="19"/>
+  <rect x="63" y="63" width="19" height="19"/>
+  <rect x="63" y="84" width="19" height="19"/>
+  <rect x="63" y="105" width="19" height="19"/>
+  <rect x="63" y="126" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="63" y="147" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="63" y="168" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="63" y="189" width="19" height="19" fill-opacity="0.1"/>
+  <rect x="84" y="0" width="19" height="19"/>
+  <rect x="84" y="21" width="19" height="19"/>
+  <rect x="84" y="42" width="19" height="19"/>
+  <rect x="84" y="63" width="19" height="19"/>
+  <rect x="84" y="84" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="84" y="105" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="84" y="126" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="84" y="147" width="19" height="19" fill-opacity="0.1"/>
+  <rect x="105" y="0" width="19" height="19"/>
+  <rect x="105" y="21" width="19" height="19" fill-opacity="0.75"/>
+  <rect x="105" y="42" width="19" height="19" fill-opacity="0.5"/>
+  <rect x="105" y="63" width="19" height="19" fill-opacity="0.25"/>
+  <rect x="105" y="84" width="19" height="19" fill-opacity="0.1"/>
+</svg>
