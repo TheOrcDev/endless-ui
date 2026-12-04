@@ -746,3 +746,33 @@
 /* ---- Token-driven type: textCase + tracking ---------------------------- */
 .specimen-stage { text-transform: var(--sp-text-case, none); letter-spacing: var(--sp-tracking, 0); }
 .specimen-stage :is(input, textarea, [contenteditable]) { text-transform: none; }
+
+/* ---- Popups keep a solid fill ------------------------------------------ */
+/*
+ * Menus, select/combobox lists, date-picker panels, tooltips and dialogs float
+ * over other content (every UI SDK popup's data-slot ends in "-content"; in-flow
+ * parts end in "-panel"). Presets that drop or thin the fill would let the page
+ * underneath show through and make the list unreadable, so popups always get
+ * one: outline-only keeps its outline on a solid card, glass stays frosted but
+ * mostly opaque.
+ */
+.specimen .sf.fx-outline-only[data-slot$="-content"],
+.specimen .sf.fx-outline-only[data-slot$="-content"][data-tone] {
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+.specimen .sf.fx-glass[data-slot$="-content"] {
+  background-color: color-mix(in oklab, var(--fx-bg) 82%, transparent);
+}
+
+/* ---- Row/grid layouts: page-level copy takes its own line --------------- */
+/*
+ * A Heading or Text placed straight on the stage is the specimen's title or
+ * intro, not a cell: in row and grid layouts it spans the full line above the
+ * cells instead of squeezing in beside them.
+ */
+.specimen-stage:is(.layout-row, .layout-grid) > :is(h3, h4, h5, p) {
+  flex: 0 0 100%;
+  max-width: none;
+  text-align: center;
+}
