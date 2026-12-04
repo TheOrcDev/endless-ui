@@ -29,7 +29,8 @@ const ProjectLink = ({ homeHref, isCurrent, layout, project }: { homeHref: strin
       label={project.name}
       render={isCurrent ? <a href={homeHref} /> : <a href={project.href} {...externalProps} />}
     >
-      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center">{project.mark("size-5")}</span>
+      {/* Right-aligned, so a narrow mark sits as close to its name as the square ones. */}
+      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-end">{project.mark("size-5")}</span>
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className={cn("flex items-center gap-1.5 font-medium", isPanel ? "text-base" : "text-sm")}>
           {project.name}
