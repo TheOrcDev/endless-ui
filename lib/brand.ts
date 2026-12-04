@@ -25,7 +25,10 @@ const ROWS = Math.max(...SOLID_RUNS) + FADE.length;
 export const LOGO_WIDTH = SOLID_RUNS.length * LOGO_PITCH - (LOGO_PITCH - LOGO_CELL);
 export const LOGO_HEIGHT = ROWS * LOGO_PITCH - (LOGO_PITCH - LOGO_CELL);
 
-/** A square viewBox with the mark centred, for icons and square slots. */
+/** The mark's own box, with no padding: what sits beside text. */
+export const LOGO_VIEWBOX = `0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`;
+
+/** A square viewBox with the mark centred, for icons. */
 export const LOGO_SQUARE_VIEWBOX = `${-(LOGO_HEIGHT - LOGO_WIDTH) / 2} 0 ${LOGO_HEIGHT} ${LOGO_HEIGHT}`;
 
 export interface LogoCell {

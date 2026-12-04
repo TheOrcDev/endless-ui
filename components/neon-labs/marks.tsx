@@ -1,6 +1,6 @@
 import type { SVGProps } from "react";
 
-import { BRAND_BLUE, LOGO_CELL, LOGO_CELLS, LOGO_SQUARE_VIEWBOX } from "@/lib/brand";
+import { BRAND_BLUE, LOGO_CELL, LOGO_CELLS, LOGO_VIEWBOX } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 /** Neon's official mark, from ui.neon.com's neon-loader. It takes the text color. */
@@ -45,11 +45,11 @@ export const CopybookMark = (props: SVGProps<SVGSVGElement>) => (
 
 /**
  * The Endless UI mark (lib/brand.ts): columns of brand-blue cells fading out
- * like an endless feed. Square, so it fills the same slot as the other marks.
- * Plain attributes, no classes, so the OG image can draw it too.
+ * like an endless feed. Its box is the ink (124:208, no padding), so size it
+ * by height. Plain attributes, no classes, so the OG image can draw it too.
  */
 export const EndlessUIMark = (props: SVGProps<SVGSVGElement>) => (
-  <svg aria-hidden="true" fill={BRAND_BLUE} viewBox={LOGO_SQUARE_VIEWBOX} {...props}>
+  <svg aria-hidden="true" fill={BRAND_BLUE} viewBox={LOGO_VIEWBOX} {...props}>
     {LOGO_CELLS.map(({ opacity, x, y }) => (
       <rect fillOpacity={opacity < 1 ? opacity : undefined} height={LOGO_CELL} key={`${x}:${y}`} width={LOGO_CELL} x={x} y={y} />
     ))}

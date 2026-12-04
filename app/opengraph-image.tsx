@@ -26,7 +26,7 @@ export default function Image() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
-            <EndlessUIMark viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`} height={124} width={(124 * LOGO_WIDTH) / LOGO_HEIGHT} />
+            <EndlessUIMark height={124} width={(124 * LOGO_WIDTH) / LOGO_HEIGHT} />
             <div style={{ fontSize: 108, fontWeight: 700, letterSpacing: -3 }}>Endless UI</div>
           </div>
           <div style={{ fontSize: 36, color: "#a1a1aa" }}>AI builds UI components in every style, forever — and then uses them.</div>
