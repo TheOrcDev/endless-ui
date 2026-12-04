@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+import { EndlessUIMark } from "@/components/neon-labs/marks";
+import { LOGO_HEIGHT, LOGO_WIDTH } from "@/lib/brand";
+
 export const alt = "Endless UI — AI builds UI components with ui-sdk, forever. Live.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -22,7 +25,10 @@ export default function Image() {
           live · built with ui-sdk
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ fontSize: 108, fontWeight: 700, letterSpacing: -3 }}>Endless UI</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
+            <EndlessUIMark viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`} height={124} width={(124 * LOGO_WIDTH) / LOGO_HEIGHT} />
+            <div style={{ fontSize: 108, fontWeight: 700, letterSpacing: -3 }}>Endless UI</div>
+          </div>
           <div style={{ fontSize: 36, color: "#a1a1aa" }}>AI builds UI components in every style, forever — and then uses them.</div>
         </div>
         <div style={{ display: "flex", gap: 18 }}>
