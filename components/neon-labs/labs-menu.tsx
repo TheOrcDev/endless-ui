@@ -40,7 +40,7 @@ const ProjectLink = ({ layout, project }: { layout: "panel" | "popover"; project
   );
 };
 
-/** The chevron and the other Neon Labs projects it opens (UI SDK Menu); the lockup already names this one. */
+/** The chevron and the other Neon OSS projects it opens (UI SDK Menu); the lockup already names this one. */
 export const LabsMenu = ({
   anchor,
   current,

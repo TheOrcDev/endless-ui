@@ -10,7 +10,7 @@ import { useHoverMenu } from "@/components/neon-labs/use-hover-menu";
 import { cn } from "@/lib/utils";
 
 /**
- * The shared Neon Labs lockup (as on copybook.dev): the Neon mark, a faint
+ * The shared Neon OSS lockup (as on copybook.dev): the Neon mark, a faint
  * green line, then the current project, whose chevron opens the other Neon
  * Labs projects.
  */

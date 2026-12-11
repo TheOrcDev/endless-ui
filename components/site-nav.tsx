@@ -12,7 +12,7 @@ async function GitHubLink() {
 
 /**
  * A full-width bar with a hairline under it, like copybook.dev's (and
- * neon.com's): the Neon Labs lockup on the left, live status and GitHub on
+ * neon.com's): the Neon OSS lockup on the left, live status and GitHub on
  * the right. Kept away from the UI SDK agent bridge, like the card headers.
  */
 export const SiteNav = () => (
