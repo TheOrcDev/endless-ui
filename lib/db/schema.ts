@@ -4,6 +4,7 @@ import {
   bigserial,
   boolean,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -84,6 +85,8 @@ export const generator = pgTable("generator", {
   paused: boolean("paused").notNull().default(false),
   day: date("day").notNull().default(sql`current_date`),
   tokens_today: integer("tokens_today").notNull().default(0),
+  /** Model spend today in USD (see lib/ai/pricing.ts). Added at runtime too if missing (lib/generator/budget.ts). */
+  cost_today_usd: doublePrecision("cost_today_usd").notNull().default(0),
 });
 
 export const heartbeats = pgTable("heartbeats", {

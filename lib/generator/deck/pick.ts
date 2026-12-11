@@ -30,6 +30,8 @@ export interface RecentBlock {
   /** From the stored spec's brief; absent on older blocks. */
   composition?: string | null;
   subject?: string | null;
+  /** Who built it (`archive:…` for a replay); lets the loop alternate new builds and replays. */
+  model?: string;
 }
 
 export type Rng = () => number;

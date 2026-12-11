@@ -1,6 +1,8 @@
 import { applySpecStreamPatch, parseSpecStreamLine, type Spec } from "@json-render/core";
 
+import { createCompactTranslator } from "@/lib/ai/compact-format";
 import { getDb, schema } from "@/lib/db/client";
+import type { OutputFormat } from "./prompt";
 
 export interface PatchWriteResult {
   spec: Spec;
@@ -16,7 +18,7 @@ export interface PatchWriteResult {
 export async function writePatchesFromStream(
   blockId: number,
   textStream: AsyncIterable<string>,
-  opts: { flushMs?: number; onFlush?: () => Promise<void> | void } = {},
+  opts: { flushMs?: number; onFlush?: () => Promise<void> | void; format?: OutputFormat } = {},
 ): Promise<PatchWriteResult> {
   const flushMs = opts.flushMs ?? 500;
   const spec = { root: "", elements: {} } as unknown as Spec;
@@ -26,7 +28,7 @@ export async function writePatchesFromStream(
   let pending: { block_id: number; seq: number; line: string }[] = [];
   let lastFlush = Date.now();
 
-  const accept = (raw: string) => {
+  const acceptPatch = (raw: string) => {
     const line = raw.trim();
     if (!line.startsWith("{")) return; // skip prose / code fences
     const patch = parseSpecStreamLine(line);
@@ -34,6 +36,9 @@ export async function writePatchesFromStream(
     applySpecStreamPatch(spec as unknown as Record<string, unknown>, patch);
     pending.push({ block_id: blockId, seq: seq++, line });
   };
+  // Compact lines become ordinary patch lines, so viewers and storage see no difference.
+  const translate = opts.format === "compact" ? createCompactTranslator() : null;
+  const accept = translate ? (raw: string) => translate(raw).forEach(acceptPatch) : acceptPatch;
 
   const flush = async () => {
     lastFlush = Date.now();

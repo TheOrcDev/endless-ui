@@ -21,13 +21,26 @@ export const GitHubMark = ({ className = "size-4" }: { className?: string }) => 
 export interface GitHubStarsProps {
   /** GitHub repository in `owner/repo` format. */
   repo: string;
-  /** Number of stars to display. */
-  stargazersCount: number;
+  /** Number of stars to display; null shows the mark alone. */
+  stargazersCount: number | null;
   /** Locales for number formatting. Defaults to "en-US". */
   locales?: Intl.LocalesArgument;
 }
 
 export function GitHubStars({ repo, stargazersCount, locales = "en-US" }: GitHubStarsProps) {
+  if (stargazersCount === null) {
+    return (
+      <a
+        aria-label={`${repo} on GitHub`}
+        className="text-foreground hover:bg-accent focus-visible:ring-ring/50 inline-flex size-8 items-center justify-center rounded-md transition-colors outline-none focus-visible:ring-2"
+        href={`https://github.com/${repo}`}
+        rel="noopener"
+        target="_blank"
+      >
+        <GitHubMark />
+      </a>
+    );
+  }
   const compact = new Intl.NumberFormat(locales, { notation: "compact", compactDisplay: "short" }).format(stargazersCount).toLowerCase();
   const exact = new Intl.NumberFormat(locales).format(stargazersCount);
   return (

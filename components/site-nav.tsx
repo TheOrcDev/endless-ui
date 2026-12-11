@@ -5,10 +5,9 @@ import { getStargazersCount, GITHUB_REPO } from "@/lib/github";
 /** Where the feed portals its live status (live dot, viewers, block count). */
 export const NAV_STATUS_ID = "site-nav-status";
 
-/** The repo link with its star count; nothing while GitHub can't see the repo (it's private). */
+/** The repo link with its star count (the mark alone when GitHub doesn't answer). */
 async function GitHubLink() {
-  const count = await getStargazersCount();
-  return count === null ? null : <GitHubStars repo={GITHUB_REPO} stargazersCount={count} />;
+  return <GitHubStars repo={GITHUB_REPO} stargazersCount={await getStargazersCount()} />;
 }
 
 /**

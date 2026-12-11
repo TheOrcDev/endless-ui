@@ -66,7 +66,8 @@ viewer tabs ◀═ WebSocket /api/presence ═▶ hub per instance ◀═ Postgr
   - a cancel path on destructive dialogs.
 
   Unlabeled controls and heading skips are logged as advisories. The Code tab exports the fixed spec.
-- **Generation only runs while someone is watching:** at most one block every ~12 s, with a daily token budget and a kill switch.
+- **Generation only runs while someone is watching:** at most one block every ~12 s, and only for tabs that are visible and were used in the last 10 minutes. The system prompt is prompt-cached, spend is capped by a daily dollar budget, and there's a kill switch.
+- **The archive.** Every other block (`ARCHIVE_EVERY`) replays a specimen the AI built earlier, for free, tagged "from the archive" on its card. The archive also keeps the wall moving when the budget runs out or the AI Gateway fails three times in a row.
 
 ### Streaming
 
@@ -121,7 +122,7 @@ Cursors in development:
 |---|---|
 | `pnpm test` / `RUN_DB_TESTS=1 pnpm test` | Unit tests / plus DB integration tests (they trim the feed — use a dev branch) |
 | `pnpm gen:once` | Generate one specimen |
-| `pnpm tsx scripts/model-bench.ts 10 <model…>` | Model bake-off on the AI Gateway |
+| `pnpm tsx scripts/model-bench.ts 20 <model@effort[+compact]…>` | Model bake-off on the AI Gateway: the production request, validity, speed and cost per block; review the outputs blind at `/dev/bakeoff` |
 | `pnpm tsx scripts/load-test.ts 100 300 600` | Realtime subscriber load test |
 | `BASE=http://localhost:3000 pnpm tsx scripts/check-agent.ts` | Watch the AI play a script (headless Chrome) |
 | `BASE=http://localhost:3000 pnpm tsx scripts/check-multiplayer.ts` | Three browsers: presence, cursor accuracy, shared toggle, late joiner, live drag |
@@ -143,7 +144,10 @@ Set these environment variables on the Vercel project (see `.env.example`):
 | `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET` | Neon Realtime endpoint and sealing secret (server only) |
 | `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Model access |
 | **`GENERATOR_SECRET`** | Required in production: the hand-off and `/api/stats` refuse requests without it |
-| `GENERATION_MODEL`, `DAILY_TOKEN_BUDGET`, `GENERATION_CADENCE_MS` | Generation settings |
+| `GENERATION_MODEL`, `GENERATION_EFFORT`, `GENERATION_CADENCE_MS` | Generation settings (model, Claude effort, spacing) |
+| `DAILY_BUDGET_USD` | Daily AI spend cap in dollars, from real per-block cost. It replaces `DAILY_TOKEN_BUDGET`, which counts cached tokens at full weight. |
+| `ARCHIVE_EVERY` | Replay an earlier AI build as every Nth block (default 2); `0` = only as a fallback |
+| `GENERATION_FORMAT` | `compact` = fewer output tokens; only switch after the bake-off shows no drop in quality |
 | `MULTIPLAYER` | Multiplayer is on by default; `off` turns the wall back to watch-only |
 
 ### Launch checklist
@@ -151,16 +155,17 @@ Set these environment variables on the Vercel project (see `.env.example`):
 - [ ] **AI Gateway credits** on the Neon org (Billing page). Until then the gateway returns 403 and only `replay` works.
 - [ ] Whenever a PR adds files under `drizzle/`, apply the pending migrations to production Neon (`pnpm db:migrate` with `DATABASE_URL_UNPOOLED`). Shipping the SQL in git doesn't create the tables, and a missing table (for example `block_state`) 500s the homepage.
 - [ ] Run `pnpm tsx scripts/model-bench.ts 10 <candidates>` and set `GENERATION_MODEL` to the winner (< 10 s/block, > 90 % valid).
-- [ ] Set `DAILY_TOKEN_BUDGET` to what you're happy to spend per day.
+- [ ] Set `DAILY_BUDGET_USD` to what you're happy to spend per day (it replaces `DAILY_TOKEN_BUDGET`). `/api/stats` shows `costTodayUsd`.
+- [ ] Apply `drizzle/0002_generator_cost.sql` (`pnpm db:migrate`). The generator also adds the column itself if it's missing.
 - [ ] Set `GENERATOR_SECRET` (random, 32+ chars) in Vercel.
-- [ ] Restrict Realtime to your domain: `neon realtime enable --allowed-origin https://<your-domain>` (it's `*` today).
-- [ ] Vercel Firewall rule: rate-limit path `/api/heartbeat` to 30 requests / 60 s per IP.
+- [x] Restrict Realtime to your domain: `neon realtime enable --allowed-origin https://<your-domain>`.
+- [x] Vercel Firewall rule: rate-limit path `/api/heartbeat` to 30 requests / 60 s per IP.
 - [ ] Realtime handled ~300 concurrent viewers cleanly on the Free plan (load test). Re-run `scripts/load-test.ts` on the plan you launch on.
 - [ ] After deploy: `curl -H "x-generator-secret: …" https://<domain>/api/stats`.
 - [ ] Confirm cursors on a Vercel preview. Open two browsers, or run `scripts/check-multiplayer.ts` with `BASE=https://<preview>`. Also run `scripts/presence-load.ts` against `wss://<preview>/api/presence` with `ORIGIN=https://<preview>`. M6.0 was measured locally only.
 - [ ] Vercel Firewall rule: rate-limit `/api/state` to 120 requests / 60 s per IP and `/api/presence` to 20 / 60 s.
 
-Operator endpoints: `GET /api/stats` and `POST /api/generator/continue`, both with header `x-generator-secret`. Kill switch: `update generator set paused = true`.
+Operator endpoints: `GET /api/stats` and `POST /api/generator/continue`, both with header `x-generator-secret`. Kill switch: `update generator set paused = true`; it stops archive replays too. Each block logs a structured `evt: "block"` line with its cache-read, cache-write, output and reasoning tokens and its cost in `usd`.
 
 ---
 
