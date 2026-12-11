@@ -86,7 +86,7 @@ function FeedInner(props: FeedProps & { store: SharedStateStore }) {
   const shown = rows.filter((b) => (b.status === "done" && b.spec) || b.status === "building");
   const last = shown.at(-1);
   const { following, jumpToLive } = useFollow(`${last?.id}:${last?.status}:${patches.data?.length ?? 0}`);
-  const heartbeatViewers = useHeartbeat();
+  const { viewers: heartbeatViewers, away } = useHeartbeat();
   const presence = usePresence();
   // Exact count from the presence socket when it's up; the heartbeat estimate otherwise.
   const viewers = presence?.status === "open" && presence.roster.n > 0 ? presence.roster.n : heartbeatViewers;
@@ -150,7 +150,14 @@ function FeedInner(props: FeedProps & { store: SharedStateStore }) {
       )}
       {shown.length > 0 && idle && (
         <p className="feed-idle" role="status">
-          <span className="live-dot" aria-hidden="true" /> Waking up the generator…
+          {away ? (
+            // The AI only builds while someone is watching; an idle tab stops asking (use-heartbeat.ts).
+            <>The AI rests while nobody&apos;s watching. Move your mouse or scroll to wake it.</>
+          ) : (
+            <>
+              <span className="live-dot" aria-hidden="true" /> Waking up the generator…
+            </>
+          )}
         </p>
       )}
       <OffscreenPeople />

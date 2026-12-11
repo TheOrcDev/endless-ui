@@ -142,7 +142,7 @@ export function SpecimenCard({ id, component, styleLabel, spec, building, prompt
           </span>
         )}
         {!building && buildMs != null && <span>built in {(buildMs / 1000).toFixed(1)} s</span>}
-        {model && <span>· {model}</span>}
+        {model && <span>· {model.startsWith("archive:") ? `from the archive · ${model.slice("archive:".length)}` : model}</span>}
       </footer>
       <CursorLayer blockId={id} />
     </article>

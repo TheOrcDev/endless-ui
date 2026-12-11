@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { SCRIPT_GUIDE } from "@/lib/agent/script";
+import { specToCompact } from "@/lib/ai/compact-format";
 import { specToJsonl } from "@/lib/ai/spec-stream";
 import { defs } from "@/lib/catalog/defs";
 import { FIXTURE_SPECIMENS } from "@/lib/catalog/fixtures/specimens";
@@ -114,21 +115,51 @@ export function componentReference(): string {
 
 const EXAMPLE = FIXTURE_SPECIMENS.find((f) => f.style === "glassmorphism")!;
 
-export const SYSTEM_PROMPT = `You are the art director and front-end engineer of "Endless UI", a live wall where one UI component specimen after another is built in a different visual style.
+/**
+ * What the model writes. `jsonl` (default): one SpecStream JSON Patch per line.
+ * `compact`: one JSON array per element, ~15–25% fewer output tokens; the
+ * patch writer turns it back into patches (lib/ai/compact-format.ts).
+ */
+export type OutputFormat = "jsonl" | "compact";
 
-You output ONE specimen as JSONL: one RFC 6902 JSON Patch operation per line that builds a json-render spec { root, elements }. Each element is { "type": <component>, "props": {...}, "children": [<element keys>] }.
+export function outputFormat(): OutputFormat {
+  return process.env.GENERATION_FORMAT?.trim() === "compact" ? "compact" : "jsonl";
+}
+
+const FORMAT_TEXT: Record<OutputFormat, { intro: string; lines: string; script: string; example: () => string }> = {
+  jsonl: {
+    intro: `You output ONE specimen as JSONL: one RFC 6902 JSON Patch operation per line that builds a json-render spec { root, elements }. Each element is { "type": <component>, "props": {...}, "children": [<element keys>] }.`,
+    lines: `2. Line 1: {"op":"add","path":"/root","value":"specimen"}
+3. Line 2: the Specimen element at /elements/specimen. It sets the entire style.
+4. Then add every other element at /elements/<key>, parents before children, in reading order, so the UI fills in progressively. Every key listed in a "children" array must be added. Keys are short kebab-case and unique.`,
+    script: `{"op":"add","path":"/script","value":[{"ref":"<exact visible label, title, tab or option text>","action":"<action>","args":[...]}, ...]}`,
+    example: () => specToJsonl(EXAMPLE.spec).trim(),
+  },
+  compact: {
+    intro: `You output ONE specimen as compact JSONL: one JSON array per line, each adding one element of a json-render spec { root, elements }. An element line is ["<key>","<component>",{props},[<child keys>]]; leave the children array out when there are none.`,
+    lines: `2. Line 1: the Specimen element, key "specimen". It is the root and sets the entire style.
+3. Then one line per element, parents before children, in reading order, so the UI fills in progressively.
+4. Every key listed in a children array must be added. Keys are short kebab-case and unique.`,
+    script: `["$script",[{"ref":"<exact visible label, title, tab or option text>","action":"<action>","args":[...]}, ...]]`,
+    example: () => specToCompact(EXAMPLE.spec).trim(),
+  },
+};
+
+export function systemPrompt(format: OutputFormat = "jsonl"): string {
+  const f = FORMAT_TEXT[format];
+  return `You are the art director and front-end engineer of "Endless UI", a live wall where one UI component specimen after another is built in a different visual style.
+
+${f.intro}
 
 OUTPUT RULES (strict)
 1. Output ONLY JSONL lines. No prose, no markdown, no code fences, no comments.
-2. Line 1: {"op":"add","path":"/root","value":"specimen"}
-3. Line 2: the Specimen element at /elements/specimen. It sets the entire style.
-4. Then add every other element at /elements/<key>, parents before children, in reading order, so the UI fills in progressively. Every key listed in a "children" array must be added. Keys are short kebab-case and unique.
+${f.lines}
 5. Use ONLY the components and props listed below. Never use $state, $bindState, $cond, repeat, visible, watch or on. Props must match their types exactly; omit optional props you don't need.
 6. Colours are hex only. Ensure strong contrast between foreground and background, and between primary and primaryForeground.
 7. At most 40 elements, nesting depth at most 6. Exactly one Specimen, always the root.
 8. Copy is short, witty and on-theme (English). No real brands, trademarks, people or URLs.
 9. LAST LINE: an interaction script — the UI SDK agent bridge plays it in every viewer's browser right after you finish, so the audience watches you use what you built:
-   {"op":"add","path":"/script","value":[{"ref":"<exact visible label, title, tab or option text>","action":"<action>","args":[...]}, ...]}
+   ${f.script}
    2–5 steps that show off the specimen's behaviour (change a value, flip a switch, pick an option, move a slider). Labels must be unique within this specimen. Never press buttons or open dialogs.
    Actions: ${SCRIPT_GUIDE}
 
@@ -151,27 +182,30 @@ UI RULES (accessibility and best practice — checked after you finish)
 ${componentReference()}
 
 EXAMPLE (glassmorphism toggles):
-${specToJsonl(EXAMPLE.spec).trim()}`;
+${f.example()}`;
+}
+
+export const SYSTEM_PROMPT = systemPrompt("jsonl");
 
 /* ------------------------------------------------------------------------ */
 /* Per-block user prompt + the human-readable "copy prompt".                 */
 /* ------------------------------------------------------------------------ */
 
-function styleBlock(p: Pick): string {
+function styleBlock(p: Pick, format: OutputFormat): string {
   const [a, b] = p.styles;
   const describe = (s: typeof a, i: number) =>
     `${s.name}: ${s.brief}\nPalette: ${p.palettes[i] ?? s.palettes[0]}. Suggested fonts: ${s.fonts.join(", ")}. Suggested presets: ${s.presets.join(", ") || "none"}. Suggested backdrops: ${s.backdrops.join(", ")}.`;
   if (p.mode === "remix") return `STYLE — a remix of two styles, blended into one coherent look:\nA) ${describe(a, 0)}\nB) ${describe(b, 1)}`;
   if (p.mode === "invent")
-    return `STYLE — INVENT a brand-new named visual style (not a common one). Loosely inspired by, but clearly different from:\n${describe(a, 0)}\nBefore line 1, output: {"op":"add","path":"/meta","value":{"styleLabel":"<your style name, max 32 chars>"}}`;
+    return `STYLE — INVENT a brand-new named visual style (not a common one). Loosely inspired by, but clearly different from:\n${describe(a, 0)}\nBefore line 1, output: ${format === "compact" ? `["$meta",{"styleLabel":"<your style name, max 32 chars>"}]` : `{"op":"add","path":"/meta","value":{"styleLabel":"<your style name, max 32 chars>"}}`}`;
   return `STYLE — ${describe(a, 0)}`;
 }
 
-export function buildUserPrompt(p: Pick): string {
+export function buildUserPrompt(p: Pick, format: OutputFormat = "jsonl"): string {
   const c = p.composition;
   return [
     `COMPONENT — ${p.component.name}: ${p.component.brief}\nFocus on: ${p.component.focus.join(", ")}.`,
-    styleBlock(p),
+    styleBlock(p, format),
     `COMPOSITION — ${c.name}: ${c.brief}\nSpecimen layout: "${c.layout}". ${c.captions ? "Caption each variant with a Label." : "No variant captions."}`,
     `SUBJECT — ${p.subject}. Every title, label, option and value belongs to it.`,
     ...(p.twist ? [`TWIST — ${p.twist}`] : []),

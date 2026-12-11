@@ -1,7 +1,10 @@
 import { sql } from "drizzle-orm";
 
 import { getDb } from "@/lib/db/client";
+import { REPLAY_MODEL_ID } from "@/lib/ai/model";
 import { FEED_WINDOW } from "@/lib/feed/queries";
+
+import { ARCHIVE_KEEP, ARCHIVE_PREFIX } from "./archive";
 
 /** Finished specimens kept in the database (the page shows the newest FEED_WINDOW). */
 export const KEEP_DONE_BLOCKS = 100;
@@ -13,10 +16,16 @@ export const KEEP_DONE_BLOCKS = 100;
 export async function housekeeping(): Promise<void> {
   const db = getDb();
   await db.batch([
+    // Beyond the newest KEEP_DONE_BLOCKS, keep the newest ARCHIVE_KEEP AI-built originals for the archive.
     db.execute(sql`
       delete from blocks
        where status = 'done'
-         and id < (select coalesce(min(id), 0) from (select id from blocks where status = 'done' order by id desc limit ${KEEP_DONE_BLOCKS}) keep)`),
+         and id < (select coalesce(min(id), 0) from (select id from blocks where status = 'done' order by id desc limit ${KEEP_DONE_BLOCKS}) keep)
+         and (model = ${REPLAY_MODEL_ID} or model like ${ARCHIVE_PREFIX + "%"}
+              or id < (select coalesce(min(id), 0) from (
+                         select id from blocks
+                          where status = 'done' and model <> ${REPLAY_MODEL_ID} and model not like ${ARCHIVE_PREFIX + "%"}
+                          order by id desc limit ${ARCHIVE_KEEP}) originals))`),
     db.execute(sql`delete from blocks where status = 'failed' and created_at < now() - interval '1 hour'`),
     db.execute(sql`delete from blocks where status = 'building' and created_at < now() - interval '2 minutes'`),
     db.execute(sql`delete from heartbeats where seen_at < now() - interval '5 minutes'`),

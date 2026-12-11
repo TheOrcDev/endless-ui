@@ -1,0 +1,1 @@
+ALTER TABLE "generator" ADD COLUMN IF NOT EXISTS "cost_today_usd" double precision DEFAULT 0 NOT NULL;
