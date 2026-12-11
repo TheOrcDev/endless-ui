@@ -139,7 +139,7 @@
   }
 }
 
-/* ---- Neon Labs nav (ported from copybook.dev) -------------------------- */
+/* ---- Neon OSS nav (ported from copybook.dev) ---------------------------- */
 :root {
   --labs-divider: #00a36c;
   --labs-divider-glow: rgb(0 163 108 / 0.25);
@@ -157,9 +157,6 @@
 }
 @theme {
   --color-brand-neon: #00e599;
-  /* Other Neon Labs projects' marks, for the project menu. */
-  --color-brand-pglite: #f6f95c;
-  --color-brand-pglite-surface: #131517;
   --text-eyebrow: 11px;
   --text-eyebrow--line-height: 1.45;
   --text-eyebrow--letter-spacing: 0.8px;

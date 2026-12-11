@@ -1,5 +1,5 @@
 /*
- * Neon Labs: the projects that share the Neon lockup and project menu.
+ * Neon OSS: the projects that share the Neon lockup and project menu.
  *
  * Ported from copybook.dev (components/neon-labs), built on UI SDK's Menu
  * and Tooltip instead of Base UI. Keep the project list in step with it.
@@ -7,10 +7,10 @@
  */
 import type { ReactNode } from "react";
 
-import { CopybookMark, EndlessUIMark, PGliteMark } from "@/components/neon-labs/marks";
+import { CopybookMark, EndlessUIMark } from "@/components/neon-labs/marks";
 
 export const NEON_LABS = {
-  name: "Neon Labs",
+  name: "Neon OSS",
   neonLabel: "neon.com",
   neonUrl: "https://neon.com",
 } as const;
@@ -32,13 +32,6 @@ export const NEON_LABS_PROJECTS = [
     id: "copybook",
     mark: (className) => <CopybookMark className={className} />,
     name: "Copybook",
-  },
-  {
-    description: "Embeddable Postgres in WASM",
-    href: "https://pglite.dev",
-    id: "pglite",
-    mark: (className) => <PGliteMark className={className} />,
-    name: "PGlite",
   },
   {
     description: "AI builds UI components, forever",
